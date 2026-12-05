@@ -31,7 +31,7 @@ Fünf Plätze in der Leiste, wie in Henoch: Heute in der Mitte, Mehr rechts.
 Bücher · Erkenntnisse · [ Heute ] · Merkliste · Mehr
 ```
 
-- **Heute** trägt als Symbol das Zeichen der App, die Hand mit der goldenen Feder, so wie in Henoch das Logo in der Leiste steht. Hier öffnet die App.
+- **Heute** trägt als Symbol das Zeichen der App, die Buchrolle mit der goldenen Feder, so wie in Henoch das Logo in der Leiste steht. Hier öffnet die App.
 - **Bücher:** Regal.
 - **Erkenntnisse:** Seite mit Anführungszeichen.
 - **Merkliste:** Lesezeichen.
@@ -135,7 +135,7 @@ Eine ganze Schreibseite, kein Formular. Einzelheiten in `entwurf/erfassen.html`.
 ## 11. Gestaltung und Daten
 
 - **1:1 Henoch:** Farben, Schriften (Literata, Source Sans 3), Karten, Umschalter, Symbole, Leiste, hell und dunkel. Die Werte stehen in Henoch in `src/styles/tokens.css`. Rot bleibt in Henoch der Liturgie vorbehalten und kommt hier nicht vor.
-- **Zeichen:** die Hand mit der goldenen Feder (`symbol.svg`, `symbol-dunkel.svg`), als App-Symbol und in der Leiste auf *Heute*.
+- **Zeichen:** eine Buchrolle mit der goldenen Feder darauf, die am Ende einer Zeile schreibt; über der Rolle gehen die Ringe von Henochs Sonne auf wie über dem Horizont (`symbol.svg`, `symbol-dunkel.svg`). Als App-Symbol und in der Leiste auf *Heute*.
 - **Nur auf dem Gerät**, kein Konto, kein Abgleich. Mitnehmen über die Sicherung.
 - Keine Zahlen, keine Fortschrittsbalken, keine Lesestatistik, keine Ziele.
 
@@ -150,7 +150,7 @@ Allgemeine Notizen, Erinnerungen an frühere Erkenntnisse, Zitat abfotografieren
 3. **Zitat abfotografieren:** noch nicht.
 4. **Erinnerung an frühere Erkenntnisse:** nicht.
 5. **Brücke zu Henoch:** keine Datenverbindung. Die Brücke ist das Design: Symbole, Schriftfarben, Schriftarten und Aufbau der Seiten 1:1 wie Henoch.
-6. **Zeichen:** die Hand mit der goldenen Feder, wie entwickelt.
+6. **Zeichen:** zuerst die Hand mit der goldenen Feder; am 5. Dezember 2026 ersetzt durch die **Buchrolle mit der Feder**, mit Henochs Bogen.
 7. **Schreibseite** statt Formular, mit Textstil und Textmarker (`erfassen.html`).
 8. **Fünf Plätze in der Leiste, Heute in der Mitte** wie in Henoch: Bücher, Erkenntnisse, Heute (mit dem Zeichen der App), Merkliste, Mehr. Heute zeigt, was du liest, was angeheftet ist und den Anfang deiner Merkliste. Die Merkliste hat ihren eigenen Platz; unter *Bücher* stehen nur *Ich lese gerade* und *Gelesen*.
 9. **Geschrieben wird im Buch** (Bücher, Buch, „Erkenntnis zu diesem Buch“). *Heute* und *Erkenntnisse* haben keinen großen Schreibknopf, nur oben rechts ein kleines Schreib-Symbol, das zuerst nach dem Buch fragt.

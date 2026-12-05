@@ -46,40 +46,38 @@ export function Icon({ name, size = 24, className }: { name: string; size?: numb
   );
 }
 
-/** The sign of the app in the tab bar: the hand with the golden quill. */
+/**
+ * The sign of the app in the tab bar: a scroll with the golden quill on it, writing at the end of a line.
+ * Above the scroll the rings of Henoch's sun rise as over its horizon, thin and faint as in Henoch's bar.
+ */
 export function Mark({ size = 34 }: { size?: number }) {
   return (
-    <svg className="i mark" width={size} height={size} viewBox="4 3 56 56" aria-hidden="true" focusable="false">
-      {/* The rings of Henoch's sun, here around the quill: thin and faint, as in Henoch's sign in the bar. */}
-      <path className="rings" d="M17 33a12 12 0 0 1 24 0M11 33a18 18 0 0 1 36 0" />
-      <path className="quill" d="M27 32C30 21 39 11 54 5C52 19 43 28 29 33Z" />
-      <path d="M14 52L46 18" />
-      <path
-        className="hand"
-        d="M21 44C25 40 29 37 34 37C39 37 44 40 49 43L55 46L51 56C46 56 40 56 36 55C34 54 33 53 32 52C28 51 24 49 21 47C20 46 20 45 21 44Z"
-      />
-      <path d="M32 52C31 49 28 47 25 46" />
-      <path d="M7 55H24" />
+    <svg className="i mark" width={size} height={size} viewBox="6 6 53 53" aria-hidden="true" focusable="false">
+      <path className="rings" d="M18 31a14 14 0 0 1 28 0M24 31a8 8 0 0 1 16 0" />
+      <path className="sheet" d="M14 31H50V53H14Z" />
+      <path className="lines" d="M19 37.5H44M19 42.5H41M19 47.5H29" />
+      <rect className="roll" x="9" y="28.5" width="6" height="27" rx="3" />
+      <rect className="roll" x="49" y="28.5" width="6" height="27" rx="3" />
+      <path className="quill" d="M37.5 34C40.5 23.5 46.5 15.5 56.5 9C55.8 20 50.2 28.8 40.5 35.5Z" />
+      <path d="M31 47.5L53.5 11" />
     </svg>
   );
 }
 
-/** The app icon, large (first start). Follows the light and the dark design. */
+/** The app icon, large (first start): the scroll with the quill. Follows the light and the dark design. */
 export function AppIcon({ size = 96 }: { size?: number }) {
   return (
-    <svg className="app-icon" width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Hand mit Feder">
+    <svg className="app-icon" width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Buchrolle mit Feder">
       <rect width="64" height="64" rx="14" fill="var(--ai-bg)" />
-      <g stroke="var(--ai-ink)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        {/* The rings of Henoch's sun, around the quill. */}
-        <path d="M18 34a12 12 0 0 1 24 0M12 34a18 18 0 0 1 36 0M6 34a24 24 0 0 1 48 0" fill="none" stroke="var(--ai-rings)" strokeWidth="1.1" />
-        <path d="M28 33C31 21 40 11 55 5C53 19 44 29 30 34Z" fill="var(--ai-gold)" stroke="none" />
-        <path d="M13 53L48 16" fill="none" />
-        <path
-          d="M21 44C25 40 29 37 34 37C39 37 43 40 48 43C54 46 60 49 64 50.5V64H44C38 59 34 56 32 52C28 51 24 49 21 47C20 46 20 45 21 44Z"
-          fill="var(--ai-hand)"
-        />
-        <path d="M32 52C31 49 28 47 25 46" fill="none" />
-        <path d="M5 56H25" strokeWidth="3" />
+      <g stroke="var(--ai-ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {/* The rings of Henoch's sun, rising over the scroll as over a horizon. */}
+        <path d="M12 31a20 20 0 0 1 40 0M18 31a14 14 0 0 1 28 0M24 31a8 8 0 0 1 16 0" fill="none" stroke="var(--ai-rings)" strokeWidth="1.1" />
+        <path d="M14 31H50V53H14Z" fill="var(--ai-sheet)" />
+        <path d="M19 37.5H44M19 42.5H41M19 47.5H29" fill="none" strokeWidth="1.2" opacity="0.4" />
+        <rect x="9" y="28.5" width="6" height="27" rx="3" fill="var(--ai-roll)" />
+        <rect x="49" y="28.5" width="6" height="27" rx="3" fill="var(--ai-roll)" />
+        <path d="M37.5 34C40.5 23.5 46.5 15.5 56.5 9C55.8 20 50.2 28.8 40.5 35.5Z" fill="var(--ai-gold)" stroke="none" />
+        <path d="M31 47.5L53.5 11" fill="none" strokeWidth="2.2" />
       </g>
     </svg>
   );
