@@ -1,0 +1,102 @@
+import { useState } from 'react';
+import { db, deleteInsight, setPinned, useLive } from '../db';
+import { bibleRefs, formatLong, insightMarkdown } from '../model';
+import { back, go } from '../router';
+import { Icon } from '../ui/Icons';
+import { ActionSheet, fileName, saveFile, toast } from '../ui/parts';
+
+/** One insight, set quietly like a page. A tap on the text opens it for writing. */
+export function Lesen({ id }: { id: string }) {
+  const insight = useLive(() => db.insights.get(id).then((x) => x ?? null), [id]);
+  const book = useLive(async () => (insight ? db.books.get(insight.bookId) : undefined), [insight?.bookId]);
+  const [menu, setMenu] = useState(false);
+  if (insight === undefined) return null;
+  if (!insight) {
+    return (
+      <div className="view">
+        <div className="v-top">
+          <button type="button" className="ibtn gold-i" aria-label="Zurück" onClick={() => go('/erkenntnisse', true)}>
+            <Icon name="back" size={26} />
+          </button>
+        </div>
+        <p className="empty pad">Diese Erkenntnis gibt es nicht mehr.</p>
+      </div>
+    );
+  }
+  const refs = bibleRefs(insight.html);
+  const edit = () => go(`/schreiben?id=${insight.id}`);
+
+  return (
+    <div className="view">
+      <div className="v-top">
+        <button type="button" className="ibtn gold-i" aria-label="Zurück" onClick={() => back('/erkenntnisse')}>
+          <Icon name="back" size={26} />
+        </button>
+        <button type="button" className="v-src" onClick={() => book && go(`/buch/${book.id}`)}>
+          {book?.title}
+        </button>
+        <span className="v-acts">
+          <button
+            type="button"
+            className={`ibtn gold-i${insight.pinned ? ' on' : ''}`}
+            aria-label={insight.pinned ? 'Lösen' : 'Anheften'}
+            aria-pressed={insight.pinned}
+            onClick={() => {
+              void setPinned(insight.id, !insight.pinned);
+              toast(insight.pinned ? 'Gelöst' : 'Angeheftet');
+            }}
+          >
+            <Icon name="pin" />
+          </button>
+          <button
+            type="button"
+            className="ibtn gold-i"
+            aria-label="Exportieren"
+            onClick={() => saveFile(fileName(insight.title || book?.title || 'erkenntnis', 'md'), insightMarkdown(insight, book))}
+          >
+            <Icon name="exp" />
+          </button>
+          <button type="button" className="ibtn gold-i" aria-label="Mehr" onClick={() => setMenu(true)}>
+            <Icon name="dots" />
+          </button>
+        </span>
+      </div>
+      <article className="ed-page v" onClick={edit}>
+        <p className="ed-date">
+          {formatLong(new Date(insight.createdAt))}
+          {book?.author ? ` · ${book.author}` : ''}
+        </p>
+        {insight.title && <h1 className="ed-title">{insight.title}</h1>}
+        <div className="ed-body" dangerouslySetInnerHTML={{ __html: insight.html }} />
+        {refs.length > 0 && (
+          <p className="refs">
+            {refs.map((r) => (
+              <span key={r} className="ref">
+                {r}
+              </span>
+            ))}
+          </p>
+        )}
+      </article>
+      {menu && (
+        <ActionSheet
+          title={insight.title || 'Erkenntnis'}
+          onClose={() => setMenu(false)}
+          actions={[
+            { label: 'Bearbeiten', icon: 'edit', run: edit },
+            {
+              label: 'Erkenntnis löschen',
+              icon: 'del',
+              danger: 'Diese Erkenntnis wird gelöscht.',
+              run: async () => {
+                await deleteInsight(insight.id);
+                toast('Gelöscht');
+                back('/erkenntnisse');
+              },
+            },
+          ]}
+        />
+      )}
+    </div>
+  );
+}

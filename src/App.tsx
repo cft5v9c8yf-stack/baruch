@@ -1,0 +1,87 @@
+import { useEffect, useRef } from 'react';
+import { Buch } from './pages/Buch';
+import { Buecher } from './pages/Buecher';
+import { Erkenntnisse } from './pages/Erkenntnisse';
+import { Heute } from './pages/Heute';
+import { Lesen } from './pages/Lesen';
+import { Mehr } from './pages/Mehr';
+import { Schreiben } from './pages/Schreiben';
+import { go, markMoved, sectionOf, useRoute, type Route, type Section } from './router';
+import { Icon, Mark } from './ui/Icons';
+
+const TABS: { id: Section; label: string; to: string; icon: string | null }[] = [
+  { id: 'heute', label: 'Heute', to: '/', icon: null },
+  { id: 'buecher', label: 'Bücher', to: '/buecher', icon: 'shelf' },
+  { id: 'erkenntnisse', label: 'Erkenntnisse', to: '/erkenntnisse', icon: 'insight' },
+  { id: 'mehr', label: 'Mehr', to: '/mehr', icon: 'dots' },
+];
+
+function Page({ route }: { route: Route }) {
+  const [a, b] = route.parts;
+  switch (a) {
+    case undefined:
+      return <Heute />;
+    case 'buecher':
+      return <Buecher route={route} />;
+    case 'buch':
+      return <Buch id={b} />;
+    case 'erkenntnisse':
+      return <Erkenntnisse route={route} />;
+    case 'e':
+      return <Lesen id={b} />;
+    case 'mehr':
+      return <Mehr />;
+    default:
+      return <Heute />;
+  }
+}
+
+export function App() {
+  const route = useRoute();
+  const section = sectionOf(route);
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    markMoved();
+    window.scrollTo(0, 0);
+  }, [route.path]);
+
+  if (route.parts[0] === 'schreiben') return <Schreiben key={route.query.toString()} route={route} />;
+  const reading = route.parts[0] === 'e';
+
+  return (
+    <>
+      <div className={`wrap${reading ? ' wrap-view' : ''}`}>
+        <main id="main">
+          <Page route={route} />
+        </main>
+        <footer className="solas" lang="la">
+          <span>Sola scriptura</span> · <span>Sola gratia</span> · <span>Sola fide</span> · <span>Solus Christus</span>
+        </footer>
+      </div>
+      <nav className="tabs" aria-label="Bereiche">
+        <ul>
+          {TABS.map((t) => (
+            <li key={t.id}>
+              <a
+                href={`#${t.to}`}
+                aria-current={section === t.id ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  go(t.to);
+                }}
+              >
+                <span className="tab-icon">{t.icon ? <Icon name={t.icon} size={30} /> : <Mark size={32} />}</span>
+                {t.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
+  );
+}

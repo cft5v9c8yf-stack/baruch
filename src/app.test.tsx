@@ -1,0 +1,82 @@
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { App } from './App';
+import { addBook, db, deleteBook, exportBackup, importBackup, saveInsight, setPinned, setStatus } from './db';
+
+beforeEach(async () => {
+  await db.books.clear();
+  await db.insights.clear();
+  location.hash = '';
+});
+afterEach(() => cleanup());
+
+describe('data', () => {
+  it('notes when a book was read, and forgets it when taken back', async () => {
+    const b = await addBook({ title: 'Nachfolge', author: 'Bonhoeffer', status: 'reading', note: '' });
+    await setStatus(b.id, 'read');
+    expect((await db.books.get(b.id))?.finishedAt).toBeTruthy();
+    await setStatus(b.id, 'wish');
+    expect((await db.books.get(b.id))?.finishedAt).toBeUndefined();
+  });
+
+  it('deletes a book with its insights', async () => {
+    const b = await addBook({ title: 'A', author: '', status: 'reading', note: '' });
+    await saveInsight({ bookId: b.id, title: 'x', html: '<p>y</p>' });
+    await deleteBook(b.id);
+    expect(await db.insights.count()).toBe(0);
+  });
+
+  it('restores a backup without losing what is newer here', async () => {
+    const b = await addBook({ title: 'A', author: '', status: 'reading', note: '' });
+    const i = await saveInsight({ bookId: b.id, title: 'alt', html: '<p>y</p>' });
+    const backup = await exportBackup();
+    await saveInsight({ id: i.id, bookId: b.id, title: 'neu', html: '<p>y</p>' });
+    await importBackup(backup);
+    expect((await db.insights.get(i.id))?.title).toBe('neu');
+    await db.insights.clear();
+    expect(await importBackup(backup)).toEqual({ books: 0, insights: 1 });
+  });
+});
+
+describe('the app', () => {
+  it('asks for the first book, and Heute fills', async () => {
+    render(<App />);
+    expect(await screen.findByText('Was liest du gerade?')).toBeTruthy();
+    fireEvent.click(screen.getByText('Erstes Buch anlegen'));
+    fireEvent.change(screen.getByLabelText('Titel'), { target: { value: 'Gemeinsames Leben' } });
+    fireEvent.change(screen.getByLabelText('Autor'), { target: { value: 'Dietrich Bonhoeffer' } });
+    await act(async () => {
+      fireEvent.click(screen.getByText('Buch anlegen'));
+    });
+    await waitFor(() => expect(location.hash).toMatch(/^#\/buch\//));
+    expect(await screen.findByText('Erkenntnis zu diesem Buch')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Gemeinsames Leben' })).toBeTruthy();
+  });
+
+  it('shows on Heute what is read, pinned and on the Merkliste, and has no write button there', async () => {
+    const a = await addBook({ title: 'Gemeinsames Leben', author: 'Bonhoeffer', status: 'reading', note: '' });
+    await addBook({ title: 'Wahres Christentum', author: 'Arndt', status: 'wish', note: 'Empfohlen von Thomas' });
+    const i = await saveInsight({
+      bookId: a.id,
+      title: 'Das Wunschbild',
+      html: '<blockquote data-page="26"><p>Wer seinen Traum …</p></blockquote>',
+    });
+    await setPinned(i.id, true);
+    render(<App />);
+    expect(await screen.findByText('Zuletzt S. 26, heute')).toBeTruthy();
+    expect(screen.getByText('Wer seinen Traum …')).toBeTruthy();
+    expect(screen.getByText('Empfohlen von Thomas')).toBeTruthy();
+    expect(screen.queryByText('Erkenntnis festhalten')).toBeNull();
+    expect(screen.getByLabelText('Erkenntnis aufschreiben')).toBeTruthy();
+  });
+
+  it('searches the insights', async () => {
+    const a = await addBook({ title: 'Gemeinsames Leben', author: '', status: 'reading', note: '' });
+    await saveInsight({ bookId: a.id, title: 'Geschenk', html: '<p>Gemeinschaft ist Geschenk</p>' });
+    await saveInsight({ bookId: a.id, title: 'Anderes', html: '<p>Nichts davon</p>' });
+    location.hash = '#/erkenntnisse';
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText('Erkenntnisse durchsuchen'), { target: { value: 'geschenk' } });
+    expect(await screen.findByText('1 Erkenntnis')).toBeTruthy();
+  });
+});
