@@ -4,7 +4,8 @@
   --ai-bg: #f6f4ef;
   --ai-ink: #1d2330;
   --ai-gold: #c49c00;
-  --ai-hand: #e8e3db;
+  --ai-roll: #e8e3db;
+  --ai-sheet: #fffdf8;
   --ai-rings: #d9d3c8;
 }
 @media (prefers-color-scheme: dark) {
@@ -12,7 +13,8 @@
     --ai-bg: #131a26;
     --ai-ink: #e8e3d8;
     --ai-gold: #d9ae00;
-    --ai-hand: #242832;
+    --ai-roll: #2a3140;
+    --ai-sheet: #1e2533;
     --ai-rings: #3a4559;
   }
 }
@@ -20,7 +22,8 @@
   --ai-bg: #131a26;
   --ai-ink: #e8e3d8;
   --ai-gold: #d9ae00;
-  --ai-hand: #242832;
+  --ai-roll: #2a3140;
+  --ai-sheet: #1e2533;
   --ai-rings: #3a4559;
 }
 
@@ -96,7 +99,7 @@ header.top .top-line {
 
 /* The sign of the app in the tab bar */
 nav.tabs .mark {
-  stroke-width: 3.4;
+  stroke-width: 2.8;
 }
 nav.tabs .mark .quill {
   fill: var(--icon-gold);
@@ -108,16 +111,13 @@ nav.tabs .mark .rings {
   stroke-width: 1.4;
   opacity: 0.45;
 }
-nav.tabs .mark .hand {
+nav.tabs .mark .sheet,
+nav.tabs .mark .roll {
   fill: var(--paper);
 }
-/* The hand finer than the pen, as in the app icon. */
-nav.tabs .mark .hand,
-nav.tabs .mark .finger {
-  stroke-width: 2.4;
-}
-nav.tabs .mark .finger {
-  fill: none;
+nav.tabs .mark .lines {
+  stroke-width: 1.8;
+  opacity: 0.5;
 }
 nav.tabs .tab-icon svg {
   width: 30px;

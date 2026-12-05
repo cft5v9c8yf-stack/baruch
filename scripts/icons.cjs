@@ -6,9 +6,7 @@ const svg = fs.readFileSync('docs/entwurf/symbol.svg', 'utf8');
 // Without rounded corners: the phone rounds them itself. Maskable: the sign within the safe circle (80 %).
 const square = svg.replace(/rx="14"/g, 'rx="0"');
 const inner = square.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-// In the maskable icon the wrist runs on out of the picture, as in the round one.
-const wrist = inner.replace(/ clip-path="url\(#clipl512\)"/, '').replace('C49 37.6 58 41.5 68 45.5V68C58 63', 'C51 38.2 64 43.6 80 50V80C62 66');
-const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#F6F4EF"/><g transform="translate(6.4 6.4) scale(0.8)">${wrist}</g></svg>`;
+const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#F6F4EF"/><g transform="translate(6.4 6.4) scale(0.8)">${inner}</g></svg>`;
 const jobs = [
   ['icon-192.png', square, 192], ['icon-512.png', square, 512], ['apple-touch-icon.png', square, 180],
   ['icon-maskable-512.png', maskable, 512], ['favicon-64.png', svg, 64],
