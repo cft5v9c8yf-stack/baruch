@@ -1,9 +1,10 @@
 /** Small building blocks shared by the pages, in the manner of Henoch. */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { coverColor, type Book } from '../model';
 import { go } from '../router';
 import { Icon } from './Icons';
+import { useVisualViewport } from './viewport';
 
 /** The head of every page: (back) title … actions, and one quiet line under it. */
 export function Head({
@@ -94,10 +95,25 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       document.body.classList.remove('no-scroll');
     };
   }, [onClose]);
+  // The sheet stands in the visible part of the screen, so the keyboard never covers it.
+  const view = useVisualViewport();
+  const sheet = useRef<HTMLDivElement>(null);
+  const keyboard = !!view && view.inset > 0;
+  useEffect(() => {
+    // When the keyboard comes up, the field you type in stays in sight.
+    const el = document.activeElement;
+    if (keyboard && el instanceof HTMLElement && sheet.current?.contains(el)) el.scrollIntoView({ block: 'nearest' });
+  }, [keyboard, view?.height]);
   return createPortal(
-    <div className="sheet-layer" role="dialog" aria-modal="true" aria-label={title}>
+    <div
+      className={`sheet-layer${keyboard ? ' with-keyboard' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      style={view ? { top: view.top, height: view.height, bottom: 'auto' } : undefined}
+    >
       <div className="dim" onClick={onClose} />
-      <div className="sheet">
+      <div className="sheet" ref={sheet}>
         <div className="grab" />
         <div className="sheet-head">
           <h2>{title}</h2>

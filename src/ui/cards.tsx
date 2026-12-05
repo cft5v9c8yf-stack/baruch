@@ -162,7 +162,7 @@ export function BookForm({
         <label className="fl" htmlFor="bf-title">
           Titel
         </label>
-        <input id="bf-title" className="in" value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="off" autoFocus={!book} />
+        <input id="bf-title" className="in" value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="off" />
         <label className="fl" htmlFor="bf-author">
           Autor
         </label>
