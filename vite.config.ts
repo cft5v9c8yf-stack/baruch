@@ -4,6 +4,8 @@ import { defineConfig } from 'vitest/config';
 
 // The app is served from the root; BASE_PATH=/pfad/ builds it for a sub-path.
 const base = process.env.BASE_PATH ?? '/';
+// The preview under vorschau/ (as in Henoch): own name, own database, own settings, see src/preview.ts.
+const preview = process.env.PREVIEW === '1';
 
 // Two builds:
 // - the app (npm run build): installable, works without internet, a new version waits until you choose it;
@@ -14,6 +16,7 @@ export default defineConfig(({ mode }) => {
   // Without the PWA plugin (one file, tests), the update hook resolves to a stub that does nothing.
   const noWorker = single || mode === 'test';
   return {
+    define: { __PREVIEW__: JSON.stringify(preview) },
     resolve: noWorker ? { alias: { 'virtual:pwa-register/react': '/src/pwaRegisterStub.ts' } } : undefined,
     base: single ? './' : base,
     build: single
@@ -21,6 +24,15 @@ export default defineConfig(({ mode }) => {
       : undefined,
     plugins: [
       react(),
+      // On the home screen the preview is called "Vorschau", so it is not mistaken for the app.
+      preview && {
+        name: 'preview-title',
+        transformIndexHtml: (html: string) =>
+          html
+            .replace('<meta name="apple-mobile-web-app-title" content="Baruch" />', '<meta name="apple-mobile-web-app-title" content="Vorschau" />')
+            .replace('<title>Baruch</title>', '<title>Baruch Vorschau</title>')
+            .replace("getItem('hl:theme')", "getItem('hl:vorschau:theme')"),
+      },
       !noWorker &&
         VitePWA({
           // A new version waits until you choose to update: never a reload while you write.
@@ -29,8 +41,8 @@ export default defineConfig(({ mode }) => {
           includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon-64.png'],
           manifest: {
             id: base,
-            name: 'Baruch',
-            short_name: 'Baruch',
+            name: preview ? 'Baruch Vorschau' : 'Baruch',
+            short_name: preview ? 'Vorschau' : 'Baruch',
             description: 'Erkenntnisse aus Büchern festhalten',
             lang: 'de',
             start_url: base,
@@ -49,6 +61,8 @@ export default defineConfig(({ mode }) => {
             // Everything the app needs ships in the bundle, the fonts included.
             globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
             navigateFallback: `${base}index.html`,
+            // The preview under vorschau/ has a service worker of its own; the app's must not answer for it.
+            navigateFallbackDenylist: preview ? [] : [new RegExp(`^${base}vorschau/`)],
             cleanupOutdatedCaches: true,
           },
         }),
