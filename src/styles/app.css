@@ -111,6 +111,14 @@ nav.tabs .mark .rings {
 nav.tabs .mark .hand {
   fill: var(--paper);
 }
+/* The hand finer than the pen, as in the app icon. */
+nav.tabs .mark .hand,
+nav.tabs .mark .finger {
+  stroke-width: 2.4;
+}
+nav.tabs .mark .finger {
+  fill: none;
+}
 nav.tabs .tab-icon svg {
   width: 30px;
   height: 30px;

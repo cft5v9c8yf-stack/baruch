@@ -53,13 +53,10 @@ export function Mark({ size = 34 }: { size?: number }) {
       {/* The rings of Henoch's sun, here around the quill: thin and faint, as in Henoch's sign in the bar. */}
       <path className="rings" d="M17 33a12 12 0 0 1 24 0M11 33a18 18 0 0 1 36 0" />
       <path className="quill" d="M27 32C30 21 39 11 54 5C52 19 43 28 29 33Z" />
-      <path d="M14 52L46 18" />
-      <path
-        className="hand"
-        d="M21 44C25 40 29 37 34 37C39 37 44 40 49 43L55 46L51 56C46 56 40 56 36 55C34 54 33 53 32 52C28 51 24 49 21 47C20 46 20 45 21 44Z"
-      />
-      <path d="M32 52C31 49 28 47 25 46" />
-      <path d="M7 55H24" />
+      <path d="M12 52L47 15" />
+      <path className="hand" d="M20.4 43.6C23 40.8 26 37.6 28.9 34.9C32 33 36 33 40 34.2C46 35.8 51.5 38.2 56 40.4L53 57.4C49.5 58.4 46 58.8 43 58.5C38 57.6 34 56 31 54C28.5 52.4 26.6 51.4 24.8 50.6C22.8 49.8 21.6 48.6 21.4 47.2C19.8 46.8 19.4 45 20.4 43.6Z" />
+      <path className="finger" d="M21.4 47.2C24.5 44.2 28 40.5 32.6 38.2M27.4 51.6C29.4 50 31.8 49.4 34.6 49.6" />
+      <path d="M4 55H24" />
     </svg>
   );
 }
@@ -74,11 +71,11 @@ export function AppIcon({ size = 96 }: { size?: number }) {
         <path d="M18 34a12 12 0 0 1 24 0M12 34a18 18 0 0 1 36 0M6 34a24 24 0 0 1 48 0" fill="none" stroke="var(--ai-rings)" strokeWidth="1.1" />
         <path d="M28 33C31 21 40 11 55 5C53 19 44 29 30 34Z" fill="var(--ai-gold)" stroke="none" />
         <path d="M13 53L48 16" fill="none" />
-        <path
-          d="M21 44C25 40 29 37 34 37C39 37 43 40 48 43C54 46 60 49 64 50.5V64H44C38 59 34 56 32 52C28 51 24 49 21 47C20 46 20 45 21 44Z"
-          fill="var(--ai-hand)"
-        />
-        <path d="M32 52C31 49 28 47 25 46" fill="none" />
+        {/* The hand holds the pen: the index finger along it, a curled finger below. Finer than the pen. */}
+        <g strokeWidth="1.6">
+          <path d="M21.4 44.6C24 41.8 27 38.6 29.9 35.9C33 34 37 34 41 35.2C49 37.6 58 41.5 68 45.5V68C58 63 50 60.5 44 59.5C39 58.6 35 57 32 55C29.5 53.4 27.6 52.4 25.8 51.6C23.8 50.8 22.6 49.6 22.4 48.2C20.8 47.8 20.4 46 21.4 44.6Z" fill="var(--ai-hand)" />
+          <path d="M22.4 48.2C25.5 45.2 29 41.5 33.6 39.2M28.4 52.6C30.4 51 32.8 50.4 35.6 50.6" fill="none" />
+        </g>
         <path d="M5 56H25" strokeWidth="3" />
       </g>
     </svg>
