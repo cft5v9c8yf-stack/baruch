@@ -1,0 +1,216 @@
+/* ---------------------------------------------------------------- larger screens
+   As in Henoch (src/styles/tablet.css there). Three steps, each on top of the phone layout:
+   1. Tablet (iPad upright or lying): a wider column, larger type, more air at the top;
+      the sheets as a card in the middle of the visible screen, above the keyboard.
+   2. Lying on its side: the bar of the five places moves to the left edge,
+      compact on the phone (low screen), full on the iPad.
+   3. iPad lying: two columns where they help: the insights side by side,
+      a book at the left with its insights at the right. */
+
+/* 1. Tablet, upright or lying */
+@media (min-width: 700px) and (min-height: 600px) {
+  :root {
+    --content-width: 744px;
+  }
+  body {
+    font-size: 18px;
+  }
+  header.top {
+    padding-top: 40px;
+    padding-bottom: 12px;
+  }
+  header.top .top-title {
+    font-size: 2.2rem;
+  }
+  nav.tabs {
+    max-width: 560px;
+  }
+  nav.tabs a {
+    font-size: 0.8rem;
+  }
+  /* Mehr: three tiles in a row. */
+  .wrap[data-page='mehr'] .grid2 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* Heute: the books you are reading, wider cards. */
+  .cc {
+    width: 340px;
+  }
+  /* The cards and rows read at tablet size. */
+  .qc-q,
+  .qc-title {
+    font-size: 1.12rem;
+  }
+  .qc-own {
+    font-size: 1.02rem;
+  }
+  .br b {
+    font-size: 1.15rem;
+  }
+  /* A sheet is a card in the middle of what you see, not a strip from below. Its layer
+     follows the visible part of the screen (Sheet in parts.tsx), so the keyboard never covers it. */
+  .sheet-layer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .sheet,
+  .sheet-layer.with-keyboard .sheet {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: min(560px, 100%);
+    max-height: 100%;
+    margin: 0;
+    border-radius: 24px;
+    padding: 18px 24px 24px;
+    box-shadow: 0 18px 48px rgba(13, 17, 23, 0.22);
+  }
+  .sheet .grab {
+    display: none;
+  }
+  /* The button to write stays with the column, not across the whole screen. */
+  .fab {
+    position: sticky;
+    left: auto;
+    right: auto;
+    bottom: calc(max(10px, var(--safe-bottom) - 6px) + var(--tabbar-height) + 16px);
+    max-width: 420px;
+    margin: 28px auto 0;
+  }
+  .wrap:has(.fab) {
+    padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 48px);
+  }
+  /* Writing and reading: a calm measure, larger letters. */
+  .ed-top,
+  .ed-page {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .ed-page {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+  .ed-body {
+    font-size: 1.15rem;
+  }
+}
+
+/* 2. Lying on its side: the bar at the left edge, beside the camera. */
+@media (orientation: landscape) and (min-width: 600px) {
+  /* The head of every page kept small: the screen is low, the content comes first. */
+  header.top {
+    padding-top: 14px;
+    padding-bottom: 2px;
+  }
+  :root {
+    --tabbar-height: 0px;
+    --rail: 104px;
+    --rail-gap: 28px;
+  }
+  .wrap {
+    max-width: calc(var(--content-width) + var(--safe-left) + var(--rail) + var(--rail-gap) * 2 + var(--safe-right) + var(--gutter));
+    padding-left: calc(var(--safe-left) + var(--rail) + var(--rail-gap) * 2);
+    padding-right: calc(var(--safe-right) + var(--gutter) + 12px);
+    padding-bottom: calc(var(--safe-bottom) + 32px);
+  }
+  nav.tabs {
+    left: calc(var(--safe-left) + var(--rail-gap));
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    width: var(--rail);
+    max-width: none;
+    margin: 0;
+    border-radius: 34px;
+  }
+  nav.tabs ul {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 8px;
+  }
+  nav.tabs a {
+    padding: 10px 0 11px;
+    border-radius: 26px;
+  }
+}
+
+/* The phone lying: low, so the bar gets small and the top little air. */
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 599px) {
+  :root {
+    --rail: 76px;
+    --rail-gap: 8px;
+  }
+  .wrap {
+    max-width: calc(var(--content-width) + var(--safe-left) + var(--rail) + 24px + var(--safe-right) + var(--gutter));
+    padding-left: calc(var(--safe-left) + var(--rail) + 24px);
+  }
+  header.top {
+    padding-top: 10px;
+  }
+  nav.tabs {
+    border-radius: 26px;
+  }
+  nav.tabs ul {
+    gap: 2px;
+    padding: 5px;
+  }
+  nav.tabs a {
+    gap: 1px;
+    padding: 5px 0 6px;
+    border-radius: 20px;
+    font-size: 0.68rem;
+  }
+  nav.tabs .tab-icon,
+  nav.tabs .tab-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* 3. iPad lying: two columns where they help. */
+@media (orientation: landscape) and (min-width: 1000px) and (min-height: 600px) {
+  .wrap[data-page='heute'],
+  .wrap[data-page='erkenntnisse'],
+  .wrap[data-page='buch'] {
+    --content-width: 1040px;
+  }
+  /* The insights side by side: Heute, the collection, a book. */
+  .wrap[data-page='heute'] .cards,
+  .wrap[data-page='erkenntnisse'] .cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .wrap[data-page='erkenntnisse'] .sf {
+    max-width: 744px;
+  }
+  /* A book: at the left the book, its state and the button to write; at the right its insights. */
+  .book-page {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .book-side {
+    position: sticky;
+    top: 24px;
+  }
+  .book-side .seg {
+    margin-top: 18px;
+  }
+  .book-main > .lbl:first-child {
+    margin-top: 6px;
+  }
+  .wrap[data-page='buch'] .fab {
+    position: fixed;
+    left: calc(var(--safe-left) + var(--rail) + var(--rail-gap) * 2);
+    bottom: calc(var(--safe-bottom) + 24px);
+    width: 320px;
+    margin: 0;
+  }
+}

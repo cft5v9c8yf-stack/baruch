@@ -27,6 +27,9 @@ export function Buch({ id }: { id: string }) {
   return (
     <>
       <Head title="Bücher" backTo={() => back('/buecher')} />
+      {/* On the iPad lying: the book at the left, its insights at the right (tablet.css). */}
+      <div className="book-page">
+      <div className="book-side">
       <div className="bh">
         <Cover book={book} size="l" />
         <div className="bh-tx">
@@ -61,6 +64,8 @@ export function Buch({ id }: { id: string }) {
         }}
         className="s3"
       />
+      </div>
+      <div className="book-main">
       <h2 className="lbl">Erkenntnisse</h2>
       {sorted.length ? (
         <div className="cards">
@@ -71,6 +76,8 @@ export function Buch({ id }: { id: string }) {
       ) : (
         <p className="empty">Noch nichts festgehalten. Was nimmst du aus diesem Buch mit?</p>
       )}
+      </div>
+      </div>
       <div className="fab">
         <button type="button" className="btn primary wide" onClick={() => go(`/schreiben?buch=${book.id}`)}>
           Erkenntnis zu diesem Buch

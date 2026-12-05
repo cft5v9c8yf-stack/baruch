@@ -22,6 +22,7 @@ import { back, go, type Route } from '../router';
 import { BookForm } from '../ui/cards';
 import { Icon } from '../ui/Icons';
 import { Sheet, toast } from '../ui/parts';
+import { useKeyboardInset } from '../ui/viewport';
 
 const LAST_BOOK = 'hl:lastBook';
 
@@ -38,24 +39,6 @@ function lastBook(): string | null {
   } catch {
     return null;
   }
-}
-
-/** How far the keyboard covers the page from below (iOS keeps the layout viewport). */
-function useKeyboardInset(): number {
-  const [inset, setInset] = useState(0);
-  useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const on = () => setInset(Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)));
-    on();
-    vv.addEventListener('resize', on);
-    vv.addEventListener('scroll', on);
-    return () => {
-      vv.removeEventListener('resize', on);
-      vv.removeEventListener('scroll', on);
-    };
-  }, []);
-  return inset;
 }
 
 /**
@@ -130,11 +113,7 @@ export function Schreiben({ route }: { route: Route }) {
     }
   }, [editId]);
 
-  // The caret stands in the text at once (when no book has to be chosen first).
-  useEffect(() => {
-    if (!editId && !picking && body.current) focusBody();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [picking]);
+  // The keyboard does not come up by itself: the page opens calm, and you tap where you want to write.
 
   const save = useCallback(async () => {
     window.clearTimeout(timer.current);
