@@ -85,14 +85,14 @@ export function Heute() {
           <div className="sec">
             <h2 className="lbl">Merkliste</h2>
             {wish.length > 3 && (
-              <button type="button" className="all" onClick={() => go('/buecher?s=wish')}>
+              <button type="button" className="all" onClick={() => go('/merkliste')}>
                 Alle
               </button>
             )}
           </div>
           <div className="list">
             {wish.slice(0, 3).map((b) => (
-              <BookRow key={b.id} book={b} line={b.note || undefined} />
+              <BookRow key={b.id} book={b} line={b.note || undefined} from="merkliste" />
             ))}
           </div>
         </section>

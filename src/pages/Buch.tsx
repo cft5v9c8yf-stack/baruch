@@ -56,6 +56,8 @@ export function Buch({ id }: { id: string }) {
         onChange={(v) => {
           void setStatus(book.id, v);
           if (v === 'read') toast('Unter „Gelesen“ abgelegt');
+          else if (v === 'reading' && book.status === 'wish') toast('Jetzt unter Bücher');
+          else if (v === 'wish') toast('Auf die Merkliste gesetzt');
         }}
         className="s3"
       />

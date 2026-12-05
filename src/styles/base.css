@@ -341,8 +341,8 @@ nav.tabs ul {
   margin: 0;
   padding: 6px;
   display: grid;
-  /* Four sections of equal width. */
-  grid-template-columns: repeat(4, 1fr);
+  /* Five sections of equal width, as in Henoch. */
+  grid-template-columns: repeat(5, 1fr);
   gap: 2px;
 }
 nav.tabs li {

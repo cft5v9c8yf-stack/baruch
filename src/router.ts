@@ -2,8 +2,9 @@
  * A small hash router: works in one file, on a phone's home screen and inside a
  * Claude artifact alike. Routes:
  *   #/            Heute
- *   #/buecher     Bücher (?s=reading|wish|read)
- *   #/buch/:id    Ein Buch
+ *   #/buecher     Bücher (?s=read)
+ *   #/merkliste   Merkliste
+ *   #/buch/:id    Ein Buch (?von=merkliste)
  *   #/erkenntnisse  (?q=…)
  *   #/e/:id       Eine Erkenntnis lesen
  *   #/schreiben   (?buch=:id &id=:insight &waehlen=1)
@@ -56,15 +57,18 @@ export function markMoved(): void {
   }
 }
 
-export type Section = 'heute' | 'buecher' | 'erkenntnisse' | 'mehr';
+export type Section = 'buecher' | 'erkenntnisse' | 'heute' | 'merkliste' | 'mehr';
 
 export function sectionOf(r: Route): Section | null {
   switch (r.parts[0]) {
     case undefined:
       return 'heute';
     case 'buecher':
-    case 'buch':
       return 'buecher';
+    case 'buch':
+      return r.query.get('von') === 'merkliste' ? 'merkliste' : 'buecher';
+    case 'merkliste':
+      return 'merkliste';
     case 'erkenntnisse':
     case 'e':
       return 'erkenntnisse';

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Buch } from './pages/Buch';
-import { Buecher } from './pages/Buecher';
+import { Buecher, Merkliste } from './pages/Buecher';
 import { Erkenntnisse } from './pages/Erkenntnisse';
 import { Heute } from './pages/Heute';
 import { Lesen } from './pages/Lesen';
@@ -9,10 +9,12 @@ import { Schreiben } from './pages/Schreiben';
 import { go, markMoved, sectionOf, useRoute, type Route, type Section } from './router';
 import { Icon, Mark } from './ui/Icons';
 
-const TABS: { id: Section; label: string; to: string; icon: string | null }[] = [
-  { id: 'heute', label: 'Heute', to: '/', icon: null },
+/** Five places as in Henoch, Heute in the middle with the sign of the app. */
+export const TABS: { id: Section; label: string; to: string; icon: string | null }[] = [
   { id: 'buecher', label: 'Bücher', to: '/buecher', icon: 'shelf' },
   { id: 'erkenntnisse', label: 'Erkenntnisse', to: '/erkenntnisse', icon: 'insight' },
+  { id: 'heute', label: 'Heute', to: '/', icon: null },
+  { id: 'merkliste', label: 'Merkliste', to: '/merkliste', icon: 'bookmark' },
   { id: 'mehr', label: 'Mehr', to: '/mehr', icon: 'dots' },
 ];
 
@@ -25,6 +27,8 @@ function Page({ route }: { route: Route }) {
       return <Buecher route={route} />;
     case 'buch':
       return <Buch id={b} />;
+    case 'merkliste':
+      return <Merkliste />;
     case 'erkenntnisse':
       return <Erkenntnisse route={route} />;
     case 'e':

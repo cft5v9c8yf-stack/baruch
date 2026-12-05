@@ -104,9 +104,9 @@ export function SwipeCard({
   );
 }
 
-export function BookRow({ book, line }: { book: Book; line?: string }) {
+export function BookRow({ book, line, from }: { book: Book; line?: string; from?: 'merkliste' }) {
   return (
-    <button type="button" className="br" onClick={() => go(`/buch/${book.id}`)}>
+    <button type="button" className="br" onClick={() => go(`/buch/${book.id}${from ? `?von=${from}` : ''}`)}>
       <Cover book={book} />
       <span className="br-tx">
         <b>{book.title}</b>

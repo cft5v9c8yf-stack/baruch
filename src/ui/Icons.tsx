@@ -16,6 +16,7 @@ const P: Record<string, string> = {
   sunrise: '<path d="M3 18h18M7 18a5 5 0 0110 0M12 4v6M9.5 7.5L12 10l2.5-2.5"/>',
   phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
   dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  bookmark: '<path d="M7 3.5h10v17l-5-3.6-5 3.6z"/>',
   shelf: '<path d="M4 4h4v16H4zM8 4h4v16H8z"/><path d="M13.5 6.2l3.8-1 3.7 13.6-3.8 1z"/>',
   insight: '<path d="M5 4.5h14v15H5z"/><path d="M8.5 9h1.8v2.2c0 1.2-.6 2-1.8 2.6M13 9h1.8v2.2c0 1.2-.6 2-1.8 2.6"/>',
   compose:

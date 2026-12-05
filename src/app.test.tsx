@@ -80,3 +80,26 @@ describe('the app', () => {
     expect(await screen.findByText('1 Erkenntnis')).toBeTruthy();
   });
 });
+
+describe('the tab bar', () => {
+  it('has five places with Heute in the middle, as in Henoch', async () => {
+    render(<App />);
+    const tabs = (await screen.findByRole('navigation', { name: 'Bereiche' })).querySelectorAll('a');
+    expect(Array.from(tabs).map((a) => a.textContent)).toEqual(['Bücher', 'Erkenntnisse', 'Heute', 'Merkliste', 'Mehr']);
+  });
+
+  it('shows the Merkliste on its own place, and Bücher without it', async () => {
+    await addBook({ title: 'Wahres Christentum', author: 'Arndt', status: 'wish', note: 'Empfohlen von Thomas' });
+    await addBook({ title: 'Nachfolge', author: 'Bonhoeffer', status: 'reading', note: '' });
+    location.hash = '#/merkliste';
+    render(<App />);
+    expect(await screen.findByText('Empfohlen von Thomas')).toBeTruthy();
+    expect(screen.queryByText('Nachfolge')).toBeNull();
+    cleanup();
+    location.hash = '#/buecher';
+    render(<App />);
+    expect(await screen.findByText('Nachfolge')).toBeTruthy();
+    expect(screen.queryByText('Wahres Christentum')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Merkliste' })).toBeNull();
+  });
+});

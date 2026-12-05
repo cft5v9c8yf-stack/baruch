@@ -107,7 +107,10 @@ nav.tabs .tab-icon svg {
   height: 30px;
 }
 nav.tabs a {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
+}
+.first-list {
+  margin-top: 18px;
 }
 
 /* Text pieces */
@@ -225,6 +228,13 @@ nav.tabs a {
   display: flex;
   width: 100%;
   flex-wrap: nowrap;
+}
+.seg.s2 {
+  display: flex;
+  width: 100%;
+}
+.seg.s2 button {
+  flex: 1;
 }
 .seg.s3 button {
   flex: 1;
