@@ -70,6 +70,20 @@ describe('the app', () => {
     expect(screen.getByLabelText('Erkenntnis aufschreiben')).toBeTruthy();
   });
 
+  it('shows on Heute the newest insights that are not pinned, and the year in the date', async () => {
+    const a = await addBook({ title: 'Gemeinsames Leben', author: 'Bonhoeffer', status: 'reading', note: '' });
+    await saveInsight({ bookId: a.id, title: 'Dienst', html: '<p>Der erste Dienst ist das Hören.</p>' });
+    const p = await saveInsight({ bookId: a.id, title: 'Angeheftet', html: '<p>Schon oben.</p>' });
+    await setPinned(p.id, true);
+    await saveInsight({ bookId: a.id, title: '', html: '<p></p>' });
+    render(<App />);
+    expect(await screen.findByText('Zuletzt festgehalten')).toBeTruthy();
+    expect(screen.getByText('Dienst')).toBeTruthy();
+    expect(screen.getAllByText('Angeheftet', { selector: '.qc-title' })).toHaveLength(1);
+    expect(screen.queryByText('Ohne Titel')).toBeNull();
+    expect(screen.getByText(new RegExp(`${new Date().getFullYear()}$`))).toBeTruthy();
+  });
+
   it('searches the insights', async () => {
     const a = await addBook({ title: 'Gemeinsames Leben', author: '', status: 'reading', note: '' });
     await saveInsight({ bookId: a.id, title: 'Geschenk', html: '<p>Gemeinschaft ist Geschenk</p>' });

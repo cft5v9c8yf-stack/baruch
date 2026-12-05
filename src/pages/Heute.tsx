@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { db, useLive } from '../db';
-import { formatLong, formatRelative, lastPage, type Book, type Insight } from '../model';
+import { formatLong, formatRelative, isEmpty, lastPage, type Book, type Insight } from '../model';
 import { go } from '../router';
 import { BookForm, BookRow, InsightCard } from '../ui/cards';
 import { AppIcon } from '../ui/Icons';
 import { Cover, Head, SearchAction, WriteAction } from '../ui/parts';
 
-/** The start: what you are reading, what you pinned, what you want to read. For looking, not for writing. */
+/** The start: what you are reading, what you wrote last, what you pinned, what you want to read. For looking, not for writing. */
 export function Heute() {
   const books = useLive(() => db.books.toArray());
   const insights = useLive(() => db.insights.toArray());
@@ -31,12 +31,18 @@ export function Heute() {
   const reading = books.filter((b) => b.status === 'reading').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const wish = books.filter((b) => b.status === 'wish').sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const pinned = insights.filter((i) => i.pinned).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  // The newest, not a reminder of old ones. What is pinned stands under „Angeheftet“, not twice.
+  const recent = insights
+    .filter((i) => !i.pinned && !isEmpty(i.title, i.html))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const today = new Date();
 
   return (
     <>
       <Head
         title="Heute"
-        line={formatLong(new Date())}
+        // As in Henoch: the Today page names the year, the other pages do not.
+        line={`${formatLong(today)} ${today.getFullYear()}`}
         actions={
           <>
             <SearchAction />
@@ -59,6 +65,24 @@ export function Heute() {
           <div className="rail">
             {reading.map((b) => (
               <ReadingCard key={b.id} book={b} insights={insights.filter((i) => i.bookId === b.id)} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {recent.length > 0 && (
+        <section>
+          <div className="sec">
+            <h2 className="lbl">Zuletzt festgehalten</h2>
+            {recent.length > 3 && (
+              <button type="button" className="all" onClick={() => go('/erkenntnisse')}>
+                Alle
+              </button>
+            )}
+          </div>
+          <div className="cards">
+            {recent.slice(0, 3).map((i) => (
+              <InsightCard key={i.id} insight={i} book={byId.get(i.bookId)} short />
             ))}
           </div>
         </section>
@@ -100,7 +124,7 @@ export function Heute() {
         </section>
       )}
 
-      {!reading.length && !pinned.length && !wish.length && (
+      {!reading.length && !recent.length && !pinned.length && !wish.length && (
         <p className="empty">Lege unter Bücher fest, was du gerade liest. Dann steht es hier.</p>
       )}
     </>
