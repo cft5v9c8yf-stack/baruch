@@ -50,6 +50,8 @@ export function Icon({ name, size = 24, className }: { name: string; size?: numb
 export function Mark({ size = 34 }: { size?: number }) {
   return (
     <svg className="i mark" width={size} height={size} viewBox="4 3 56 56" aria-hidden="true" focusable="false">
+      {/* The rings of Henoch's sun, here around the quill: thin and faint, as in Henoch's sign in the bar. */}
+      <path className="rings" d="M17 33a12 12 0 0 1 24 0M11 33a18 18 0 0 1 36 0" />
       <path className="quill" d="M27 32C30 21 39 11 54 5C52 19 43 28 29 33Z" />
       <path d="M14 52L46 18" />
       <path
@@ -68,6 +70,8 @@ export function AppIcon({ size = 96 }: { size?: number }) {
     <svg className="app-icon" width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Hand mit Feder">
       <rect width="64" height="64" rx="14" fill="var(--ai-bg)" />
       <g stroke="var(--ai-ink)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        {/* The rings of Henoch's sun, around the quill. */}
+        <path d="M18 34a12 12 0 0 1 24 0M12 34a18 18 0 0 1 36 0M6 34a24 24 0 0 1 48 0" fill="none" stroke="var(--ai-rings)" strokeWidth="1.1" />
         <path d="M28 33C31 21 40 11 55 5C53 19 44 29 30 34Z" fill="var(--ai-gold)" stroke="none" />
         <path d="M13 53L48 16" fill="none" />
         <path
