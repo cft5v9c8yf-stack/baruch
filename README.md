@@ -1,6 +1,6 @@
 # Baruch (Testfassung)
 
-Eine eigene App für Erkenntnisse aus Büchern, im Design von Henoch. Der Name nach Baruch, dem Schreiber Jeremias (Jer 36,4). Konzept: `../entwurf/KONZEPT.md`.
+Eine eigene App für Erkenntnisse aus Büchern, im Design von Henoch. Der Name nach Baruch, dem Schreiber Jeremias (Jer 36,4). Konzept: `docs/KONZEPT.md`, Entwürfe: `docs/entwurf/`.
 
 Gleiche Technik wie Henoch: React 18, Vite, TypeScript, Dexie (IndexedDB), Vitest. Farben, Leiste und
 Umschalter kommen 1:1 aus Henoch (`src/styles/tokens.css` und `base.css` sind Kopien, die Leiste hat fünf Plätze, Heute in der Mitte).
