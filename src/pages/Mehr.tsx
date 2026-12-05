@@ -29,10 +29,10 @@ export function Mehr() {
       .sort((a, b) => a.title.localeCompare(b.title, 'de'))
       .map((b) => bookMarkdown(b, insights.filter((i) => i.bookId === b.id)))
       .join('\n\n---\n\n');
-    await saveFile(`henoch-lesen-${stamp()}.md`, text);
+    await saveFile(`baruch-${stamp()}.md`, text);
   };
   const exportJson = async () => {
-    await saveFile(`henoch-lesen-sicherung-${stamp()}.json`, JSON.stringify(await exportBackup(), null, 1), 'application/json');
+    await saveFile(`baruch-sicherung-${stamp()}.json`, JSON.stringify(await exportBackup(), null, 1), 'application/json');
   };
   const restore = async (f: File) => {
     try {
@@ -45,7 +45,7 @@ export function Mehr() {
 
   return (
     <>
-      <Head title="Mehr" line="Henoch Lesen" />
+      <Head title="Mehr" line="Baruch" />
       <p className="lead">Deine Bücher und Erkenntnisse liegen nur auf diesem Gerät. Es gibt kein Konto und keine Übertragung.</p>
 
       <h2 className="lbl">Deine Daten</h2>
@@ -135,6 +135,12 @@ export function Mehr() {
           </p>
         </Tile>
       </div>
+      <h2 className="lbl name-lbl">Der Name</h2>
+      <blockquote className="verse name-verse">
+        <p>Derselbe Baruch schrieb in ein Buch aus dem Munde Jeremia's alle Reden des HERRN, die er zu ihm geredet hatte.</p>
+        <cite>Jeremia 36,4</cite>
+      </blockquote>
+      <p className="small muted name-note">Baruch war der Schreiber des Propheten Jeremia. Er hielt fest, was ihm wichtig gesagt wurde.</p>
       {counts && (
         <p className="count">
           {counts.books === 1 ? '1 Buch' : `${counts.books} Bücher`} ·{' '}

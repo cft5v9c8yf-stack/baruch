@@ -8,6 +8,7 @@ export class LesenDB extends Dexie {
   insights!: Table<Insight, string>;
 
   // Never renamed: otherwise the app no longer finds its entries.
+  // The working title stays as the name of the database, so entries already made remain. Never rename.
   constructor(name = 'henoch-lesen') {
     super(name);
     this.version(1).stores({

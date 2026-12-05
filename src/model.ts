@@ -339,6 +339,7 @@ export function bookMarkdown(book: Book, insights: Insight[]): string {
   return `${head}\n${body}`;
 }
 
+/** Kept from the working title „Henoch Lesen“: backups already made must still load. Never rename. */
 export const BACKUP_FORMAT = 'henoch-lesen';
 
 export interface Backup {
@@ -352,7 +353,7 @@ export interface Backup {
 export function parseBackup(text: string): Backup {
   const data = JSON.parse(text) as Partial<Backup>;
   if (data.format !== BACKUP_FORMAT || !Array.isArray(data.books) || !Array.isArray(data.insights)) {
-    throw new Error('Das ist keine Sicherung von Henoch Lesen.');
+    throw new Error('Das ist keine Sicherung von Baruch.');
   }
   return data as Backup;
 }

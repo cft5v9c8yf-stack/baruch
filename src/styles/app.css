@@ -1,4 +1,4 @@
-/* Henoch Lesen: the pages, built from the parts of Henoch (tokens.css, base.css). */
+/* Baruch: the pages, built from the parts of Henoch (tokens.css, base.css). */
 
 :root {
   --ai-bg: #f6f4ef;
@@ -173,6 +173,15 @@ nav.tabs a {
 .verse p {
   font: italic 400 1.15rem/1.5 var(--serif);
   margin: 0;
+}
+.name-lbl {
+  margin-top: 28px;
+}
+.name-verse {
+  margin-top: 8px;
+}
+.name-note {
+  margin: 10px 0 0;
 }
 .verse cite {
   display: block;

@@ -1,7 +1,7 @@
 /**
  * Packs the build into one self-contained HTML file for testing on the phone:
  * CSS and JS inline, fonts as data URIs (woff2 only). Same way as the Henoch demo.
- * Output: dist/henoch-lesen.html
+ * Output: dist/baruch.html
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,7 +26,7 @@ const out = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Henoch Lesen</title>
+<title>Baruch</title>
 <script>${themeScript}</script>
 <style>${css}</style>
 </head>
@@ -36,5 +36,5 @@ const out = `<!DOCTYPE html>
 </body>
 </html>
 `;
-writeFileSync(join(dir, 'henoch-lesen.html'), out);
-console.log(`dist/henoch-lesen.html ${(out.length / 1024).toFixed(0)} KB`);
+writeFileSync(join(dir, 'baruch.html'), out);
+console.log(`dist/baruch.html ${(out.length / 1024).toFixed(0)} KB`);

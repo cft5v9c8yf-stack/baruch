@@ -248,5 +248,5 @@ export function fileName(title: string, ext: string): string {
     .replace(/[^\w]+/g, '-')
     .replace(/^-|-$/g, '')
     .toLowerCase();
-  return `${base || 'henoch-lesen'}.${ext}`;
+  return `${base || 'baruch'}.${ext}`;
 }
