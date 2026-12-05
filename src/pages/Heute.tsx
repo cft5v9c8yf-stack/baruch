@@ -44,10 +44,12 @@ export function Heute() {
           </>
         }
       />
-      <blockquote className="verse">
-        <p>Halte an mit Lesen, mit Ermahnen, mit Lehren, bis ich komme.</p>
-        <cite>1. Timotheus 4,13</cite>
-      </blockquote>
+      <figure className="section-verse">
+        <blockquote>Derselbe Baruch schrieb in ein Buch aus dem Munde Jeremia's alle Reden des HERRN, die er zu ihm geredet hatte.</blockquote>
+        <figcaption>
+          <span className="bible-ref">Jeremia 36,4</span>
+        </figcaption>
+      </figure>
 
       {reading.length > 0 && (
         <section>

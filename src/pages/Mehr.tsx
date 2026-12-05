@@ -135,12 +135,11 @@ export function Mehr() {
           </p>
         </Tile>
       </div>
-      <h2 className="lbl name-lbl">Der Name</h2>
-      <blockquote className="verse name-verse">
-        <p>Derselbe Baruch schrieb in ein Buch aus dem Munde Jeremia's alle Reden des HERRN, die er zu ihm geredet hatte.</p>
-        <cite>Jeremia 36,4</cite>
-      </blockquote>
-      <p className="small muted name-note">Baruch war der Schreiber des Propheten Jeremia. Er hielt fest, was ihm wichtig gesagt wurde.</p>
+      <h2 className="lbl name-lbl">Über Baruch</h2>
+      <p className="small muted name-note">
+        Baruch war der Schreiber des Propheten Jeremia (Jeremia 36,4). Er hielt in einem Buch fest, was ihm gesagt wurde. So hältst
+        du hier fest, was dir aus einem Buch wichtig wird.
+      </p>
       {counts && (
         <p className="count">
           {counts.books === 1 ? '1 Buch' : `${counts.books} Bücher`} ·{' '}

@@ -165,30 +165,31 @@ nav.tabs a {
   border-bottom: 1px solid var(--rule);
 }
 
-.verse {
-  margin: 18px 0 0;
-  border-left: 3px solid var(--rule);
-  padding: 2px 0 2px 14px;
-}
-.verse p {
-  font: italic 400 1.15rem/1.5 var(--serif);
-  margin: 0;
-}
 .name-lbl {
   margin-top: 28px;
 }
-.name-verse {
-  margin-top: 8px;
-}
 .name-note {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
 }
-.verse cite {
-  display: block;
-  font: 600 0.84rem var(--sans);
-  font-style: normal;
-  color: var(--link);
-  margin-top: 4px;
+
+/* A Bible verse heading a page, as in Henoch (fold.css .section-verse, components.css .bible-ref). */
+.section-verse {
+  margin: 14px 0 4px;
+  padding-left: 12px;
+  border-left: 2px solid var(--rule);
+}
+.section-verse blockquote {
+  margin: 0;
+  font-style: italic;
+}
+.section-verse figcaption {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+.bible-ref {
+  color: var(--gold);
+  font-weight: 600;
 }
 
 /* Buttons */
