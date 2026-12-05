@@ -1,0 +1,64 @@
+# Builds the app and publishes it on GitHub Pages at https://cft5v9c8yf-stack.github.io/baruch/.
+# One-time setup: Settings → Pages → Source: "GitHub Actions".
+# Beside it, the branch "vorschau" becomes the preview at .../baruch/vorschau/ (PREVIEW=1: own name,
+# own database). A push to "vorschau" starts this workflow on main (vorschau.yml): the app is built
+# from main as it is, only the preview is new. As in Henoch.
+# With an own domain later (e.g. baruch.henoch.app): BASE_PATH becomes / in both builds below.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  BASE: /baruch/
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          BASE_PATH: ${{ env.BASE }}
+      # The preview: the branch "vorschau", if there is one. If it fails, the app is published without it.
+      - name: Preview
+        continue-on-error: true
+        run: |
+          git ls-remote --exit-code --heads origin vorschau || { echo "No branch vorschau"; exit 0; }
+          git fetch --depth=1 origin vorschau
+          git worktree add ../vorschau FETCH_HEAD
+          cd ../vorschau
+          npm ci
+          npm test
+          BASE_PATH=${BASE}vorschau/ PREVIEW=1 npm run build
+          cp -r dist "$GITHUB_WORKSPACE/dist/vorschau"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

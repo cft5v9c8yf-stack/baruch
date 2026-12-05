@@ -8,6 +8,7 @@ import { Mehr } from './pages/Mehr';
 import { Schreiben } from './pages/Schreiben';
 import { go, markMoved, sectionOf, useRoute, type Route, type Section } from './router';
 import { Icon, Mark } from './ui/Icons';
+import { UpdateBanner } from './UpdateBanner';
 
 /** Five places as in Henoch, Heute in the middle with the sign of the app. */
 export const TABS: { id: Section; label: string; to: string; icon: string | null }[] = [
@@ -60,6 +61,12 @@ export function App() {
   return (
     <>
       <div className={`wrap${reading ? ' wrap-view' : ''}`}>
+        {__PREVIEW__ && (
+          <p className="demo-banner">
+            Vorschau einer neuen Fassung. Deine Einträge hier sind getrennt von denen in Baruch und bleiben nur auf diesem Gerät.
+          </p>
+        )}
+        <UpdateBanner />
         <main id="main">
           <Page route={route} />
         </main>

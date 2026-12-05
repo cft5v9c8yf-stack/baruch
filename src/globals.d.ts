@@ -5,3 +5,6 @@ interface ClaudeDownloads {
 interface Window {
   claude?: { use(name: 'downloads'): Promise<ClaudeDownloads | null> };
 }
+
+/** True in the preview build (PREVIEW=1): own name, own database, own settings. */
+declare const __PREVIEW__: boolean;

@@ -7,6 +7,56 @@ import { ActionSheet, Head, saveFile, Segmented, toast } from '../ui/parts';
 
 const stamp = () => new Date().toISOString().slice(0, 10);
 
+/** Where Baruch runs: inside Claude (the test file), from the home screen, or in the browser. */
+const INSTALL: 'framed' | 'installed' | 'browser' = (() => {
+  try {
+    if (window.self !== window.top) return 'framed';
+  } catch {
+    return 'framed';
+  }
+  const standalone =
+    window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone;
+  return standalone ? 'installed' : 'browser';
+})();
+
+/** How Baruch comes onto the home screen, as in Henoch: from the browser, without a store. */
+function Install() {
+  if (INSTALL === 'framed') {
+    return (
+      <p className="small muted">
+        Diese Testfassung läuft in Claude und lässt sich nicht installieren. Deine Einträge bleiben nur in diesem Browser.
+      </p>
+    );
+  }
+  if (INSTALL === 'installed') {
+    return <p className="small muted">Baruch liegt auf deinem Startbildschirm und läuft auch ohne Internet.</p>;
+  }
+  return (
+    <div className="install">
+      <p className="small muted">
+        Baruch kommt nicht aus dem App Store, sondern aus dem Browser. Danach liegt es wie jede App auf dem Startbildschirm und läuft
+        ohne Internet.
+      </p>
+      <p className="install-h">iPhone mit Safari</p>
+      <ol className="install-steps">
+        <li>Unten auf „Teilen“ tippen (das Quadrat mit dem Pfeil nach oben).</li>
+        <li>„Zum Home-Bildschirm“ wählen.</li>
+        <li>Oben rechts „Hinzufügen“.</li>
+      </ol>
+      <p className="install-h">Android mit Chrome</p>
+      <ol className="install-steps">
+        <li>Oben rechts das Menü (⋮) öffnen.</li>
+        <li>„App installieren“ wählen, sonst „Zum Startbildschirm hinzufügen“.</li>
+        <li>Mit „Installieren“ bestätigen.</li>
+      </ol>
+      <p className="small muted">
+        Auf dem iPhone hat die App vom Home-Bildschirm einen eigenen Speicher. Was du schon im Browser festgehalten hast, nimmst du mit
+        einer Sicherung mit.
+      </p>
+    </div>
+  );
+}
+
 /** Data and app, built like „App und Daten“ in Henoch. */
 export function Mehr() {
   const [open, setOpen] = useState<string | null>(null);
@@ -129,10 +179,14 @@ export function Mehr() {
             className="seg-grid seg-grid-3"
           />
         </Tile>
-        <Tile icon="phone" title="App installieren" sub="iPhone und Android" open={open === 'inst'} onToggle={() => toggle('inst')}>
-          <p className="small muted">
-            Diese Testfassung läuft in Claude und lässt sich noch nicht installieren. Deine Einträge bleiben nur in diesem Browser.
-          </p>
+        <Tile
+          icon="phone"
+          title="App installieren"
+          sub={INSTALL === 'installed' ? 'Installiert' : 'iPhone und Android'}
+          open={open === 'inst'}
+          onToggle={() => toggle('inst')}
+        >
+          <Install />
         </Tile>
       </div>
       <h2 className="lbl name-lbl">Über Baruch</h2>

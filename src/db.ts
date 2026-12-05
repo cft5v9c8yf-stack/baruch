@@ -7,9 +7,9 @@ export class LesenDB extends Dexie {
   books!: Table<Book, string>;
   insights!: Table<Insight, string>;
 
-  // Never renamed: otherwise the app no longer finds its entries.
-  // The working title stays as the name of the database, so entries already made remain. Never rename.
-  constructor(name = 'henoch-lesen') {
+  // Never renamed: otherwise the app no longer finds its entries. The working title stays as the
+  // name, so entries already made remain. The preview keeps its entries in a database of its own.
+  constructor(name = __PREVIEW__ ? 'henoch-lesen-vorschau' : 'henoch-lesen') {
     super(name);
     this.version(1).stores({
       books: 'id, status, updatedAt',
