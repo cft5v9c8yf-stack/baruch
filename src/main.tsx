@@ -12,4 +12,6 @@ import './styles/app.css';
 import './styles/prediger.css';
 import './styles/tablet.css';
 
+if (__MUSTER__) void import('./muster').then((m) => m.ladeMuster());
+
 createRoot(document.getElementById('root')!).render(<App />);

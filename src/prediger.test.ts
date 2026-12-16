@@ -3,6 +3,9 @@ import {
   feast,
   insightPassages,
   moveInOrder,
+  passages,
+  passageUsed,
+  sermonPlain,
   reihenfolge,
   monthGrid,
   outline,
@@ -135,5 +138,13 @@ describe('passages from books and the order of a series', () => {
     expect(reihenfolge([c, b, a]).map((d) => d.id)).toEqual(['a', 'b', 'c']);
     expect(moveInOrder([a, b, c], 2, -1)).toEqual(['a', 'c', 'b']);
     expect(reihenfolge([{ ...a, folge: 1 }, { ...b, folge: 0 }, c]).map((d) => d.id)).toEqual(['b', 'a', 'c']);
+  });
+});
+
+describe('passages of a list', () => {
+  it('keep the points apart in the text and still see them in the sermon', () => {
+    const [p] = passages('<ul><li>Freude trotz Fesseln</li><li>Kap. 2</li></ul>');
+    expect(p.text).toBe('Freude trotz Fesseln Kap. 2');
+    expect(passageUsed(p, sermonPlain('<p>Davor</p><ul><li>Freude trotz Fesseln</li><li>Kap. 2</li></ul>'))).toBe(true);
   });
 });

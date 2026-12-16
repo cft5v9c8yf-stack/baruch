@@ -16,7 +16,8 @@ export default defineConfig(({ mode }) => {
   // Without the PWA plugin (one file, tests), the update hook resolves to a stub that does nothing.
   const noWorker = single || mode === 'test';
   return {
-    define: { __PREVIEW__: JSON.stringify(preview) },
+    // The one file for the artifact comes with sample data (src/muster.ts); the app never.
+    define: { __PREVIEW__: JSON.stringify(preview), __MUSTER__: JSON.stringify(single) },
     resolve: noWorker ? { alias: { 'virtual:pwa-register/react': '/src/pwaRegisterStub.ts' } } : undefined,
     base: single ? './' : base,
     build: single

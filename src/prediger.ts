@@ -515,11 +515,17 @@ export interface Passage {
 
 const flat = (t: string) => t.replace(/\s+/g, ' ').trim();
 
+/** A block's text; the points of a list kept apart by a space (textContent runs them together). */
+function blockText(el: Element): string {
+  if (el.tagName === 'UL' || el.tagName === 'OL') return flat(Array.from(el.children, (li) => li.textContent ?? '').join(' '));
+  return flat(el.textContent ?? '');
+}
+
 /** The notes sheet in pieces: every block at the top (paragraph, list, quote, heading) is a passage. */
 export function passages(html: string): Passage[] {
   const out: Passage[] = [];
   for (const el of Array.from(parse(html).children)) {
-    const text = flat(el.textContent ?? '');
+    const text = blockText(el);
     if (!text) continue;
     out.push({ html: el.outerHTML, text, heading: /^H[2-4]$/.test(el.tagName) });
   }
@@ -536,7 +542,7 @@ export function insightPassages(html: string, book: { title: string; author: str
   const out: Passage[] = [];
   const src = [book?.author, book?.title].filter(Boolean).join(', ');
   for (const el of Array.from(parse(html).children)) {
-    const text = flat(el.textContent ?? '');
+    const text = blockText(el);
     if (!text) continue;
     if (el.tagName === 'BLOCKQUOTE') {
       const page = el.getAttribute('data-page');
@@ -549,8 +555,10 @@ export function insightPassages(html: string, book: { title: string; author: str
 
 /** Whether a passage stands in the sermon already (its text, spaces aside). */
 export function passageUsed(p: Passage, sermonText: string): boolean {
-  const t = flat(p.text);
-  return t.length > 0 && flat(sermonText).includes(t);
+  // Without any spaces: a list's points are apart in the passage, together in the sermon's text.
+  const bare = (x: string) => x.replace(/\s+/g, '');
+  const t = bare(p.text);
+  return t.length > 0 && bare(sermonText).includes(t);
 }
 
 /** The plain text of a sermon, for passageUsed. */
