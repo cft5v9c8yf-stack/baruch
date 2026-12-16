@@ -39,9 +39,6 @@ export function Lesen({ id }: { id: string }) {
         <button type="button" className="ibtn gold-i" aria-label="Zurück" onClick={() => back('/erkenntnisse')}>
           <Icon name="back" size={26} />
         </button>
-        <button type="button" className="v-src" onClick={() => book && go(`/buch/${book.id}`)}>
-          {book?.title}
-        </button>
         <span className="v-acts">
           <button
             type="button"
@@ -67,6 +64,9 @@ export function Lesen({ id }: { id: string }) {
             <Icon name="dots" />
           </button>
         </span>
+        <button type="button" className="v-src" onClick={() => book && go(`/buch/${book.id}`)}>
+          {book?.title}
+        </button>
       </div>
       <article className="ed-page v" onClick={edit}>
         <p className="ed-date">

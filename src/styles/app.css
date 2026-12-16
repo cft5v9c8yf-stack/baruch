@@ -1376,7 +1376,9 @@ i.gl {
   background: none;
   flex: 1;
   min-width: 0;
-  text-align: left;
+  /* The symbols stand on the left, by the back arrow; the book goes to the right. */
+  text-align: right;
+  padding-right: 10px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
