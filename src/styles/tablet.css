@@ -84,7 +84,6 @@
     padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 48px);
   }
   /* Writing and reading: a calm measure, larger letters. */
-  .ed-top,
   .ed-page {
     max-width: 760px;
     margin-left: auto;
