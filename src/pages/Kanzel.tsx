@@ -4,7 +4,7 @@ import { db, useLive } from '../db';
 import { usePageRule } from '../druck/page';
 import { kanzelBlocks, paginate, toPages, twoUp, type KBlock, type KPage, type KTeil } from '../kanzel/kanzel';
 import { blockHtml, measurer } from '../kanzel/measure';
-import { dayShort, feast, type Dienst } from '../prediger';
+import { dayShort, feast, minutesFor, sermonWords, type Dienst } from '../prediger';
 import { back } from '../router';
 import { Icon } from '../ui/Icons';
 import { Segmented, Switch } from '../ui/parts';
@@ -171,7 +171,7 @@ export function Kanzel({ id }: { id: string }) {
       <p className="kz-sum">
         {laid ? (
           <>
-            <b>{total === 1 ? '1 Seite' : `${total} Seiten`} A5</b> · geschätzt {src.minutes} Min.
+            <b>{total === 1 ? '1 Seite' : `${total} Seiten`} A5</b> · geschätzt {minutesFor(sermonWords(d.html))} Min.
             {prefs.papier === 'a4' && ` · ${Math.ceil(total / 2)} Blätter A4 quer. Stapel schneiden, den rechten unter den linken legen: die Seiten liegen in Folge.`}
             {prefs.papier === 'a5' && ' · einseitig drucken, Druckfenster auf A5 und 100 % stellen.'}
           </>
