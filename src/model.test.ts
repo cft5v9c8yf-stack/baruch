@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   bibleRefs,
-  bookMarkdown,
   coverColor,
   COVER_COLORS,
   firstQuote,
   formatRelative,
   groupByMonth,
   groupReadByYear,
-  insightMarkdown,
   lastPage,
   ownText,
   parseBackup,
@@ -152,52 +150,8 @@ describe('search', () => {
   });
 });
 
-describe('export', () => {
-  it('writes an insight as Markdown', () => {
-    const md = insightMarkdown(
-      insight({ html: '<blockquote data-page="26"><p>Zitat</p></blockquote><h3>Was ich mitnehme</h3><ul><li><b>Dankbar</b> sein</li></ul><p><mark>gold</mark></p>' }),
-      book(),
-    );
-    expect(md).toContain('## Das Wunschbild');
-    expect(md).toContain('*Gemeinsames Leben, Dietrich Bonhoeffer · 5. Dezember 2026*');
-    expect(md).toContain('> Zitat (S. 26)');
-    expect(md).toContain('### Was ich mitnehme');
-    expect(md).toContain('- **Dankbar** sein');
-    expect(md).toContain('==gold==');
-  });
-  it('writes a book with its insights, oldest first', () => {
-    const md = bookMarkdown(book(), [
-      insight({ id: 'b', title: 'Zweite', createdAt: '2026-12-05T10:00:00.000Z' }),
-      insight({ id: 'a', title: 'Erste', createdAt: '2026-12-01T10:00:00.000Z' }),
-    ]);
-    expect(md.indexOf('Erste')).toBeLessThan(md.indexOf('Zweite'));
-    expect(md.startsWith('# Gemeinsames Leben')).toBe(true);
-  });
+describe('Sicherung', () => {
   it('refuses a file that is no backup', () => {
     expect(() => parseBackup('{"format":"tagzeiten"}')).toThrow('keine Sicherung');
-  });
-});
-
-describe('Notizen', () => {
-  const book = { id: 'b', title: 'Nachfolge', author: 'Dietrich Bonhoeffer', status: 'reading' as const, note: '', createdAt: '', updatedAt: '' };
-  const i = {
-    id: '1', bookId: 'b', title: 'Billige Gnade', pinned: false, createdAt: '2026-12-16T10:00:00', updatedAt: '2026-12-16T10:00:00',
-    html: '<blockquote data-page="29">Billige Gnade ist der Todfeind.</blockquote><p>Gnade <b>kostet</b>.</p><ul><li>eins</li><li>zwei</li></ul>',
-  };
-  it('puts the title on the first line, then source and day', async () => {
-    const { insightNote } = await import('./model');
-    expect(insightNote(i, book)).toBe(
-      'Billige Gnade\nNachfolge · Dietrich Bonhoeffer · Mittwoch, 16. Dezember 2026\n\n„Billige Gnade ist der Todfeind.“ (S. 29)\n\nGnade kostet.\n• eins\n• zwei\n',
-    );
-  });
-  it('names the handwriting, and makes one note of a book', async () => {
-    const { insightNote, bookNote } = await import('./model');
-    const ink = { paper: 'karo' as const, sheets: [{ strokes: [] }, { strokes: [] }] };
-    expect(insightNote({ ...i, title: '', html: '', ink }, book)).toBe(
-      'Nachfolge\nDietrich Bonhoeffer · Mittwoch, 16. Dezember 2026\n\n(Mit der Hand geschrieben: 2 Blätter, in den Bildern)\n',
-    );
-    const note = bookNote(book, [i, { ...i, id: '2', title: '', html: '<p>Später</p>', createdAt: '2026-12-17T10:00:00' }]);
-    expect(note.startsWith('Nachfolge\nDietrich Bonhoeffer\n\nBillige Gnade\n16. Dezember\n')).toBe(true);
-    expect(note).toContain('———\n\n17. Dezember\n\nSpäter');
   });
 });

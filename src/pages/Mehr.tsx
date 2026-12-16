@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { db, deleteAll, exportBackup, importBackup, useLive } from '../db';
-import { bookMarkdown, parseBackup } from '../model';
+import { allToPrintDoc, bookMarkdown } from '../exportDoc';
+import { parseBackup } from '../model';
+import { makePdf, shareFile, shortDate } from '../printDoc';
 import { applyTheme, readTheme, type Theme } from '../theme';
 import { Icon } from '../ui/Icons';
 import { ActionSheet, Head, saveFile, Segmented, toast } from '../ui/parts';
@@ -77,9 +79,19 @@ export function Mehr() {
     const insights = await db.insights.toArray();
     const text = books
       .sort((a, b) => a.title.localeCompare(b.title, 'de'))
-      .map((b) => bookMarkdown(b, insights.filter((i) => i.bookId === b.id)))
+      .filter((b) => insights.some((i) => i.bookId === b.id))
+      .map((b) => bookMarkdown(b, insights.filter((i) => i.bookId === b.id), { front: false }))
       .join('\n\n---\n\n');
     await saveFile(`baruch-${stamp()}.md`, text);
+  };
+  const exportPdf = async () => {
+    try {
+      const blob = await makePdf(allToPrintDoc(await db.books.toArray(), await db.insights.toArray()));
+      await shareFile(blob, `${shortDate(new Date().toISOString())}_Baruch.pdf`);
+    } catch (e) {
+      console.error(e);
+      toast('Das PDF ließ sich nicht erstellen');
+    }
   };
   const exportJson = async () => {
     await saveFile(`baruch-sicherung-${stamp()}.json`, JSON.stringify(await exportBackup(), null, 1), 'application/json');
@@ -100,7 +112,10 @@ export function Mehr() {
 
       <h2 className="lbl">Deine Daten</h2>
       <div className="grid2">
-        <Tile icon="exp" title="Exportieren" sub="Als Text oder Sicherung" open={open === 'exp'} onToggle={() => toggle('exp')}>
+        <Tile icon="exp" title="Exportieren" sub="Als PDF, Text oder Sicherung" open={open === 'exp'} onToggle={() => toggle('exp')}>
+          <button type="button" className="btn" onClick={() => void exportPdf()}>
+            Als PDF
+          </button>
           <button type="button" className="btn" onClick={() => void exportText()}>
             Als Text
           </button>

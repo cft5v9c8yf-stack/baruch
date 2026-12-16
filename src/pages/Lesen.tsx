@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { db, deleteInsight, setPinned, useLive } from '../db';
-import { bibleRefs, formatLong, insightMarkdown, insightNote } from '../model';
+import { insightBasename, insightMarkdown, insightToPrintDoc } from '../exportDoc';
+import { bibleRefs, formatLong } from '../model';
 import { back, go } from '../router';
 import { Icon } from '../ui/Icons';
 import { InkView } from '../ui/Ink';
-import { makeNote, useNotePack } from '../ui/notes';
-import { ActionSheet, fileName, saveFile, toast } from '../ui/parts';
+import { usePdf } from '../ui/usePdf';
+import { ActionSheet, saveFile, toast } from '../ui/parts';
 
 /** One insight, set quietly like a page. A tap on the text opens it for writing. */
 export function Lesen({ id }: { id: string }) {
@@ -13,8 +14,8 @@ export function Lesen({ id }: { id: string }) {
   const book = useLive(async () => (insight ? db.books.get(insight.bookId) : undefined), [insight?.bookId]);
   const [menu, setMenu] = useState(false);
   const [exp, setExp] = useState(false);
-  const notes = useNotePack(exp, () =>
-    makeNote(insight?.title || book?.title || 'Erkenntnis', insight ? insightNote(insight, book ?? undefined) : '', [insight?.ink], fileName(insight?.title || book?.title || 'erkenntnis', '').slice(0, -1)),
+  const pdf = usePdf(exp, () =>
+    insight ? { doc: insightToPrintDoc(insight, book ?? undefined), name: insightBasename(insight, book ?? undefined) } : null,
   );
   if (insight === undefined) return null;
   if (!insight) {
@@ -90,11 +91,11 @@ export function Lesen({ id }: { id: string }) {
           title="Exportieren"
           onClose={() => setExp(false)}
           actions={[
-            { label: 'In Notizen sichern', icon: 'note', run: notes },
+            { label: 'Als PDF sichern', icon: 'note', run: pdf },
             {
-              label: 'Als Textdatei',
+              label: 'Als Text exportieren (Markdown)',
               icon: 'page',
-              run: () => void saveFile(fileName(insight.title || book?.title || 'erkenntnis', 'md'), insightMarkdown(insight, book)),
+              run: () => void saveFile(`${insightBasename(insight, book)}.md`, insightMarkdown(insight, book)),
             },
           ]}
         />

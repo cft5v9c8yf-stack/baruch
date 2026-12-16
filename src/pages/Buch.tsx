@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { db, deleteBook, setStatus, useLive } from '../db';
-import { bookMarkdown, bookNote } from '../model';
-import { makeNote, useNotePack } from '../ui/notes';
+import { bookBasename, bookMarkdown, bookToPrintDoc } from '../exportDoc';
+import { usePdf } from '../ui/usePdf';
 import { back, go } from '../router';
 import { BookForm, InsightCard } from '../ui/cards';
 import { Icon } from '../ui/Icons';
-import { ActionSheet, Cover, fileName, Head, saveFile, Segmented, toast } from '../ui/parts';
+import { ActionSheet, Cover, Head, saveFile, Segmented, toast } from '../ui/parts';
 import { STATUS_OPTIONS } from './Buecher';
 
 /** One book: its cover and state, and everything you took from it. Here you write. */
@@ -15,10 +15,7 @@ export function Buch({ id }: { id: string }) {
   const [menu, setMenu] = useState(false);
   const [editing, setEditing] = useState(false);
   const [exp, setExp] = useState(false);
-  const notes = useNotePack(exp, () => {
-    const list = [...(insights ?? [])].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-    return makeNote(book?.title ?? 'Buch', book ? bookNote(book, list) : '', list.map((i) => i.ink), fileName(book?.title ?? 'buch', '').slice(0, -1));
-  });
+  const pdf = usePdf(exp, () => (book && insights?.length ? { doc: bookToPrintDoc(book, insights), name: bookBasename(book) } : null));
   if (book === undefined || insights === undefined) return null;
   if (!book) {
     return (
@@ -94,8 +91,8 @@ export function Buch({ id }: { id: string }) {
           title="Exportieren"
           onClose={() => setExp(false)}
           actions={[
-            { label: 'In Notizen sichern', icon: 'note', run: notes },
-            { label: 'Als Textdatei', icon: 'page', run: () => void saveFile(fileName(book.title, 'md'), bookMarkdown(book, sorted)) },
+            { label: 'Als PDF sichern', icon: 'note', run: pdf },
+            { label: 'Als Text exportieren (Markdown)', icon: 'page', run: () => void saveFile(`${bookBasename(book)}.md`, bookMarkdown(book, sorted)) },
           ]}
         />
       )}

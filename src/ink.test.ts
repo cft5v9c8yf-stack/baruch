@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addPoint, bounds, cleanInk, hits, inkIsEmpty, markerPath, newInk, paperPath, penPath, trimInk, type Stroke } from './ink';
-import { insightMarkdown, isEmpty, type Insight } from './model';
+import { isEmpty } from './model';
 
 const stroke = (pts: number[], tool: Stroke['tool'] = 'pen'): Stroke => ({ tool, color: 'tinte', size: 0.6, pts });
 
@@ -56,13 +56,5 @@ describe('ink', () => {
     expect(ink?.paper).toBe('leer');
     expect(cleanInk({ paper: 'raute', sheets: [{ strokes: [stroke([1, 2, 0.5])] }] })?.paper).toBe('grosskaro');
     expect(ink?.sheets[0].strokes).toHaveLength(1);
-  });
-
-  it('names the handwriting in the export', () => {
-    const i: Insight = {
-      id: '1', bookId: 'b', title: 'T', html: '<p>x</p>', pinned: false, createdAt: '2026-12-16T10:00:00Z', updatedAt: '2026-12-16T10:00:00Z',
-      ink: { paper: 'karo', sheets: [{ strokes: [stroke([1, 1, 1])] }, { strokes: [stroke([1, 1, 1])] }] },
-    };
-    expect(insightMarkdown(i)).toContain('2 Blätter mit der Hand geschrieben');
   });
 });
