@@ -76,6 +76,7 @@ Der Weg: **Dienst eintragen → Notizblatt → Predigt schreiben (Passagen herü
 - **Kein Wortlaut des Predigttexts** auf dem Blatt: die Bibel liegt auf der Kanzel.
 - **Reihenfolge der Reihe** (`Dienst.folge`, `setReihenfolge`): „Reihenfolge ändern“ mit Pfeilen hoch und runter; sonst gilt das Datum. Jede Predigt der Reihe bearbeitet man an ihrem Dienst (⋯ → Bearbeiten).
 - **Zwischenspeichern**: zusätzlich zum Sichern von selbst ein Knopf oben (Diskette) und ⌘S; „Gesichert“ und unten „gesichert 21:40“.
+- **Teile verschieben und einklappen** (`src/teile.ts`): in der Gliederung rechts (iPad) je Abschnitt ein Pfeil zum Einklappen bis auf die Überschrift und zwei Pfeile, um den Teil mit allem Text hoch oder runter zu schieben; der Einstieg bleibt vorn. Eingeklappt ist nur im Editor, gesichert wird immer der ganze Text. Wer unter einer eingeklappten Überschrift schreibt, öffnet den Teil.
 - **Notizbuch** (`#/notizen/buch`, Tabelle `notizbuch`, Datenbank Version 5): ein freies Blatt für Gedanken ohne Dienst. „Neuer Gedanke“ setzt das Datum als Überschrift. Auf Dienste oben als Karte und im Kopf; beim Schreiben jeder Predigt als Quelle daneben, zum Herüberziehen. In der Sicherung enthalten.
 
 Gestrichen am 16.12.2026: Plan per Foto in der App erkennen (Weg 2), Aufnahme gesprochener Notizen, Notizkarten mit Art, „Gesammelt für später“, Zeitmarken und Dauer gegen Plan.

@@ -1410,3 +1410,84 @@ h3.vb {
     min-width: 40px;
   }
 }
+
+/* Die Gliederung beim Schreiben: Teile einklappen und verschieben */
+.ol-nav.teile li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+.ol-nav.teile button {
+  width: auto;
+  border-bottom: 0;
+}
+.ol-nav.teile .tl-go {
+  flex: 1;
+  min-width: 0;
+  padding-left: 2px;
+}
+.ol-nav.teile .tl-go span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-fold {
+  appearance: none;
+  border: 0;
+  background: none;
+  width: 26px;
+  height: 34px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  color: var(--icon-gold);
+  cursor: pointer;
+}
+.tl-fold .i {
+  transform: rotate(90deg);
+  transition: transform 0.15s;
+}
+.zu > .tl-fold .i {
+  transform: none;
+}
+.zu .tl-go span:first-child {
+  color: var(--muted);
+}
+.tl-mv {
+  display: flex;
+  flex: none;
+}
+.tl-b {
+  appearance: none;
+  border: 0;
+  background: none;
+  width: 30px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tl-b .up {
+  transform: rotate(180deg);
+}
+.tl-b:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* Im Editor: ein eingeklappter Teil zeigt nur seine Überschrift */
+.ed-body .zu-b {
+  display: none;
+}
+.ed-body h2.zu::after {
+  content: ' ▸';
+  color: var(--icon-gold);
+  font-size: 0.8em;
+}
+.ol-nav.teile .tl-fold {
+  color: var(--icon-gold);
+}
+.ol-nav.teile .tl-b {
+  color: var(--muted);
+}

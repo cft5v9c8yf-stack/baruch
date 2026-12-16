@@ -10,6 +10,7 @@ import { outline, sanitizeSermon, sermonWords, type Teil } from '../prediger';
 import { insertBlocks, plainAfterBlock, sermonBlockAt, setSermonBlock, type SermonBlock } from '../sermonEditor';
 import { Icon } from './Icons';
 import { Sheet, toast } from './parts';
+import { moveAbschnitt, setZu, zuFlags } from '../teile';
 import { useKeyboardInset } from './viewport';
 
 /** The type a passage carries while it is dragged (dataTransfer). */
@@ -18,6 +19,8 @@ export const PASSAGE_TYPE = 'application/x-schreiber-passage';
 export interface EditorStats {
   words: number;
   teile: Teil[];
+  /** For each part: whether it is folded in the editor (the Einstieg never is). */
+  zu: boolean[];
   html: string;
 }
 
@@ -26,6 +29,10 @@ export interface EditorApi {
   insert: (html: string) => void;
   /** Scrolls to the n-th part (0: before the first Abschnitt, if there is text there). */
   scrollToTeil: (k: number) => void;
+  /** Moves the n-th part with all its text one place up or down (not the Einstieg). */
+  moveTeil: (k: number, step: -1 | 1) => void;
+  /** Folds the n-th part to its heading, or opens it. */
+  toggleTeil: (k: number) => void;
 }
 
 const WIDE = '(min-width: 1000px)';
@@ -87,7 +94,7 @@ export function RichEditor({
   const [fmt, setFmt] = useState<Formats>(NO_FORMATS);
   const [block, setBlock] = useState<SermonBlock>('p');
   const [empty, setEmpty] = useState(true);
-  const [stats, setStats] = useState<EditorStats>({ words: 0, teile: [], html: '' });
+  const [stats, setStats] = useState<EditorStats>({ words: 0, teile: [], zu: [], html: '' });
   const [sideOpen, setSideOpen] = useState(false);
   const [drop, setDrop] = useState<{ el: Element | null; before: boolean } | null>(null);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
@@ -102,7 +109,8 @@ export function RichEditor({
     if (!body.current) return;
     body.current.innerHTML = html || EMPTY_BODY;
     setEmpty(bodyIsEmpty(body.current));
-    setStats({ words: sermonWords(html), teile: outline(html), html });
+    const teile = outline(html);
+    setStats({ words: sermonWords(html), teile, zu: teile.map(() => false), html });
     try {
       document.execCommand('defaultParagraphSeparator', false, 'p');
     } catch {
@@ -169,7 +177,9 @@ export function RichEditor({
     setBlock(sermonBlockAt(root));
     setEmpty(bodyIsEmpty(root));
     const h = root.innerHTML;
-    setStats({ words: sermonWords(h), teile: outline(h), html: h });
+    const teile = outline(h);
+    const flags = zuFlags(root);
+    setStats({ words: sermonWords(h), teile, zu: teile.map((t, k) => !t.lead && !!flags[k - (teile[0]?.lead ? 1 : 0)]), html: h });
   }, []);
 
   useEffect(() => {
@@ -227,9 +237,24 @@ export function RichEditor({
       const root = body.current;
       if (!root) return;
       const hs = root.querySelectorAll(':scope > h2');
-      const lead = stats.teile[0]?.titel === 'Einstieg' && root.firstElementChild?.tagName !== 'H2';
+      const lead = !!stats.teile[0]?.lead;
       const target = lead && k === 0 ? root.firstElementChild : hs[lead ? k - 1 : k];
-      target?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      target?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+    },
+    moveTeil: (k, step) => {
+      const root = body.current;
+      if (!root || stats.teile[k]?.lead) return;
+      const i = k - (stats.teile[0]?.lead ? 1 : 0);
+      if (!moveAbschnitt(root, i, step)) return;
+      refresh();
+      later();
+      root.querySelectorAll(':scope > h2')[i + step]?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    },
+    toggleTeil: (k) => {
+      const root = body.current;
+      if (!root || stats.teile[k]?.lead) return;
+      setZu(root, k - (stats.teile[0]?.lead ? 1 : 0), !stats.zu[k]);
+      refresh();
     },
   };
 

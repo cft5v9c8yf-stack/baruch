@@ -477,6 +477,8 @@ export function minutesFor(words: number): number {
 export interface Teil {
   titel: string;
   words: number;
+  /** The text before the first Abschnitt: it stays at the start. */
+  lead?: true;
 }
 
 /** The parts of the sermon: what comes before the first Abschnitt („Einstieg“), then each h2. */
@@ -491,7 +493,7 @@ export function outline(html: string): Teil[] {
       continue;
     }
     if (!cur) {
-      cur = { titel: 'Einstieg', words: 0 };
+      cur = { titel: 'Einstieg', words: 0, lead: true };
       out.push(cur);
     }
     cur.words += wordCount(el.textContent ?? '');

@@ -83,14 +83,42 @@ export function Predigt({ id }: { id: string }) {
         <>
           <h2 className="lbl">Gliederung</h2>
           {stats.teile.length ? (
-            <ol className="ol-nav">
-              {stats.teile.map((x, k) => (
-                <li key={`${x.titel}${k}`}>
-                  <button type="button" onClick={() => api.scrollToTeil(k)}>
-                    <span>{x.titel}</span>
-                  </button>
-                </li>
-              ))}
+            <ol className="ol-nav teile">
+              {stats.teile.map((x, k) => {
+                const n = stats.teile.length;
+                const first = k === 0 || !!stats.teile[k - 1]?.lead;
+                return (
+                  <li key={`${x.titel}${k}`} className={stats.zu[k] ? 'zu' : undefined}>
+                    {x.lead ? (
+                      <span className="tl-fold" aria-hidden="true" />
+                    ) : (
+                      <button
+                        type="button"
+                        className="tl-fold"
+                        aria-label={stats.zu[k] ? `${x.titel} aufklappen` : `${x.titel} einklappen`}
+                        aria-expanded={!stats.zu[k]}
+                        onClick={() => api.toggleTeil(k)}
+                      >
+                        <Icon name="chev" size={16} />
+                      </button>
+                    )}
+                    <button type="button" className="tl-go" onClick={() => api.scrollToTeil(k)}>
+                      <span>{x.titel}</span>
+                      <span>{x.words.toLocaleString('de')}</span>
+                    </button>
+                    {!x.lead && (
+                      <span className="tl-mv">
+                        <button type="button" className="tl-b" aria-label={`${x.titel} nach oben`} disabled={first} onClick={() => api.moveTeil(k, -1)}>
+                          <Icon name="chevd" size={18} className="up" />
+                        </button>
+                        <button type="button" className="tl-b" aria-label={`${x.titel} nach unten`} disabled={k === n - 1} onClick={() => api.moveTeil(k, 1)}>
+                          <Icon name="chevd" size={18} />
+                        </button>
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
           ) : (
             <p className="hint left">Mit „Abschnitt“ (unter Aa) gliederst du die Predigt.</p>
