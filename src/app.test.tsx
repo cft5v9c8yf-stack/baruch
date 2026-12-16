@@ -1,7 +1,7 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
-import { addBook, addDienst, addReihe, saveNotizbuch, db, deleteBook, deleteDienst, emptyDienst, exportBackup, importBackup, saveInsight, saveNotizen, saveSermon, setPinned, setStatus } from './db';
+import { addBook, addDienst, addReihe, saveNotizbuch, db, deleteBook, deleteDienst, emptyDienst, exportBackup, importBackup, saveInsight, saveNotizen, saveSermon, setPinned, setProbe, setStatus, updateDienst } from './db';
 
 beforeEach(async () => {
   await db.books.clear();
@@ -329,6 +329,58 @@ describe('the preacher, switched on', () => {
     });
     expect(Array.from(body.querySelectorAll('h2'), (h) => h.textContent)).toEqual(['Zweitens', 'Erstens']);
     await waitFor(async () => expect((await db.dienste.get(d.id))?.html).toBe('<p>Liebe Gemeinde</p><h2>Zweitens</h2><p>zwei</p><h2>Erstens</h2><p>eins</p>'));
+  });
+
+  it('takes an earlier sermon as the start of a new one, asking before it replaces anything', async () => {
+    const alt = await addDienst({ ...emptyDienst('predigt', '2023-12-17'), text: 'Lukas 1,46–55', titel: 'Magnificat', ort: 'Zion' });
+    await saveSermon(alt.id, '<h2>Er hat angesehen</h2><p>Alter Text.</p>');
+    await updateDienst(alt.id, { kern: 'Gott sieht.' });
+    const neu = await addDienst({ ...emptyDienst('predigt', '2026-12-20'), text: 'Lukas 1,46-55' });
+    location.hash = `#/dienst/${neu.id}`;
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Mehr' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Predigt von früher übernehmen/ }));
+    expect(await screen.findByText('gleicher Text')).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Magnificat/ }));
+    });
+    await waitFor(async () => expect((await db.dienste.get(neu.id))?.html).toBe('<h2>Er hat angesehen</h2><p>Alter Text.</p>'));
+    const d = await db.dienste.get(neu.id);
+    expect(d?.titel).toBe('Magnificat');
+    expect(d?.kern).toBe('Gott sieht.');
+    expect((await db.dienste.get(alt.id))?.html).toBe('<h2>Er hat angesehen</h2><p>Alter Text.</p>');
+
+    // A second time, with a sermon there already: it asks first.
+    fireEvent.click(await screen.findByRole('button', { name: 'Mehr' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Predigt von früher übernehmen/ }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /Magnificat/ }));
+    expect(await screen.findByText(/wird durch „Magnificat“ ersetzt/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+  });
+
+  it('marks a service preached from paper as held, with the time it took', async () => {
+    const d = await addDienst({ ...emptyDienst('predigt', '2026-11-29'), text: 'Sacharja 9' });
+    location.hash = `#/dienst/${d.id}`;
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Mehr' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Als gehalten eintragen/ }));
+    fireEvent.change(await screen.findByLabelText('Dauer in Minuten'), { target: { value: '22,5' } });
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole('button', { name: 'Als gehalten eintragen' }).at(-1)!);
+    });
+    await waitFor(async () => expect((await db.dienste.get(d.id))?.gehalten?.sek).toBe(1350));
+    expect((await db.dienste.get(d.id))?.gehalten?.at.slice(0, 7)).toBe('2026-11');
+  });
+
+  it('keeps every rehearsal, the newest first on the service', async () => {
+    const d = await addDienst({ ...emptyDienst('predigt', '2026-12-20'), text: 'Lukas 1' });
+    await saveSermon(d.id, '<p>Liebe Gemeinde.</p>');
+    await setProbe(d.id, { at: '2026-12-14T19:00:00.000Z', sek: 190 });
+    await setProbe(d.id, { at: '2026-12-15T19:00:00.000Z', sek: 164 });
+    expect((await db.dienste.get(d.id))?.proben?.map((p) => p.sek)).toEqual([190, 164]);
+    location.hash = `#/dienst/${d.id}`;
+    render(<App />);
+    expect((await screen.findByText(/Proben:/)).textContent).toMatch(/2:44.*3:10/);
   });
 
   it('finds an insight from a book beside the sermon and brings the quote with its source', async () => {

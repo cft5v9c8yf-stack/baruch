@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { db, deleteDienst, setGehalten, useLive } from '../db';
+import { db, deleteDienst, predigtUebernehmen, setGehalten, useLive } from '../db';
 import { shortDate, safeName } from '../printDoc';
 import {
   ART_LABEL,
   dayLong,
+  dayShort,
   dienstName,
   feast,
   fmtMinSec,
@@ -11,12 +12,13 @@ import {
   reihenfolge,
   sermonMarkdown,
   sermonWords,
+  isoDay,
   whenLabel,
   type Dienst as DienstT,
 } from '../prediger';
 import { back, go } from '../router';
 import { Icon } from '../ui/Icons';
-import { ActionSheet, Head, saveFile, toast } from '../ui/parts';
+import { ActionSheet, Head, saveFile, Sheet, toast } from '../ui/parts';
 import { DienstForm, predigerName, Steps, umfang } from '../ui/prediger';
 
 export function sermonBasename(d: DienstT): string {
@@ -44,6 +46,8 @@ export function Dienst({ id }: { id: string }) {
   const [edit, setEdit] = useState(false);
   const [menu, setMenu] = useState(false);
   const [exp, setExp] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [take, setTake] = useState(false);
 
   if (d === undefined && all) {
     // gone (deleted elsewhere)
@@ -122,6 +126,17 @@ export function Dienst({ id }: { id: string }) {
         </button>
       </div>
       {size && <p className="dh-size">{size}</p>}
+      {(d.proben?.length ?? 0) > 1 && (
+        <p className="dh-proben">
+          Proben:{' '}
+          {[...d.proben!].reverse().map((p, k) => (
+            <span key={p.at}>
+              {k ? ' · ' : ''}
+              {fmtMinSec(p.sek)} <small>{dayShort(p.at.slice(0, 10))}</small>
+            </span>
+          ))}
+        </p>
+      )}
       <div className="btnrow three">
         <button type="button" className="btn" onClick={() => go(`/kanzel/${d.id}`)} disabled={!words}>
           <Icon name="print" size={20} /> Drucken
@@ -188,7 +203,8 @@ export function Dienst({ id }: { id: string }) {
             { label: 'Bearbeiten', icon: 'edit', run: () => setEdit(true) },
             d.gehalten
               ? { label: 'Doch nicht gehalten', icon: 'undo', run: () => void setGehalten(d.id, undefined) }
-              : { label: 'Als gehalten eintragen', icon: 'tick', run: () => void setGehalten(d.id, { at: new Date().toISOString() }) },
+              : { label: 'Als gehalten eintragen', icon: 'tick', run: () => setHeld(true) },
+            { label: 'Predigt von früher übernehmen', icon: 'page', run: () => setTake(true) },
             {
               label: 'Dienst löschen',
               icon: 'del',
@@ -198,6 +214,8 @@ export function Dienst({ id }: { id: string }) {
           ]}
         />
       )}
+      {held && <GehaltenSheet d={d} onClose={() => setHeld(false)} />}
+      {take && <UebernehmenSheet d={d} all={all ?? []} onClose={() => setTake(false)} />}
       {exp && (
         <ActionSheet
           title="Drucken und teilen"
@@ -219,5 +237,104 @@ export function Dienst({ id }: { id: string }) {
         />
       )}
     </>
+  );
+}
+
+/** Preached from paper: the day, and how long it took if you know it. */
+function GehaltenSheet({ d, onClose }: { d: DienstT; onClose: () => void }) {
+  const today = isoDay(new Date());
+  const [day, setDay] = useState(d.date && d.date <= today ? d.date : today);
+  const [min, setMin] = useState('');
+  const save = async () => {
+    const [y, m, t] = day.split('-').map(Number);
+    const [hh, mm] = (d.time || '10:00').split(':').map(Number);
+    const sek = Math.round(parseFloat(min.replace(',', '.')) * 60);
+    await setGehalten(d.id, sek > 0 ? { at: new Date(y, m - 1, t, hh, mm).toISOString(), sek } : { at: new Date(y, m - 1, t, hh, mm).toISOString() });
+    toast('Als gehalten eingetragen');
+    onClose();
+  };
+  return (
+    <Sheet title="Als gehalten eintragen" onClose={onClose}>
+      <form
+        className="form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        <div className="two">
+          <span>
+            <label className="fl" htmlFor="gh-day">
+              Gehalten am
+            </label>
+            <input id="gh-day" className="in" type="date" value={day} max={today} onChange={(e) => setDay(e.target.value)} required />
+          </span>
+          <span>
+            <label className="fl" htmlFor="gh-min">
+              Dauer in Minuten
+            </label>
+            <input id="gh-min" className="in" inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} placeholder="z. B. 25" />
+          </span>
+        </div>
+        <button type="submit" className="btn primary wide" disabled={!day}>
+          Als gehalten eintragen
+        </button>
+      </form>
+    </Sheet>
+  );
+}
+
+/** An earlier sermon as the start of this one: the same text first, then all the others. */
+function UebernehmenSheet({ d, all, onClose }: { d: DienstT; all: DienstT[]; onClose: () => void }) {
+  const [pick, setPick] = useState<DienstT | null>(null);
+  const norm = (s: string) => s.toLocaleLowerCase('de').replace(/\s+/g, '').replace(/[–-]/g, '-');
+  const same = (x: DienstT) => !!d.text && norm(x.text) === norm(d.text);
+  const list = all
+    .filter((x) => x.id !== d.id && sermonWords(x.html) > 0)
+    .sort((a, b) => Number(same(b)) - Number(same(a)) || (b.date || '0').localeCompare(a.date || '0'));
+  const words = sermonWords(d.html);
+  const take = async (von: DienstT) => {
+    await predigtUebernehmen(d.id, von.id);
+    toast('Übernommen');
+    onClose();
+  };
+  return (
+    <Sheet title="Predigt von früher übernehmen" onClose={onClose}>
+      {pick ? (
+        <div className="confirm">
+          <p>
+            Deine Predigt hier ({words.toLocaleString('de')} Wörter) wird durch „{dienstName(pick)}“ ersetzt. Titel, Kernaussage und Notizen bleiben, wo du schon etwas
+            stehen hast.
+          </p>
+          <div className="confirm-row">
+            <button type="button" className="btn" onClick={() => setPick(null)}>
+              Abbrechen
+            </button>
+            <button type="button" className="btn danger" onClick={() => void take(pick)}>
+              Ersetzen
+            </button>
+          </div>
+        </div>
+      ) : list.length ? (
+        <>
+          <p className="hint left">Die Predigt kommt als Anfang hierher; was du daran änderst, bleibt bei diesem Dienst.</p>
+          <div className="list">
+            {list.map((x) => (
+              <button key={x.id} type="button" className="br" onClick={() => (words ? setPick(x) : void take(x))}>
+                <span className="br-tx">
+                  <b>{dienstName(x)}</b>
+                  <small>
+                    {[x.text, x.date ? dayLong(x.date) : 'ohne Tag', x.ort, `${sermonWords(x.html).toLocaleString('de')} Wörter`].filter(Boolean).join(' · ')}
+                  </small>
+                </span>
+                {same(x) && <span className="tx-same">gleicher Text</span>}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p className="hint left">Noch keine andere Predigt geschrieben.</p>
+      )}
+    </Sheet>
   );
 }

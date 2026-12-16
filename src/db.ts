@@ -164,8 +164,33 @@ export async function setReihenfolge(ids: string[]): Promise<void> {
   });
 }
 
+/** Saves a rehearsal; the earlier ones are kept (the last ten). */
 export async function setProbe(id: string, probe: Probe): Promise<void> {
-  await db.dienste.update(id, { probe, updatedAt: now() });
+  await db.transaction('rw', db.dienste, async () => {
+    const d = await db.dienste.get(id);
+    if (!d) return;
+    const before = d.proben ?? (d.probe ? [d.probe] : []);
+    await db.dienste.update(id, { probe, proben: [...before, probe].slice(-10), updatedAt: now() });
+  });
+}
+
+/**
+ * Takes the sermon of an earlier service as the start of this one: the manuscript, and what is
+ * still empty here (title, core sentence, notes). Lieder, Absprachen, rehearsals stay as they are.
+ */
+export async function predigtUebernehmen(id: string, vonId: string): Promise<void> {
+  await db.transaction('rw', db.dienste, async () => {
+    const d = await db.dienste.get(id);
+    const von = await db.dienste.get(vonId);
+    if (!d || !von) return;
+    await db.dienste.update(id, {
+      html: von.html,
+      titel: d.titel.trim() ? d.titel : von.titel,
+      kern: d.kern?.trim() ? d.kern : von.kern,
+      notizen: d.notizen.trim() ? d.notizen : von.notizen,
+      updatedAt: now(),
+    });
+  });
 }
 
 export async function setGehalten(id: string, gehalten: Gehalten | undefined): Promise<void> {

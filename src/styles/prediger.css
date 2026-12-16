@@ -1503,3 +1503,24 @@ h3.vb {
   white-space: nowrap;
   font-size: 0.78rem;
 }
+
+/* Die Proben am Dienst, die neueste zuerst */
+.dh-proben {
+  margin: 2px 2px 0;
+  text-align: center;
+  font: 400 0.88rem var(--sans);
+  color: var(--muted);
+}
+.dh-proben small {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+/* Beim Übernehmen: dieselbe Bibelstelle */
+.tx-same {
+  flex: none;
+  font: 600 0.75rem var(--sans);
+  color: var(--icon-gold);
+  background: var(--gold-soft);
+  border-radius: 999px;
+  padding: 2px 8px;
+}

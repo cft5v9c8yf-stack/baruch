@@ -48,7 +48,10 @@ export interface Dienst {
   folge?: number;
   /** The core of the sermon in one sentence. */
   kern?: string;
+  /** The last rehearsal. */
   probe?: Probe;
+  /** Every rehearsal saved, oldest first (at most 10); the last one is `probe`. */
+  proben?: Probe[];
   gehalten?: Gehalten;
   createdAt: string;
   updatedAt: string;

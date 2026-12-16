@@ -168,6 +168,10 @@ const DIENSTE: Dienst[] = [
     notizen: MAGNIFICAT_NOTIZEN,
     html: MAGNIFICAT_PREDIGT,
     probe: { at: '2026-12-15T19:10:00.000Z', sek: 164 },
+    proben: [
+      { at: '2026-12-13T20:00:00.000Z', sek: 212 },
+      { at: '2026-12-15T19:10:00.000Z', sek: 164 },
+    ],
   }),
   dienst({
     id: 'm-heiligabend',
