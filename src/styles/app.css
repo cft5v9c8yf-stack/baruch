@@ -90,7 +90,11 @@ header.top .top-line {
   display: flex;
   align-items: center;
   gap: 2px;
-  margin-right: -10px;
+  /* Symbols on the left, as in all the apps: right after the title. */
+  margin-left: 6px;
+}
+header.top .top-row:has(.top-acts) .top-title {
+  flex: 0 1 auto;
 }
 .top-back-btn {
   color: var(--icon-gold);
