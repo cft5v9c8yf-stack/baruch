@@ -4,7 +4,7 @@
  * hold and drag) or put in with „Einfügen“ where the caret was. What stands in the text
  * already is marked, not hidden.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { db, useLive } from '../db';
 import { searchInsights, type Book } from '../model';
 import { insightPassages, passages, passageUsed, sermonPlain, type Passage } from '../prediger';
@@ -21,7 +21,9 @@ export type NotesSource =
       open: () => void;
       empty: string;
     }
-  | { key: 'buecher'; label: string };
+  | { key: 'buecher'; label: string }
+  /** Something else in the same sheet, e.g. the outline of the sermon on the iPhone. */
+  | { key: string; label: string; render: () => ReactNode };
 
 export function Passagen({ sources, sermon, onInsert, title = 'Notizen' }: { sources: NotesSource[]; sermon: string; onInsert: (html: string) => void; title?: string }) {
   const [k, setK] = useState(sources[0]?.key ?? '');
@@ -44,10 +46,10 @@ export function Passagen({ sources, sermon, onInsert, title = 'Notizen' }: { sou
           options={sources.map((s) => ({ value: s.key, label: s.label }))}
           value={src.key}
           onChange={setK}
-          className={`pg-seg s${Math.min(4, sources.length)}`}
+          className={`pg-seg s${Math.min(5, sources.length)}`}
         />
       )}
-      {'open' in src ? <Sheet html={src.html} empty={src.empty} plain={plain} onInsert={onInsert} /> : <Buecher plain={plain} onInsert={onInsert} />}
+      {'render' in src ? src.render() : 'open' in src ? <Sheet html={src.html} empty={src.empty} plain={plain} onInsert={onInsert} /> : <Buecher plain={plain} onInsert={onInsert} />}
     </div>
   );
 }

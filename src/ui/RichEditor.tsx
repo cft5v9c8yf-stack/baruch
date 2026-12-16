@@ -239,6 +239,7 @@ export function RichEditor({
       const hs = root.querySelectorAll(':scope > h2');
       const lead = !!stats.teile[0]?.lead;
       const target = lead && k === 0 ? root.firstElementChild : hs[lead ? k - 1 : k];
+      setSideOpen(false);
       target?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
     },
     moveTeil: (k, step) => {

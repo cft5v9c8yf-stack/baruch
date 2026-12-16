@@ -1491,3 +1491,15 @@ h3.vb {
 .ol-nav.teile .tl-b {
   color: var(--muted);
 }
+
+/* Fünf Reiter im Notizen-Blatt (iPhone, mit Reihe und Gliederung) */
+.seg.s5 {
+  display: flex;
+  width: 100%;
+}
+.seg.s5 button {
+  flex: 1 1 auto;
+  padding: 6px 1px;
+  white-space: nowrap;
+  font-size: 0.78rem;
+}

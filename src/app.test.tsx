@@ -313,6 +313,24 @@ describe('the preacher, switched on', () => {
     expect(await screen.findByText(/gesichert \d+:\d\d/)).toBeTruthy();
   });
 
+  it('folds and moves the parts of the sermon from the sheet on the phone', async () => {
+    const d = await addDienst({ ...emptyDienst('predigt', '2026-12-20'), text: 'Lukas 1' });
+    await saveSermon(d.id, '<p>Liebe Gemeinde</p><h2>Erstens</h2><p>eins</p><h2>Zweitens</h2><p>zwei</p>');
+    location.hash = `#/predigt/${d.id}`;
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Notizen' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Gliederung' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Erstens einklappen' }));
+    const body = document.querySelector('.ed-body')!;
+    expect(body.querySelector('h2.zu')?.textContent).toBe('Erstens');
+    expect(await screen.findByRole('button', { name: 'Erstens aufklappen' })).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Zweitens nach oben' }));
+    });
+    expect(Array.from(body.querySelectorAll('h2'), (h) => h.textContent)).toEqual(['Zweitens', 'Erstens']);
+    await waitFor(async () => expect((await db.dienste.get(d.id))?.html).toBe('<p>Liebe Gemeinde</p><h2>Zweitens</h2><p>zwei</p><h2>Erstens</h2><p>eins</p>'));
+  });
+
   it('finds an insight from a book beside the sermon and brings the quote with its source', async () => {
     const b = await addBook({ title: 'Nachfolge', author: 'Bonhoeffer', status: 'reading', note: '' });
     await saveInsight({ bookId: b.id, title: 'Billige Gnade', html: '<blockquote data-page="34"><p>Billige Gnade ist der Todfeind unserer Kirche.</p></blockquote><p>Mein Gedanke dazu.</p>' });

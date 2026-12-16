@@ -5,7 +5,7 @@ import { back, go } from '../router';
 import { Icon } from '../ui/Icons';
 import { Passagen, useNoteSources } from '../ui/passagen';
 import { KernFeld } from '../ui/prediger';
-import { fitTitle, RichEditor, type EditorStats } from '../ui/RichEditor';
+import { fitTitle, RichEditor, useWide, type EditorApi, type EditorStats } from '../ui/RichEditor';
 
 /** „1.240 Wörter · geschätzt 10 Min.“ and, after a rehearsal, how long it took. */
 export function Umfang({ stats, probe }: { stats: EditorStats; probe?: number }) {
@@ -30,6 +30,7 @@ export function Predigt({ id }: { id: string }) {
   const [titel, setTitel] = useState<string | null>(null);
   const store = useCallback((html: string) => saveSermon(id, html), [id]);
   const sources = useNoteSources({ dienst: d, reihe }, go);
+  const wide = useWide();
   if (!d || reihe === undefined || !sources) return null;
   const t = titel ?? d.titel;
 
@@ -78,51 +79,18 @@ export function Predigt({ id }: { id: string }) {
           <Icon name="play" />
         </button>
       )}
-      side={(api, stats) => <Passagen sources={sources} sermon={stats.html} onInsert={api.insert} />}
+      side={(api, stats) => (
+        <Passagen
+          // On the iPhone there is no column at the right: the outline comes into the same sheet.
+          sources={wide ? sources : [...sources, { key: 'gliederung', label: 'Gliederung', render: () => <Gliederung api={api} stats={stats} /> }]}
+          sermon={stats.html}
+          onInsert={api.insert}
+        />
+      )}
       right={(api, stats) => (
         <>
           <h2 className="lbl">Gliederung</h2>
-          {stats.teile.length ? (
-            <ol className="ol-nav teile">
-              {stats.teile.map((x, k) => {
-                const n = stats.teile.length;
-                const first = k === 0 || !!stats.teile[k - 1]?.lead;
-                return (
-                  <li key={`${x.titel}${k}`} className={stats.zu[k] ? 'zu' : undefined}>
-                    {x.lead ? (
-                      <span className="tl-fold" aria-hidden="true" />
-                    ) : (
-                      <button
-                        type="button"
-                        className="tl-fold"
-                        aria-label={stats.zu[k] ? `${x.titel} aufklappen` : `${x.titel} einklappen`}
-                        aria-expanded={!stats.zu[k]}
-                        onClick={() => api.toggleTeil(k)}
-                      >
-                        <Icon name="chev" size={16} />
-                      </button>
-                    )}
-                    <button type="button" className="tl-go" onClick={() => api.scrollToTeil(k)}>
-                      <span>{x.titel}</span>
-                      <span>{x.words.toLocaleString('de')}</span>
-                    </button>
-                    {!x.lead && (
-                      <span className="tl-mv">
-                        <button type="button" className="tl-b" aria-label={`${x.titel} nach oben`} disabled={first} onClick={() => api.moveTeil(k, -1)}>
-                          <Icon name="chevd" size={18} className="up" />
-                        </button>
-                        <button type="button" className="tl-b" aria-label={`${x.titel} nach unten`} disabled={k === n - 1} onClick={() => api.moveTeil(k, 1)}>
-                          <Icon name="chevd" size={18} />
-                        </button>
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          ) : (
-            <p className="hint left">Mit „Abschnitt“ (unter Aa) gliederst du die Predigt.</p>
-          )}
+          <Gliederung api={api} stats={stats} />
           <h2 className="lbl">Umfang</h2>
           <p className="small umfang">
             <Umfang stats={stats} probe={d.probe?.sek} />
@@ -137,5 +105,51 @@ export function Predigt({ id }: { id: string }) {
       )}
       status={(stats) => <Umfang stats={stats} probe={d.probe?.sek} />}
     />
+  );
+}
+
+/** The parts of the sermon: tap to go there, fold to the heading, move up or down. */
+function Gliederung({ api, stats }: { api: EditorApi; stats: EditorStats }) {
+  return stats.teile.length ? (
+    <ol className="ol-nav teile">
+      {stats.teile.map((x, k) => {
+        const n = stats.teile.length;
+        const first = k === 0 || !!stats.teile[k - 1]?.lead;
+        return (
+          <li key={`${x.titel}${k}`} className={stats.zu[k] ? 'zu' : undefined}>
+            {x.lead ? (
+              <span className="tl-fold" aria-hidden="true" />
+            ) : (
+              <button
+                type="button"
+                className="tl-fold"
+                aria-label={stats.zu[k] ? `${x.titel} aufklappen` : `${x.titel} einklappen`}
+                aria-expanded={!stats.zu[k]}
+                onClick={() => api.toggleTeil(k)}
+              >
+                <Icon name="chev" size={16} />
+              </button>
+            )}
+            <button type="button" className="tl-go" onClick={() => api.scrollToTeil(k)}>
+              <span>{x.titel}</span>
+              <span>{x.words.toLocaleString('de')}</span>
+            </button>
+            {!x.lead && (
+              <span className="tl-mv">
+                <button type="button" className="tl-b" aria-label={`${x.titel} nach oben`} disabled={first} onClick={() => api.moveTeil(k, -1)}>
+                  <Icon name="chevd" size={18} className="up" />
+                </button>
+                <button type="button" className="tl-b" aria-label={`${x.titel} nach unten`} disabled={k === n - 1} onClick={() => api.moveTeil(k, 1)}>
+                  <Icon name="chevd" size={18} />
+                </button>
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  ) : (
+    <p className="hint left">Mit „Abschnitt“ (unter Aa) gliederst du die Predigt.</p>
+  
   );
 }
