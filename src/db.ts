@@ -3,13 +3,14 @@ import Dexie, { liveQuery, type Table } from 'dexie';
 import { useEffect, useState } from 'react';
 import { cleanInk, trimInk, type Ink } from './ink';
 import { BACKUP_FORMAT, newId, pages, type Backup, type Book, type BookStatus, type Insight } from './model';
-import { alteNotizenHtml, sanitizeSermon, type AlteNotiz, type Dienst, type DienstArt, type Gehalten, type Probe, type Reihe } from './prediger';
+import { alteNotizenHtml, sanitizeSermon, type AlteNotiz, type Dienst, type DienstArt, type Gehalten, type Notizbuch, type Probe, type Reihe } from './prediger';
 
 export class LesenDB extends Dexie {
   books!: Table<Book, string>;
   insights!: Table<Insight, string>;
   dienste!: Table<Dienst, string>;
   reihen!: Table<Reihe, string>;
+  notizbuch!: Table<Notizbuch, string>;
 
   // Never renamed: otherwise the app no longer finds its entries. The working title stays as the
   // name, so entries already made remain. The preview keeps its entries in a database of its own.
@@ -39,6 +40,8 @@ export class LesenDB extends Dexie {
           });
       });
     this.version(4).stores({ notizen: null });
+    // The free notebook for thoughts without a service (16.12.2026).
+    this.version(5).stores({ notizbuch: 'id' });
   }
 }
 
@@ -117,7 +120,7 @@ export async function deleteInsight(id: string): Promise<void> {
 
 /* ------------------------------------------------------------------ Prediger */
 
-export type DienstInput = Pick<Dienst, 'art' | 'date' | 'time' | 'ort' | 'text' | 'titel' | 'lieder' | 'absprache'> & { reiheId?: string };
+export type DienstInput = Pick<Dienst, 'art' | 'date' | 'time' | 'ort' | 'text' | 'titel' | 'lieder' | 'absprache'> & { reiheId?: string; kern?: string };
 
 export function emptyDienst(art: DienstArt = 'predigt', date = ''): DienstInput {
   return { art, date, time: art === 'bibelstunde' ? '19:30' : '10:00', ort: '', text: '', titel: '', lieder: '', absprache: '' };
@@ -148,6 +151,17 @@ export async function saveNotizen(id: string, html: string, reihe = false): Prom
   const patch = { notizen: sanitizeSermon(html), updatedAt: now() };
   if (reihe) await db.reihen.update(id, patch);
   else await db.dienste.update(id, patch);
+}
+
+export async function saveNotizbuch(html: string): Promise<void> {
+  await db.notizbuch.put({ id: 'frei', notizen: sanitizeSermon(html), updatedAt: now() });
+}
+
+/** The sermons of a series in the order given, numbered by hand. */
+export async function setReihenfolge(ids: string[]): Promise<void> {
+  await db.transaction('rw', db.dienste, async () => {
+    for (let k = 0; k < ids.length; k++) await db.dienste.update(ids[k], { folge: k });
+  });
 }
 
 export async function setProbe(id: string, probe: Probe): Promise<void> {
@@ -203,6 +217,7 @@ export async function exportBackup(): Promise<Backup> {
     insights: await db.insights.toArray(),
     dienste: await db.dienste.toArray(),
     reihen: await db.reihen.toArray(),
+    notizbuch: await db.notizbuch.toArray(),
   };
 }
 
@@ -211,7 +226,11 @@ export async function importBackup(b: Backup): Promise<{ books: number; insights
   let books = 0;
   let insights = 0;
   let dienste = 0;
-  await db.transaction('rw', [db.books, db.insights, db.dienste, db.reihen], async () => {
+  await db.transaction('rw', [db.books, db.insights, db.dienste, db.reihen, db.notizbuch], async () => {
+    for (const x of b.notizbuch ?? []) {
+      const old = await db.notizbuch.get(x.id);
+      if (!old || old.updatedAt < x.updatedAt) await db.notizbuch.put({ id: 'frei', notizen: sanitizeSermon(x.notizen ?? ''), updatedAt: x.updatedAt });
+    }
     // Note cards of the first build come along into the notes sheet of their service.
     const cards = (b.notizen ?? []) as AlteNotiz[];
     for (const x of b.dienste ?? []) {
@@ -248,7 +267,8 @@ export async function importBackup(b: Backup): Promise<{ books: number; insights
 }
 
 export async function deleteAll(): Promise<void> {
-  await db.transaction('rw', [db.books, db.insights, db.dienste, db.reihen], async () => {
+  await db.transaction('rw', [db.books, db.insights, db.dienste, db.reihen, db.notizbuch], async () => {
+    await db.notizbuch.clear();
     await db.reihen.clear();
     await db.dienste.clear();
     await db.insights.clear();

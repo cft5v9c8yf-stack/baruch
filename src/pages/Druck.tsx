@@ -65,7 +65,8 @@ export function Druck({ id }: { id: string }) {
   const k = druckKopf(d, predigerName());
   const teile = outline(d.html).filter((t) => t.titel !== 'Einstieg');
   const lieder = d.lieder.trim() ? d.lieder.trim().split(/\n+/) : [];
-  const hasOver = Boolean(d.text || teile.length || lieder.length);
+  const kern = d.kern?.trim() ?? '';
+  const hasOver = Boolean(d.text || kern || teile.length || lieder.length);
 
   return (
     <div className="druck">
@@ -82,7 +83,7 @@ export function Druck({ id }: { id: string }) {
       <div className="druck-opts">
         <label>
           <input type="checkbox" checked={over} disabled={!hasOver} onChange={(e) => setOver(e.target.checked)} /> Überblick oben
-          (Predigttext, Gliederung, Lied)
+          (Predigttext, Kernaussage, Gliederung, Lied)
         </label>
       </div>
       <p className="druck-hint">
@@ -102,6 +103,12 @@ export function Druck({ id }: { id: string }) {
                   <div className="row">
                     <span className="lab">Predigttext</span>
                     <span className="val">{d.text}</span>
+                  </div>
+                )}
+                {kern && (
+                  <div className="row">
+                    <span className="lab">Kernaussage</span>
+                    <span className="val">{kern}</span>
                   </div>
                 )}
                 {teile.length > 0 && (

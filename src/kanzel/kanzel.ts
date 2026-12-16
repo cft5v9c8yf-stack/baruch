@@ -77,8 +77,11 @@ export function kanzelBlocks(html: string): { blocks: KBlock[]; teile: KTeil[]; 
     else if (tag === 'UL' || tag === 'OL') kind = 'list';
     else if (tag === 'BLOCKQUOTE') {
       const parts = Array.from(el.children).length ? Array.from(el.children).map((c) => c.innerHTML.trim()) : [inner.trim()];
+      // A source line at the end („— Bonhoeffer, Nachfolge, S. 34“) stands after the quote marks.
+      const quelle = parts.length > 1 && /^[—–-]\s/.test(parts[parts.length - 1]) ? parts.pop()! : '';
       inner = parts.join(' ');
       if (!/^[„"“»]/.test(text)) inner = `„${inner}“`;
+      if (quelle) inner += ` ${quelle}`;
     } else if (el.classList.contains('leit')) kind = 'fn';
     else if (el.classList.contains('kern')) kind = 'kern';
     const b: KBlock = { kind, html: kind === 'list' ? el.outerHTML : inner, teil };

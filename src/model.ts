@@ -312,6 +312,7 @@ export interface Backup {
   /** Prediger (since 16.12.2026); older backups have none. */
   dienste?: import('./prediger').Dienst[];
   reihen?: import('./prediger').Reihe[];
+  notizbuch?: import('./prediger').Notizbuch[];
   /** Note cards of the first build (16.12.2026); read on import into the notes sheets. */
   notizen?: unknown[];
 }

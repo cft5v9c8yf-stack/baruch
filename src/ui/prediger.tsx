@@ -371,3 +371,35 @@ export function PlanSheet({ onClose }: { onClose: () => void }) {
     </Sheet>
   );
 }
+
+/** „Kernaussage in einem Satz“: the sentence the sermon is to leave; saved as it is typed. */
+export function KernFeld({ d }: { d: Dienst }) {
+  const [v, setV] = useState(d.kern ?? '');
+  const fit = (el: HTMLTextAreaElement | null) => {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  };
+  return (
+    <label className="kern-feld">
+      <span>Kernaussage</span>
+      <textarea
+        ref={fit}
+        rows={1}
+        value={v}
+        placeholder="Was soll bleiben? In einem Satz."
+        onChange={(e) => {
+          setV(e.target.value);
+          fit(e.target);
+          void updateDienst(d.id, { kern: e.target.value });
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            (document.querySelector('.ed-body') as HTMLElement | null)?.focus();
+          }
+        }}
+      />
+    </label>
+  );
+}

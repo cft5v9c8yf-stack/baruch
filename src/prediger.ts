@@ -44,6 +44,10 @@ export interface Dienst {
   html: string;
   /** The series it belongs to. */
   reiheId?: string;
+  /** Its place in the series, when set by hand (else by day). */
+  folge?: number;
+  /** The core of the sermon in one sentence. */
+  kern?: string;
   probe?: Probe;
   gehalten?: Gehalten;
   createdAt: string;
@@ -59,6 +63,13 @@ export interface Reihe {
   /** Notes for the whole series (sanitizeSermon). */
   notizen: string;
   createdAt: string;
+  updatedAt: string;
+}
+
+/** The free notebook: thoughts that belong to no service yet (one record, id 'frei'). */
+export interface Notizbuch {
+  id: 'frei';
+  notizen: string;
   updatedAt: string;
 }
 
@@ -153,9 +164,22 @@ export function splitDienste(list: Dienst[], now = new Date()): { vor: Dienst[];
   return { vor, gehalten };
 }
 
-/** The sermons of a series in order: by day, those without a day after them in the order entered. */
+/**
+ * The sermons of a series in order: as set by hand (folge), the others after them by day,
+ * those without a day last in the order entered.
+ */
 export function reihenfolge(list: Dienst[]): Dienst[] {
-  return [...list].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.createdAt.localeCompare(b.createdAt));
+  const f = (d: Dienst) => d.folge ?? Number.MAX_SAFE_INTEGER;
+  return [...list].sort((a, b) => f(a) - f(b) || (a.date || '9999').localeCompare(b.date || '9999') || a.createdAt.localeCompare(b.createdAt));
+}
+
+/** The order after moving the k-th one by step (−1 up, +1 down): the ids, to number them 0, 1, 2 … */
+export function moveInOrder(list: Dienst[], k: number, step: number): string[] {
+  const ids = reihenfolge(list).map((d) => d.id);
+  const j = k + step;
+  if (j < 0 || j >= ids.length) return ids;
+  [ids[k], ids[j]] = [ids[j], ids[k]];
+  return ids;
 }
 
 /** Groups by month in the order given: „Januar“, with the year when it is not this year. */
@@ -502,6 +526,27 @@ export function passages(html: string): Passage[] {
   return out;
 }
 
+const escHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/**
+ * An insight from a book as passages for the notes: a quote from the book becomes a quote
+ * with its source („— Bonhoeffer, Nachfolge, S. 34“), your own words stay as they are.
+ */
+export function insightPassages(html: string, book: { title: string; author: string } | undefined): Passage[] {
+  const out: Passage[] = [];
+  const src = [book?.author, book?.title].filter(Boolean).join(', ');
+  for (const el of Array.from(parse(html).children)) {
+    const text = flat(el.textContent ?? '');
+    if (!text) continue;
+    if (el.tagName === 'BLOCKQUOTE') {
+      const page = el.getAttribute('data-page');
+      const quelle = [src, page ? `S. ${page}` : ''].filter(Boolean).join(', ');
+      out.push({ html: `<blockquote><p>${escHtml(text)}</p>${quelle ? `<p>— ${escHtml(quelle)}</p>` : ''}</blockquote>`, text, heading: false });
+    } else out.push({ html: el.outerHTML, text, heading: /^H[2-4]$/.test(el.tagName) });
+  }
+  return out;
+}
+
 /** Whether a passage stands in the sermon already (its text, spaces aside). */
 export function passageUsed(p: Passage, sermonText: string): boolean {
   const t = flat(p.text);
@@ -593,6 +638,7 @@ export function sermonMarkdown(d: Dienst, opts: { ueberblick?: boolean } = {}): 
     const teile = outline(d.html).filter((t) => t.titel !== 'Einstieg');
     const ov: string[] = [];
     if (d.text) ov.push(`Predigttext: ${d.text}`);
+    if (d.kern?.trim()) ov.push(`Kernaussage: ${d.kern.trim()}`);
     if (teile.length) ov.push(`Gliederung: ${teile.map((t) => t.titel).join('<br>')}`);
     if (d.lieder.trim()) ov.push(`Lied: ${d.lieder.trim().split(/\n+/).join('<br>')}`);
     if (ov.length) lines.push('[Überblick]', ...ov, '');

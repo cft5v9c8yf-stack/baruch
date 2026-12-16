@@ -179,6 +179,7 @@ export function Vortrag({ id }: { id: string }) {
           <p className="vt-kicker">Vortragen</p>
           <h1>{dienstName(d)}</h1>
           {d.text && <p className="bible-ref">{d.text}</p>}
+          {d.kern?.trim() && <p className="vt-kern">{d.kern.trim()}</p>}
           <p className="vt-plan">
             {words.toLocaleString('de')} Wörter · geschätzt {est} Min.
             {d.probe && <> · zuletzt geprobt {fmtMinSec(d.probe.sek)}</>}

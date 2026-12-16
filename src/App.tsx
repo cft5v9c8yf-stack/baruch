@@ -87,8 +87,10 @@ export function App() {
   if (route.parts[0] === 'schreiben') return <Schreiben key={route.query.toString()} route={route} />;
   // The sermon, the talk and the print have the whole screen, as the writing page has.
   if (full === 'notizen') {
-    const reihe = route.parts[1] === 'reihe';
-    return <Notizblatt key={route.path} id={route.parts[reihe ? 2 : 1]} reihe={reihe} />;
+    const [, a, b] = route.parts;
+    if (a === 'buch') return <Notizblatt key={route.path} id="frei" art="buch" />;
+    if (a === 'reihe') return <Notizblatt key={route.path} id={b} art="reihe" />;
+    return <Notizblatt key={route.path} id={a} />;
   }
   if (full === 'predigt') return <Predigt key={route.parts[1]} id={route.parts[1]} />;
   if (full === 'vortrag') return <Vortrag key={route.parts[1]} id={route.parts[1]} />;

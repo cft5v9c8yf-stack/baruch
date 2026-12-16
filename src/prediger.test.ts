@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   feast,
+  insightPassages,
+  moveInOrder,
+  reihenfolge,
   monthGrid,
   outline,
   parsePlan,
@@ -116,5 +119,21 @@ describe('Dienste', () => {
     const { vor, gehalten } = splitDienste([a, b, c], now);
     expect(vor.map((d) => d.date)).toEqual(['2026-12-16', '2026-12-20']);
     expect(gehalten.map((d) => d.date)).toEqual(['2026-12-13']);
+  });
+});
+
+describe('passages from books and the order of a series', () => {
+  it('brings a quote from a book with its source, own words as they are', () => {
+    const p = insightPassages('<blockquote data-page="34"><p>Billige Gnade</p></blockquote><p>Mein <b>Gedanke</b></p>', { title: 'Nachfolge', author: 'Bonhoeffer' });
+    expect(p.map((x) => x.html)).toEqual(['<blockquote><p>Billige Gnade</p><p>— Bonhoeffer, Nachfolge, S. 34</p></blockquote>', '<p>Mein <b>Gedanke</b></p>']);
+  });
+
+  it('orders by hand first, then by day', () => {
+    const a = dienst({ id: 'a', date: '2027-01-10' });
+    const b = dienst({ id: 'b', date: '2027-01-24' });
+    const c = dienst({ id: 'c', date: '' });
+    expect(reihenfolge([c, b, a]).map((d) => d.id)).toEqual(['a', 'b', 'c']);
+    expect(moveInOrder([a, b, c], 2, -1)).toEqual(['a', 'c', 'b']);
+    expect(reihenfolge([{ ...a, folge: 1 }, { ...b, folge: 0 }, c]).map((d) => d.id)).toEqual(['b', 'a', 'c']);
   });
 });

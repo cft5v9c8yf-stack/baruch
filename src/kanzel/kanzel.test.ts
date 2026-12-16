@@ -76,3 +76,10 @@ describe('Kanzelblatt', () => {
     ]);
   });
 });
+
+describe('a quote from a book on the pulpit sheet', () => {
+  it('sets the source after the quote marks', () => {
+    const { blocks } = kanzelBlocks('<blockquote><p>Billige Gnade</p><p>— Bonhoeffer, Nachfolge, S. 34</p></blockquote>');
+    expect(blocks[0].html).toBe('„Billige Gnade“ — Bonhoeffer, Nachfolge, S. 34');
+  });
+});

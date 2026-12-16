@@ -687,6 +687,116 @@
   color: var(--muted);
 }
 
+@media (min-width: 1000px) {
+  .sermon-wr.wide.no-right .sermon-grid {
+    grid-template-columns: minmax(280px, 340px) minmax(0, 820px);
+  }
+}
+.kern-feld {
+  display: block;
+  margin: 14px 0 4px;
+  padding: 8px 12px 6px;
+  border-left: 3px solid var(--icon-gold);
+  background: var(--gold-soft);
+  border-radius: 0 10px 10px 0;
+}
+.kern-feld span {
+  display: block;
+  font: 600 0.72rem var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.kern-feld textarea {
+  display: block;
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: none;
+  resize: none;
+  overflow: hidden;
+  padding: 2px 0 0;
+  font: 600 1.05rem/1.4 var(--serif);
+  color: var(--ink);
+}
+.kern-feld textarea::placeholder {
+  font-weight: 400;
+  font-style: italic;
+  color: var(--muted);
+}
+.dh-kern {
+  margin: 10px 0 0;
+  padding: 6px 12px;
+  border-left: 3px solid var(--icon-gold);
+  background: var(--gold-soft);
+  border-radius: 0 10px 10px 0;
+  font: 600 1rem/1.4 var(--serif);
+}
+.pg-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--field-line, var(--rule));
+  border-radius: 12px;
+  background: var(--sheet);
+  color: var(--muted);
+}
+.pg-search input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: none;
+  font: 400 1rem var(--sans);
+  color: var(--ink);
+}
+.pg-book {
+  margin-top: 14px;
+}
+.pg-src {
+  margin: 0 0 -2px;
+  font: 400 0.8rem var(--sans);
+  color: var(--muted);
+}
+.pg-src b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.pg-body blockquote p + p {
+  font-style: normal;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.nbk {
+  margin-top: 14px;
+}
+.reorder {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.reorder .dr {
+  flex: 1;
+  min-width: 0;
+}
+.mv {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mv .up {
+  transform: rotate(180deg);
+}
+.mv .ibtn:disabled {
+  opacity: 0.25;
+}
+.mv .ibtn {
+  width: 40px;
+  height: 34px;
+}
+
 /* The notes sheet: a big page to write on, on the iPad with larger type. */
 .notes-title {
   font: 600 1.7rem/1.22 var(--serif);
@@ -1048,6 +1158,12 @@
   margin-right: 10px;
   vertical-align: 1px;
 }
+.vt-kern {
+  margin: 12px 0 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--vt-gold);
+  font: 600 1.05rem/1.4 var(--serif);
+}
 .vt-go {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1300,4 +1416,26 @@ h3.vb {
 }
 .sw[aria-checked='true'] .tg::after {
   left: 21px;
+}
+
+/* On the phone the title pill gives way, so ✓ and the save button always fit */
+.sermon-wr .ed-book {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.sermon-wr .ed-acts {
+  flex: none;
+}
+.sermon-wr .ed-x {
+  flex: none;
+}
+@media (max-width: 420px) {
+  .sermon-wr .ed-top {
+    gap: 2px;
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+  .sermon-wr .ed-acts .ibtn {
+    min-width: 40px;
+  }
 }

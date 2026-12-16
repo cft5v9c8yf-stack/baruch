@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { db, deleteReihe, updateReihe, useLive } from '../db';
-import { passages, reihenfolge } from '../prediger';
+import { db, deleteReihe, setReihenfolge, updateReihe, useLive } from '../db';
+import { moveInOrder, passages, reihenfolge } from '../prediger';
 import { back, go } from '../router';
 import { Icon } from '../ui/Icons';
 import { ActionSheet, Head } from '../ui/parts';
@@ -14,6 +14,7 @@ export function Reihe({ id }: { id: string }) {
   const [menu, setMenu] = useState(false);
   const [edit, setEdit] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [ordnen, setOrdnen] = useState(false);
   if (r === null) {
     setTimeout(() => go('/dienste?s=reihen', true));
     return null;
@@ -59,12 +60,33 @@ export function Reihe({ id }: { id: string }) {
         )}
       </button>
 
-      <h2 className="lbl">Predigten</h2>
+      <div className="sec">
+        <h2 className="lbl">Predigten</h2>
+        {list.length > 1 && (
+          <button type="button" className="all" onClick={() => setOrdnen((x) => !x)}>
+            {ordnen ? 'Fertig' : 'Reihenfolge ändern'}
+          </button>
+        )}
+      </div>
       {list.length > 0 && (
         <div className="list">
-          {list.map((d, i) => (
-            <DienstRow key={d.id} d={d} nr={i + 1} />
-          ))}
+          {list.map((d, i) =>
+            ordnen ? (
+              <div key={d.id} className="reorder">
+                <DienstRow d={d} nr={i + 1} />
+                <span className="mv">
+                  <button type="button" className="ibtn" aria-label={`Teil ${i + 1} nach oben`} disabled={i === 0} onClick={() => void setReihenfolge(moveInOrder(list, i, -1))}>
+                    <Icon name="chevd" size={20} className="up" />
+                  </button>
+                  <button type="button" className="ibtn" aria-label={`Teil ${i + 1} nach unten`} disabled={i === list.length - 1} onClick={() => void setReihenfolge(moveInOrder(list, i, 1))}>
+                    <Icon name="chevd" size={20} />
+                  </button>
+                </span>
+              </div>
+            ) : (
+              <DienstRow key={d.id} d={d} nr={i + 1} />
+            ),
+          )}
         </div>
       )}
       <button type="button" className="addrow" onClick={() => setAdding(true)}>
@@ -73,7 +95,9 @@ export function Reihe({ id }: { id: string }) {
         </span>
         Predigt hinzufügen
       </button>
-      <p className="hint left">Eine Predigt ohne Tag steht nur hier. Sobald sie einen Tag hat, steht sie auch bei deinen Diensten.</p>
+      <p className="hint left">
+        Jede Predigt öffnest du mit einem Tipp; dort unter ⋯ „Bearbeiten“: Tag, Text, Titel. Eine Predigt ohne Tag steht nur hier, mit Tag auch bei deinen Diensten.
+      </p>
 
       {adding && <DienstForm reiheId={r.id} stay onClose={() => setAdding(false)} />}
       {edit && <ReiheForm reihe={r} onClose={() => setEdit(false)} onSave={(v) => updateReihe(r.id, v)} />}

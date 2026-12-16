@@ -1,13 +1,14 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
-import { addBook, addDienst, addReihe, db, deleteBook, deleteDienst, emptyDienst, exportBackup, importBackup, saveInsight, saveNotizen, saveSermon, setPinned, setStatus } from './db';
+import { addBook, addDienst, addReihe, saveNotizbuch, db, deleteBook, deleteDienst, emptyDienst, exportBackup, importBackup, saveInsight, saveNotizen, saveSermon, setPinned, setStatus } from './db';
 
 beforeEach(async () => {
   await db.books.clear();
   await db.insights.clear();
   await db.dienste.clear();
   await db.reihen.clear();
+  await db.notizbuch.clear();
   localStorage.clear();
   location.hash = '';
 });
@@ -266,7 +267,7 @@ describe('the preacher, switched on', () => {
     location.hash = `#/predigt/${d.id}`;
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: 'Notizen' }));
-    expect(await screen.findByText('in der Predigt')).toBeTruthy();
+    expect(await screen.findByText('schon drin')).toBeTruthy();
     const ins = screen.getAllByRole('button', { name: 'Einfügen' });
     expect(ins).toHaveLength(2);
     await act(async () => {
@@ -292,6 +293,69 @@ describe('the preacher, switched on', () => {
     render(<App />);
     expect(await screen.findByText('Philipper 1,12–26')).toBeTruthy();
     expect(screen.queryByText('Philipper 1,1–11')).toBeNull();
+  });
+
+  it('keeps a free notebook, with a new thought under the day, saved by hand', async () => {
+    location.hash = '#/dienste';
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Notizbuch' }));
+    await waitFor(() => expect(location.hash).toBe('#/notizen/buch'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Neuer Gedanke' }));
+    const sheet = screen.getByRole('textbox', { name: 'Notizbuch' });
+    expect(sheet.querySelector('h3')?.textContent).toMatch(/Dezember|Januar|\d{4}/);
+    sheet.querySelector('p')!.textContent = 'Gnade vor Leistung';
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Zwischenspeichern' }));
+    });
+    expect((await db.notizbuch.get('frei'))?.notizen).toContain('Gnade vor Leistung');
+    expect(screen.getByText('Gesichert')).toBeTruthy();
+    act(() => sheet.blur());
+    expect(await screen.findByText(/gesichert \d+:\d\d/)).toBeTruthy();
+  });
+
+  it('finds an insight from a book beside the sermon and brings the quote with its source', async () => {
+    const b = await addBook({ title: 'Nachfolge', author: 'Bonhoeffer', status: 'reading', note: '' });
+    await saveInsight({ bookId: b.id, title: 'Billige Gnade', html: '<blockquote data-page="34"><p>Billige Gnade ist der Todfeind unserer Kirche.</p></blockquote><p>Mein Gedanke dazu.</p>' });
+    await saveNotizbuch('<p>Ein Gedanke aus der Nacht.</p>');
+    const d = await addDienst({ ...emptyDienst('predigt', '2026-12-20'), text: 'Römer 6' });
+    location.hash = `#/predigt/${d.id}`;
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Notizen' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Notizbuch' }));
+    expect(await screen.findByText('Ein Gedanke aus der Nacht.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Bücher' }));
+    fireEvent.change(await screen.findByLabelText('In deinen Büchern suchen'), { target: { value: 'todfeind' } });
+    expect(await screen.findByText('Billige Gnade ist der Todfeind unserer Kirche.')).toBeTruthy();
+    expect(screen.queryByText('Mein Gedanke dazu.')).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Einfügen' }));
+    });
+    const body = screen.getByRole('textbox', { name: 'Predigt' });
+    expect(body.querySelector('blockquote')?.textContent).toContain('— Bonhoeffer, Nachfolge, S. 34');
+  });
+
+  it('keeps the core sentence of the sermon', async () => {
+    const d = await addDienst({ ...emptyDienst('predigt', '2026-12-20'), text: 'Lukas 2' });
+    location.hash = `#/predigt/${d.id}`;
+    render(<App />);
+    fireEvent.change(await screen.findByPlaceholderText('Was soll bleiben? In einem Satz.'), { target: { value: 'Gott kommt klein.' } });
+    await waitFor(async () => expect((await db.dienste.get(d.id))?.kern).toBe('Gott kommt klein.'));
+  });
+
+  it('changes the order of the sermons in a series', async () => {
+    const r = await addReihe({ titel: 'Freude', text: 'Philipper' });
+    await addDienst({ ...emptyDienst('predigt', '2027-01-10'), reiheId: r.id, text: 'Philipper 1' });
+    await addDienst({ ...emptyDienst('predigt', '2027-01-24'), reiheId: r.id, text: 'Philipper 2' });
+    location.hash = `#/reihe/${r.id}`;
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Reihenfolge ändern' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Teil 2 nach oben' }));
+    });
+    await waitFor(async () => {
+      const list = (await db.dienste.toArray()).sort((a, b) => (a.folge ?? 9) - (b.folge ?? 9));
+      expect(list.map((x) => x.text)).toEqual(['Philipper 2', 'Philipper 1']);
+    });
   });
 
   it('rehearses with a timer and keeps the time on the service', async () => {

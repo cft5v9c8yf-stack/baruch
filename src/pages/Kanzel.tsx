@@ -165,7 +165,7 @@ export function Kanzel({ id }: { id: string }) {
             onChange={(papier) => setPrefs({ ...prefs, papier })}
           />
           <Switch on={prefs.loch} label="Lochrand fürs Ringbuch" hint="links 6 mm mehr Rand" onChange={(loch) => setPrefs({ ...prefs, loch })} />
-          <Switch on={prefs.ablauf} label="Erste Seite mit Ablauf" hint="Lieder, Absprachen, Gliederung" onChange={(ablauf) => setPrefs({ ...prefs, ablauf })} />
+          <Switch on={prefs.ablauf} label="Erste Seite mit Ablauf" hint="Kernaussage, Lieder, Absprachen, Gliederung" onChange={(ablauf) => setPrefs({ ...prefs, ablauf })} />
         </div>
       </div>
       <p className="kz-sum">
@@ -265,6 +265,14 @@ function AblaufPage({
           <h1>{k.titel}</h1>
           <p>{k.unter}</p>
         </div>
+        {d.kern?.trim() && (
+          <div className="kz-ov">
+            <div className="r">
+              <span className="l">Kernaussage</span>
+              <span className="v kz-kern">{d.kern.trim()}</span>
+            </div>
+          </div>
+        )}
         {(d.lieder.trim() || d.absprache.trim()) && (
           <div className="kz-ov">
             {d.lieder.trim() && (

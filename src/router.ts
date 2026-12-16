@@ -7,7 +7,7 @@
  *   Mit Prediger (Mehr, hl:prediger):
  *   #/dienste     Dienste (?s=gehalten | ?s=monat&m=2026-12 | ?s=reihen)
  *   #/dienst/:id  Ein Dienst
- *   #/notizen/:id Das Notizblatt eines Dienstes (#/notizen/reihe/:id: einer Reihe)
+ *   #/notizen/:id Das Notizblatt eines Dienstes (#/notizen/reihe/:id: einer Reihe, #/notizen/buch: das freie Notizbuch)
  *   #/reihe/:id   Eine Predigtreihe
  *   #/predigt/:id Die Predigt schreiben
  *   #/vortrag/:id Vortragen

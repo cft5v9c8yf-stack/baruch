@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { addReihe, db, useLive } from '../db';
 import { formatLong, MONTHS } from '../model';
-import { ART_LABEL, byMonth, dayShort, reihenfolge, dienstName, feast, fromIso, isoDay, monthGrid, splitDienste, type Dienst, type Reihe } from '../prediger';
+import { ART_LABEL, byMonth, dayShort, passages, reihenfolge, dienstName, feast, fromIso, isoDay, monthGrid, splitDienste, type Dienst, type Reihe } from '../prediger';
 import { go, type Route } from '../router';
 import { Icon } from '../ui/Icons';
 import { Head, Segmented, Sheet } from '../ui/parts';
@@ -21,10 +21,12 @@ export function Dienste({ route }: { route: Route }) {
   const view: View = s === 'monat' || s === 'gehalten' || s === 'reihen' ? s : 'vor';
   const dienste = useLive(() => db.dienste.toArray());
   const reihen = useLive(() => db.reihen.toArray());
+  const buch = useLive(async () => (await db.notizbuch.get('frei')) ?? null);
   const [form, setForm] = useState<{ date?: string } | null>(null);
   const [plan, setPlan] = useState(false);
   const [neueReihe, setNeueReihe] = useState(false);
-  if (!dienste || !reihen) return null;
+  if (!dienste || !reihen || buch === undefined) return null;
+  const gedanken = passages(buch?.notizen ?? '');
   const { vor, gehalten } = splitDienste(dienste);
 
   return (
@@ -34,6 +36,9 @@ export function Dienste({ route }: { route: Route }) {
         line={formatLong(new Date())}
         actions={
           <>
+            <button type="button" className="ibtn muted-i" aria-label="Notizbuch" onClick={() => go('/notizen/buch')}>
+              <Icon name="notes" size={25} />
+            </button>
             <button type="button" className="ibtn muted-i" aria-label="Plan vom Papier übernehmen" onClick={() => setPlan(true)}>
               <Icon name="scan" size={25} />
             </button>
@@ -65,6 +70,24 @@ export function Dienste({ route }: { route: Route }) {
         </>
       ) : (
         <>
+          <button type="button" className="card nb nbk" onClick={() => go('/notizen/buch')}>
+            <span className="nb-head">
+              <Icon name="notes" size={22} />
+              <b>Notizbuch</b>
+              <Icon name="chev" size={20} className="chev" />
+            </span>
+            {gedanken.length ? (
+              <span className="nb-text">
+                {gedanken.slice(-3).map((p, i) => (
+                  <span key={i} className={p.heading ? 'nb-h' : ''}>
+                    {p.text}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <span className="nb-empty">Für Gedanken, die noch zu keinem Dienst gehören, auch nachts.</span>
+            )}
+          </button>
           {byMonth(vor).map((g) => (
             <section key={g.key}>
               <h2 className="month">{g.label}</h2>

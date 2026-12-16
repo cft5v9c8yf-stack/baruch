@@ -88,6 +88,7 @@ export function Dienst({ id }: { id: string }) {
         </p>
         <h2 className="dh-title">{dienstName(d)}</h2>
         {d.text && d.titel && <p className="bible-ref dh-text">{d.text}</p>}
+        {d.kern?.trim() && <p className="dh-kern">{d.kern.trim()}</p>}
         {reihe && (
           <button type="button" className="dh-reihe" onClick={() => go(`/reihe/${reihe.id}`)}>
             <Icon name="list" size={16} /> Teil {nr} der Reihe „{reihe.titel || reihe.text}“

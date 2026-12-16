@@ -3,7 +3,8 @@ import { db, saveSermon, updateDienst, useLive } from '../db';
 import { dayLong, dienstName, feast, fmtMinSec, minutesFor } from '../prediger';
 import { back, go } from '../router';
 import { Icon } from '../ui/Icons';
-import { Passagen, type NotesSource } from '../ui/passagen';
+import { Passagen, useNoteSources } from '../ui/passagen';
+import { KernFeld } from '../ui/prediger';
 import { fitTitle, RichEditor, type EditorStats } from '../ui/RichEditor';
 
 /** „1.240 Wörter · geschätzt 10 Min.“ and, after a rehearsal, how long it took. */
@@ -28,10 +29,8 @@ export function Predigt({ id }: { id: string }) {
   }, [id]);
   const [titel, setTitel] = useState<string | null>(null);
   const store = useCallback((html: string) => saveSermon(id, html), [id]);
-  if (!d || reihe === undefined) return null;
-
-  const sources: NotesSource[] = [{ key: 'dienst', label: 'Dieser Dienst', html: d.notizen, open: () => go(`/notizen/${id}`) }];
-  if (reihe) sources.push({ key: 'reihe', label: `Reihe`, html: reihe.notizen, open: () => go(`/notizen/reihe/${reihe.id}`) });
+  const sources = useNoteSources({ dienst: d, reihe }, go);
+  if (!d || reihe === undefined || !sources) return null;
   const t = titel ?? d.titel;
 
   return (
@@ -71,6 +70,7 @@ export function Predigt({ id }: { id: string }) {
             aria-label="Titel der Predigt"
           />
           {d.text && <p className="sermon-text bible-ref">Predigt zu {d.text}</p>}
+          <KernFeld d={d} />
         </>
       }
       acts={(stats, save) => (

@@ -56,6 +56,7 @@ export function RichEditor({
   sideLabel = 'Notizen',
   right,
   status,
+  append,
 }: {
   kind: 'predigt' | 'notizen';
   /** The text to begin with. */
@@ -77,6 +78,8 @@ export function RichEditor({
   /** The pane at the right on the iPad. */
   right?: (api: EditorApi, stats: EditorStats) => ReactNode;
   status: (stats: EditorStats) => ReactNode;
+  /** A button above the text that adds a block at the end, e.g. a dated heading in the notebook. */
+  append?: { label: string; html: () => string };
 }) {
   const body = useRef<HTMLDivElement>(null);
   const [focused, setFocused] = useState(false);
@@ -87,6 +90,7 @@ export function RichEditor({
   const [stats, setStats] = useState<EditorStats>({ words: 0, teile: [], html: '' });
   const [sideOpen, setSideOpen] = useState(false);
   const [drop, setDrop] = useState<{ el: Element | null; before: boolean } | null>(null);
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
   const wide = useWide();
   const last = useRef<Range | null>(null);
   const timer = useRef(0);
@@ -110,7 +114,29 @@ export function RichEditor({
     window.clearTimeout(timer.current);
     if (!body.current) return;
     await store(body.current.innerHTML);
+    setSavedAt(new Date());
   }, [store]);
+
+  /** Saving by hand, any time: the button at the top, or ⌘S. */
+  const saveNow = useCallback(async () => {
+    try {
+      await save();
+      toast('Gesichert');
+    } catch {
+      toast('Sichern ging nicht');
+    }
+  }, [save]);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        void saveNow();
+      }
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [saveNow]);
 
   const later = useCallback(() => {
     window.clearTimeout(timer.current);
@@ -238,7 +264,7 @@ export function RichEditor({
 
   const tools = (focused || panel) && !sideOpen;
   const hasSide = !!side;
-  const cls = ['wr', 'sermon-wr', kind === 'notizen' ? 'notes-wr' : '', wide && (side || right) ? 'wide' : '', wide && !side && !right ? 'roomy' : ''];
+  const cls = ['wr', 'sermon-wr', kind === 'notizen' ? 'notes-wr' : '', wide && (side || right) ? 'wide' : '', wide && !side && !right ? 'roomy' : '', wide && side && !right ? 'no-right' : ''];
 
   return (
     <div className={cls.filter(Boolean).join(' ')}>
@@ -256,6 +282,9 @@ export function RichEditor({
             </button>
           )}
           {acts?.(stats, save)}
+          <button type="button" className="ibtn" aria-label="Zwischenspeichern" onClick={() => void saveNow()}>
+            <Icon name="save" size={22} />
+          </button>
           <button type="button" className="ibtn ed-ok" aria-label="Fertig" onClick={() => void leave()}>
             <Icon name="check" size={32} />
           </button>
@@ -266,6 +295,25 @@ export function RichEditor({
         {wide && side && <aside className="sermon-notes">{side(api, stats)}</aside>}
         <div className="ed-page sermon-page" style={{ paddingBottom: tools ? inset + 140 + (panel ? 300 : 0) : 120 }}>
           {head}
+          {append && (
+            <div className="ghosts">
+              <button
+                type="button"
+                className="ghost"
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  const root = body.current;
+                  if (!root) return;
+                  if (bodyIsEmpty(root)) root.innerHTML = '';
+                  put(append.html(), { block: root.lastElementChild, before: false });
+                  focusBody();
+                }}
+              >
+                <Icon name="plus" size={16} />
+                {append.label}
+              </button>
+            </div>
+          )}
           {empty && kind === 'predigt' && (
             <div className="ghosts">
               <button type="button" className="ghost" onPointerDown={(e) => e.preventDefault()} onClick={() => run((r) => setSermonBlock(r, 'h2'))}>
@@ -334,7 +382,12 @@ export function RichEditor({
         {wide && right && <aside className="sermon-outline">{right(api, stats)}</aside>}
       </div>
 
-      {!tools && <div className="sermon-status">{status(stats)}</div>}
+      {!tools && (
+        <div className="sermon-status">
+          {status(stats)}
+          {savedAt && <> · gesichert {savedAt.getHours()}:{String(savedAt.getMinutes()).padStart(2, '0')}</>}
+        </div>
+      )}
 
       {tools && (
         <div className="ed-tools" style={{ bottom: panel ? 0 : inset }}>

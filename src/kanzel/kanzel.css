@@ -311,3 +311,7 @@
     display: none;
   }
 }
+
+.kz-kern {
+  font-weight: 600;
+}
