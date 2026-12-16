@@ -30,6 +30,12 @@ const P: Record<string, string> = {
   edit: '<path d="M5 19l1-4L16 5l3 3L9 18z"/><path d="M14 7l3 3"/>',
   text: '<path d="M6 6h12M12 6v13"/>',
   page: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>',
+  pen: '<path d="M16.5 3.5l4 4L9 19l-5 1.2L5.2 15z"/><path d="M14 6l4 4"/>',
+  eraser: '<path d="M8.5 20.5l-4.6-4.6a1.5 1.5 0 010-2.1L13.8 3.9a1.5 1.5 0 012.1 0l4.2 4.2a1.5 1.5 0 010 2.1L10.6 20.5zM8.5 20.5H20M8.8 8.9l6.3 6.3"/>',
+  undo: '<path d="M9 7L5 11l4 4"/><path d="M5 11h9.5a4.5 4.5 0 010 9H12"/>',
+  redo: '<path d="M15 7l4 4-4 4"/><path d="M19 11H9.5a4.5 4.5 0 000 9H12"/>',
+  grid: '<rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M4 9h16M4 14.5h16M9.5 3.5v17M14.5 3.5v17"/>',
+  hand: '<path d="M8 13V5.5a1.5 1.5 0 013 0V11M11 10.5v-6a1.5 1.5 0 013 0v6M14 10.5v-4a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-.5a6 6 0 01-4.8-2.4L4.3 15.4a1.6 1.6 0 012.4-2.1L8 14.6"/>',
 };
 
 export function Icon({ name, size = 24, className }: { name: string; size?: number; className?: string }) {

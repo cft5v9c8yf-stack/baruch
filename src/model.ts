@@ -1,4 +1,5 @@
 /** Books and insights, and the pure helpers around them (no database, no DOM state). */
+import { inkIsEmpty, type Ink } from './ink';
 
 export type BookStatus = 'reading' | 'wish' | 'read';
 
@@ -24,6 +25,8 @@ export interface Insight {
   pinned: boolean;
   createdAt: string;
   updatedAt: string;
+  /** Handwriting on A4 sheets (Apple Pencil), below the text. */
+  ink?: Ink;
 }
 
 export const STATUS_LABEL: Record<BookStatus, string> = {
@@ -186,8 +189,8 @@ export function pages(html: string): string[] {
     .filter(Boolean);
 }
 
-export function isEmpty(title: string, html: string): boolean {
-  return !title.trim() && !plainText(html).trim();
+export function isEmpty(title: string, html: string, ink?: Ink | null): boolean {
+  return !title.trim() && !plainText(html).trim() && inkIsEmpty(ink);
 }
 
 /* ------------------------------------------------------------------ Ordnen */
@@ -327,6 +330,8 @@ export function insightMarkdown(i: Insight, book?: Book): string {
       lines.push('');
     } else lines.push(inline(c), '');
   }
+  const n = i.ink?.sheets.length ?? 0;
+  if (n) lines.push(`*Dazu ${n === 1 ? 'ein Blatt' : `${n} Blätter`} mit der Hand geschrieben, in Baruch zu sehen.*`, '');
   return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
 

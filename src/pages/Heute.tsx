@@ -33,7 +33,7 @@ export function Heute() {
   const pinned = insights.filter((i) => i.pinned).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   // The newest, not a reminder of old ones. What is pinned stands under „Angeheftet“, not twice.
   const recent = insights
-    .filter((i) => !i.pinned && !isEmpty(i.title, i.html))
+    .filter((i) => !i.pinned && !isEmpty(i.title, i.html, i.ink))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const today = new Date();
 

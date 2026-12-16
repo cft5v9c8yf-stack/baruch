@@ -1,6 +1,7 @@
 /** IndexedDB (Dexie): everything stays on this device. Only this module talks to the database. */
 import Dexie, { liveQuery, type Table } from 'dexie';
 import { useEffect, useState } from 'react';
+import { cleanInk, trimInk, type Ink } from './ink';
 import { BACKUP_FORMAT, newId, pages, type Backup, type Book, type BookStatus, type Insight } from './model';
 
 export class LesenDB extends Dexie {
@@ -66,12 +67,15 @@ export async function deleteBook(id: string): Promise<void> {
   });
 }
 
-export async function saveInsight(input: { id?: string; bookId: string; title: string; html: string }): Promise<Insight> {
+export async function saveInsight(input: { id?: string; bookId: string; title: string; html: string; ink?: Ink }): Promise<Insight> {
   const t = now();
   const old = input.id ? await db.insights.get(input.id) : undefined;
+  // Without ink given, the handwriting stays as it is.
+  const ink = 'ink' in input ? trimInk(input.ink) : old?.ink;
   const insight: Insight = old
-    ? { ...old, bookId: input.bookId, title: input.title, html: input.html, updatedAt: t }
-    : { id: input.id ?? newId(), bookId: input.bookId, title: input.title, html: input.html, pinned: false, createdAt: t, updatedAt: t };
+    ? { ...old, bookId: input.bookId, title: input.title, html: input.html, ink, updatedAt: t }
+    : { id: input.id ?? newId(), bookId: input.bookId, title: input.title, html: input.html, ink, pinned: false, createdAt: t, updatedAt: t };
+  if (!insight.ink) delete insight.ink;
   await db.transaction('rw', db.books, db.insights, async () => {
     await db.insights.put(insight);
     // A book written in is "touched": it moves up among the books being read.
@@ -113,7 +117,9 @@ export async function importBackup(b: Backup): Promise<{ books: number; insights
     for (const x of b.insights) {
       const old = await db.insights.get(x.id);
       if (!old || old.updatedAt < x.updatedAt) {
-        await db.insights.put(x);
+        const ink = cleanInk(x.ink);
+        const { ink: _drop, ...rest } = x;
+        await db.insights.put(ink ? { ...rest, ink } : rest);
         insights++;
       }
     }
