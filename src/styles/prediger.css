@@ -663,7 +663,7 @@
 
 @media (min-width: 1000px) {
   .sermon-wr.wide.no-right .sermon-grid {
-    grid-template-columns: minmax(280px, 340px) minmax(0, 820px);
+    grid-template-columns: clamp(260px, 28vw, 340px) minmax(0, 820px);
   }
 }
 .kern-feld {
@@ -940,9 +940,9 @@
   }
   .sermon-wr.wide .sermon-grid {
     display: grid;
-    grid-template-columns: minmax(260px, 320px) minmax(0, 720px) minmax(200px, 250px);
+    grid-template-columns: clamp(240px, 26vw, 320px) minmax(0, 720px) clamp(180px, 19vw, 250px);
     justify-content: center;
-    gap: 32px;
+    gap: clamp(20px, 2.5vw, 32px);
     padding: 0 24px;
   }
   .sermon-wr.wide .sermon-notes,
@@ -963,8 +963,16 @@
     border: 1px solid var(--rule);
     border-radius: var(--radius-card);
     margin-top: 14px;
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
     padding-left: 40px;
     padding-right: 40px;
+  }
+  /* The sheet fills its column even when empty (auto margins would shrink it to its text). The
+     tools above the keyboard span the screen, not a reading width in the middle. */
+  .sermon-wr.wide .ed-tools {
+    max-width: none;
   }
 }
 
@@ -1525,3 +1533,13 @@ h3.vb {
   padding: 2px 8px;
 }
 .cal-hint { margin-top: 2px; }
+
+/* The date between thoughts of the notebook. */
+.pg-list .pg-date {
+  list-style: none;
+  margin: 14px 2px 4px;
+  font: 600 0.78rem var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

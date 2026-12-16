@@ -117,10 +117,20 @@ function Buecher({ plain, onInsert }: { plain: string; onInsert: (html: string) 
   );
 }
 
+const DATE_LINE = /^\d{1,2}\. \p{L}+ \d{4}$/u;
+
 function PassageList({ list, plain, onInsert }: { list: Passage[]; plain: string; onInsert: (html: string) => void }) {
   return (
     <ul className="pg-list">
       {list.map((p, i) => {
+        // A date line of the notebook („2. Dezember 2026“) only marks when a thought came:
+        // a small line between them, nothing to drag.
+        if (p.heading && DATE_LINE.test(p.text))
+          return (
+            <li key={`${i}${p.text}`} className="pg-date">
+              {p.text}
+            </li>
+          );
         const used = passageUsed(p, plain);
         return (
           <li
