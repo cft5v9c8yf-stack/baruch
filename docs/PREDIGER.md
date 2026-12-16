@@ -1,13 +1,49 @@
-# Prediger – erste Gedanken
+# Prediger – Konzept
 
-Stand: 16. Dezember 2026. Zusatzmodul zu Schreiber. Noch nichts entschieden, nur Vorschläge vor dem Gespräch.
-Entwürfe: `entwurf/prediger.html`, Bilder in `entwurf/prediger/` (`node scripts/prediger-bilder.cjs`).
+Stand: 16. Dezember 2026, Entwurf 2. Zusatzmodul in **Schreiber** (entschieden). Bilder: `entwurf/prediger/p1…p9.png`, erzeugt aus `entwurf/prediger.html` mit `node scripts/prediger-bilder.cjs`.
 
-1. **Arbeitsplatz (iPad quer):** links der Predigttext (Luther 1912 / Grundtext) mit Stift und Textmarker, darunter die Gliederung; in der Mitte das Manuskript mit den Bausteinen der Druckfassung (Abschnitt, Leitsatz, Kernsatz, Anwendung, Bibelstelle); rechts die Werkbank: *Aus deinen Büchern* (passende Erkenntnisse aus Schreiber, mit einem Tipp als Zitat eingefügt), Exegese, Funken. Unten Wörter und Sprechdauer.
-2. **Gesetz und Evangelium:** jeder Absatz trägt am Rand Gesetz (schiefergrau) oder Evangelium (gold); rechts der Verlauf der ganzen Predigt und drei Prüffragen. Stellen, an denen das Evangelium wie eine Forderung klingt, werden markiert (Walther, Konkordienformel V).
-3. **Kanzel:** dunkel, große Schrift, nur der aktuelle Absatz hell, Kernsätze gold; Uhr, Zeitleiste gegen die geplante Dauer, Teile rechts zum Springen. Weiter mit Tippen oder Pedal; Bildschirm bleibt an.
-4. **Drucken:** genau das bekannte Layout (A4 quer, zwei Spalten, Lutherrosen-Farben, 12 pt), dazu Kanzelblatt A5 und Handzettel.
-5. **Heute in Schreiber:** „Am Sonntag predigst du“ mit dem Stand (Text, Gliederung, Manuskript, Durchsprechen) und den **Funken**: Gedanken, die unter der Woche kommen (getippt oder gesprochen), landen bei der nächsten Predigt.
-6. **Predigten:** ein Platz in der Leiste, solange das Modul an ist (Vorschlag: statt Merkliste, die dann unter Bücher wandert). Vor mir, Gehalten (mit Ort, damit kein Text doppelt gehalten wird), Texte; „Gesammelt für später“ für Reihen und Ideen.
+## Was Andreas will
 
-Offene Frage: Bleibt Prediger in Schreiber (Erkenntnisse sind der Schatz der Werkbank) oder wird es mit Henoch verbunden (Stille Zeit als Quelle der Funken)?
+1. **Vollständiger Texteditor** für die Predigt.
+2. **Notizen zu einer Predigt** anlegen und **aus den Notizen heraus** die Predigt schreiben.
+3. **Predigtkalender**, in dem die Dienste stehen.
+4. **Vortragsmodus**, aus der Predigt heraus gestartet.
+5. **Export im eigenen Design**: dasselbe Layout wie der Skill „Predigt drucken“.
+
+## Die Bildschirme
+
+| Bild | Was |
+|---|---|
+| p1 Kalender (iPad) | Monat mit Diensten: Predigt (gold), Andacht (himmelblau), Bibelstunde (grün); Sonn- und Festtage in Gold; gehaltene blass. Rechts der gewählte Dienst: Gemeinde, Zeit, Dauer, Text, Lieder, Absprachen, Stand (Notizen, Gliederung, Predigt, Probe), „Dieser Text früher“. Knöpfe Notizen, Predigt öffnen, Vortrag, Exportieren. |
+| p2 Notizen (iPhone) | Je Predigt: Notizen 7 · Predigt · Ablauf. Notizen getippt, gesprochen oder mit dem Stift; Art: Erlebt, Gedanke, Exegese, Aus deinen Büchern, Handschrift. Erst „noch nicht eingeordnet“, dann je Gliederungspunkt. Übernommene werden blass mit Haken. |
+| p3 Schreiben (iPad) | Links die Notizen (dazu Text und Bücher), in der Mitte der Editor mit voller Leiste, rechts Gliederung mit Minuten, Dauer gegen geplant, Ablauf des Gottesdienstes. Eine Notiz hineinziehen oder antippen; „als Kernsatz einfügen“. |
+| p4 Textstil (iPhone) | Die Leiste und „Aa“ aus Schreiber, erweitert um die Bausteine der Predigt: Titel, Abschnitt, Unterpunkt, Text, Leitsatz, Kernsatz, Anwendung, Zitat; F K U, Textmarker; Listen, Einrücken; Bibelstelle; Notiz. |
+| p5 Gesetz und Evangelium | Rand je Absatz, Verlauf, Prüffragen (Walther). Bleibt Werkzeug, nie im Druck. |
+| p6 Vortrag | Dunkel, aktueller Absatz hell, Kernsätze gold, Stiftnotizen sichtbar, Uhr und Zeitleiste, Teile mit Minuten, „als Nächstes“. Tippen, Wischen, Pedal. |
+| p7 Exportieren | Druckfassung (PDF) genau nach „Predigt drucken“, Kanzelblatt A5, Markdown in den Konventionen des Skills. Überblick oben an/aus, Notizen und Prüfungen bleiben draußen. |
+| p8 Heute | „Deine nächsten Dienste“ mit Stand, „Zuletzt notiert“. In der Leiste wird ein Platz zu **Dienste** (Kalender). |
+| p9 Gehalten | Nach dem Gottesdienst: tatsächliche Dauer je Teil gegen die Probe, „Was ist angekommen?“, Rückmeldungen, „Als Idee für später“. |
+
+## Schnittmengen mit Schreiber (übernehmen, nicht neu bauen)
+
+- **Editor** (`src/editor.ts`, `pages/Schreiben.tsx`): F/K/U, Textmarker, Listen, Einrücken, Zitat, Bibelstelle (†, gold), Leiste über der Tastatur, „Aa“-Feld. Neu nur die Bausteine Abschnitt, Unterpunkt, Leitsatz, Kernsatz, Anwendung.
+- **Stift** (`src/ink.ts`, `ui/Ink.tsx`): Handschrift-Notizen und Notizen im Vortrag.
+- **Export** (`printDoc.ts`, `pdfRender.ts`, `exportDoc.ts`): PDF auf dem Gerät mit pdf-lib, Markdown mit Kopfblock, Teilen-Menü, Dateinamen `JJMMTT_Titel`. Neu: das Layout von „Predigt drucken“ (A4 quer, zwei Spalten, EB Garamond, Merriweather, Montserrat, Lutherrosen-Farben).
+- **Erkenntnisse**: „Aus deinen Büchern“ in den Notizen.
+- **Daten**: Dexie, nur auf dem Gerät, in der Sicherung.
+
+## Aus Sicht eines Predigers
+
+- Die Zeit ist das Wichtigste auf der Kanzel: Dauer schätzen, Probe stoppen, im Vortrag sehen, nachher vergleichen.
+- Nichts darf auf der Kanzel stören: offline, Bildschirm bleibt an, Mitteilungen stumm, große Schrift.
+- Ein Ausdruck als Rückfall, falls der Akku leer ist: Kanzelblatt A5.
+- Nicht zweimal denselben Text in derselben Gemeinde: „Dieser Text früher“.
+- Absprachen gehören zum Dienst (Lieder, Lesung, Kinder), nicht in den Kopf.
+- Ideen kommen unterwegs: Notiz in zwei Tippern oder gesprochen, auch ohne Dienst („Gesammelt für später“).
+- Nach dem Gottesdienst festhalten, was angekommen ist; daraus werden Bibelstunden und spätere Predigten.
+
+## Offen
+
+- Platz in der Leiste: „Dienste“ statt „Merkliste“ (Merkliste dann unter Bücher)?
+- Gesprochene Notizen: nur Aufnahme oder auch als Text?
+- Kalender auch in den Gerätekalender (.ics)?
