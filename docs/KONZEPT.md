@@ -1,4 +1,4 @@
-# Baruch – Konzept
+# Schreiber – Konzept
 
 Arbeitstitel. Stand: 5. Dezember 2026. Ersetzt das Konzept der Notiz-App vom 4. Dezember.
 
@@ -145,7 +145,7 @@ Allgemeine Notizen, Erinnerungen an frühere Erkenntnisse, Zitat abfotografieren
 
 ## 13. Entschieden am 5. Dezember 2026
 
-1. **Name:** **Baruch** (Arbeitstitel war „Henoch Lesen“). Baruch war der Schreiber Jeremias: „Derselbe Baruch schrieb in ein Buch aus dem Munde Jeremia's alle Reden des HERRN, die er zu ihm geredet hatte.“ (Jeremia 36,4, Luther 1912). Wie Henoch ein Mensch aus der Bibel; er hält fest, was ihm wichtig gesagt wurde. Datenbank und Sicherung behalten intern den Namen `henoch-lesen`.
+1. **Name:** **Baruch** (Arbeitstitel war „Henoch Lesen“). Baruch war der Schreiber Jeremias: „Derselbe Baruch schrieb in ein Buch aus dem Munde Jeremia's alle Reden des HERRN, die er zu ihm geredet hatte.“ (Jeremia 36,4, Luther 1912). Wie Henoch ein Mensch aus der Bibel; er hält fest, was ihm wichtig gesagt wurde. Datenbank und Sicherung behalten intern den Namen `henoch-lesen`. *Am 16. Dezember 2026 umbenannt in **Schreiber**:* Haushalter, Streiter, Schreiber sind Eigenschaften eines Henochs; dazu passt Schreiber besser als Baruch. Der Vers Jeremia 36,4 bleibt.
 2. **Möchte ich lesen** kommt als dritter Stand dazu. In der App heißt er kurz **Merkliste**.
 3. **Zitat abfotografieren:** noch nicht.
 4. **Erinnerung an frühere Erkenntnisse:** nicht.

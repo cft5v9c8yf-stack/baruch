@@ -7,7 +7,7 @@ import { ActionSheet, Head, saveFile, Segmented, toast } from '../ui/parts';
 
 const stamp = () => new Date().toISOString().slice(0, 10);
 
-/** Where Baruch runs: inside Claude (the test file), from the home screen, or in the browser. */
+/** Where Schreiber runs: inside Claude (the test file), from the home screen, or in the browser. */
 const INSTALL: 'framed' | 'installed' | 'browser' = (() => {
   try {
     if (window.self !== window.top) return 'framed';
@@ -19,7 +19,7 @@ const INSTALL: 'framed' | 'installed' | 'browser' = (() => {
   return standalone ? 'installed' : 'browser';
 })();
 
-/** How Baruch comes onto the home screen, as in Henoch: from the browser, without a store. */
+/** How Schreiber comes onto the home screen, as in Henoch: from the browser, without a store. */
 function Install() {
   if (INSTALL === 'framed') {
     return (
@@ -29,12 +29,12 @@ function Install() {
     );
   }
   if (INSTALL === 'installed') {
-    return <p className="small muted">Baruch liegt auf deinem Startbildschirm und läuft auch ohne Internet.</p>;
+    return <p className="small muted">Schreiber liegt auf deinem Startbildschirm und läuft auch ohne Internet.</p>;
   }
   return (
     <div className="install">
       <p className="small muted">
-        Baruch kommt nicht aus dem App Store, sondern aus dem Browser. Danach liegt es wie jede App auf dem Startbildschirm und läuft
+        Schreiber kommt nicht aus dem App Store, sondern aus dem Browser. Danach liegt es wie jede App auf dem Startbildschirm und läuft
         ohne Internet.
       </p>
       <p className="install-h">iPhone mit Safari</p>
@@ -79,10 +79,10 @@ export function Mehr() {
       .sort((a, b) => a.title.localeCompare(b.title, 'de'))
       .map((b) => bookMarkdown(b, insights.filter((i) => i.bookId === b.id)))
       .join('\n\n---\n\n');
-    await saveFile(`baruch-${stamp()}.md`, text);
+    await saveFile(`schreiber-${stamp()}.md`, text);
   };
   const exportJson = async () => {
-    await saveFile(`baruch-sicherung-${stamp()}.json`, JSON.stringify(await exportBackup(), null, 1), 'application/json');
+    await saveFile(`schreiber-sicherung-${stamp()}.json`, JSON.stringify(await exportBackup(), null, 1), 'application/json');
   };
   const restore = async (f: File) => {
     try {
@@ -95,7 +95,7 @@ export function Mehr() {
 
   return (
     <>
-      <Head title="Mehr" line="Baruch" />
+      <Head title="Mehr" line="Schreiber" />
       <p className="lead">Deine Bücher und Erkenntnisse liegen nur auf diesem Gerät. Es gibt kein Konto und keine Übertragung.</p>
 
       <h2 className="lbl">Deine Daten</h2>
@@ -189,9 +189,9 @@ export function Mehr() {
           <Install />
         </Tile>
       </div>
-      <h2 className="lbl name-lbl">Über Baruch</h2>
+      <h2 className="lbl name-lbl">Über Schreiber</h2>
       <p className="small muted name-note">
-        Baruch war der Schreiber des Propheten Jeremia (Jeremia 36,4). Er hielt in einem Buch fest, was ihm gesagt wurde. So hältst
+        Ein Schreiber hält fest, was ihm gesagt wurde, wie Baruch, der Schreiber des Propheten Jeremia (Jeremia 36,4). So hältst
         du hier fest, was dir aus einem Buch wichtig wird.
       </p>
       {counts && (

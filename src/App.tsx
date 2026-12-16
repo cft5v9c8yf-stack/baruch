@@ -64,7 +64,7 @@ export function App() {
       <div className={`wrap${reading ? ' wrap-view' : ''}`} data-page={route.parts[0] ?? 'heute'}>
         {__PREVIEW__ && (
           <p className="demo-banner">
-            Vorschau einer neuen Fassung. Deine Einträge hier sind getrennt von denen in Baruch und bleiben nur auf diesem Gerät.
+            Vorschau einer neuen Fassung. Deine Einträge hier sind getrennt von denen in Schreiber und bleiben nur auf diesem Gerät.
           </p>
         )}
         <UpdateBanner />
