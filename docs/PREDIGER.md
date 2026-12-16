@@ -47,6 +47,15 @@ Stand: 16. Dezember 2026, Entwurf 2. Zusatzmodul in **Schreiber** (entschieden).
 1. **Leiste:** Bücher · Erkenntnisse · [ Heute ] · **Dienste** · Mehr. Die Merkliste wandert unter *Bücher*; der Umschalter dort heißt dann *Ich lese gerade · Merkliste · Gelesen*.
 2. **Gesprochene Notizen** bleiben als Aufnahme und stehen zugleich als Text da. Der Text ist durchsuchbar, lässt sich bearbeiten und wie jede Notiz in die Predigt ziehen. Technisch: Erkennung im Browser (Web Speech API), sonst die Diktierfunktion der Tastatur; die Aufnahme bleibt auf dem Gerät.
 
+## Vorschlag: Predigtplan vom Papier (p10)
+
+Der Plan kommt auf Papier. Darum: **Plan fotografieren, Text erkennen, eigene Dienste übernehmen.**
+
+- Weg 1 (sofort, ohne Zusatz): Die Texterkennung des iPhones (Live Text) kopiert den Text vom Foto; in Schreiber „Plan einfügen“. Schreiber liest daraus Datum, Uhrzeit, Ort und Bibelstelle.
+- Weg 2 (später): Foto direkt in Schreiber, Erkennung auf dem Gerät (z. B. Tesseract, erst beim ersten Gebrauch geladen).
+- Nur Zeilen mit dem eigenen Namen sind vorausgewählt; Termine, die schon im Kalender stehen, nicht. Unsichere Zeilen („Uhrzeit unleserlich“) zum Antippen und Korrigieren.
+- Danach auf Wunsch als .ics in den Kalender des iPhones (ein Weg, kein Abgleich).
+
 ## Offen
 
-- Kalender auch in den Gerätekalender (.ics)?
+- Predigtplan vom Papier: Weg 1 reicht für den Anfang?
