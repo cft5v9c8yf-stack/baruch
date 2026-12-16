@@ -8,9 +8,9 @@ describe('ink', () => {
   it('keeps points apart and rounded', () => {
     const pts: number[] = [];
     expect(addPoint(pts, 10.123, 20.456, 0.5555)).toBe(true);
-    expect(addPoint(pts, 10.13, 20.46, 0.6)).toBe(false);
+    expect(addPoint(pts, 10.15, 20.5, 0.6)).toBe(false);
     expect(addPoint(pts, 11, 20.5, 1.4)).toBe(true);
-    expect(pts).toEqual([10.1, 20.5, 0.56, 11, 20.5, 1]);
+    expect(pts).toEqual([10.12, 20.46, 0.56, 11, 20.5, 1]);
   });
 
   it('draws pen and marker strokes as paths', () => {
@@ -46,13 +46,15 @@ describe('ink', () => {
     expect(paperPath('punkt')).toBe('');
     expect(paperPath('linie').split('M').length - 1).toBe(34);
     expect(paperPath('karo').split('M').length - 1).toBe(39 + 55);
-    expect(paperPath('raute').length).toBeGreaterThan(100);
+    // 7 mm: 27 squares across, 39 down.
+    expect(paperPath('grosskaro').split('M').length - 1).toBe(28 + 40);
   });
 
   it('leaves out what is odd in a backup', () => {
     expect(cleanInk(null)).toBeUndefined();
     const ink = cleanInk({ paper: 'gitter', sheets: [{ strokes: [stroke([1, 2, 0.5]), { tool: 'x' }, stroke([1, NaN, 1])] }] });
     expect(ink?.paper).toBe('leer');
+    expect(cleanInk({ paper: 'raute', sheets: [{ strokes: [stroke([1, 2, 0.5])] }] })?.paper).toBe('grosskaro');
     expect(ink?.sheets[0].strokes).toHaveLength(1);
   });
 

@@ -17,7 +17,7 @@ import {
   toggleQuote,
   type Formats,
 } from '../editor';
-import { inkIsEmpty, newInk, trimInk, type Ink, type Paper } from '../ink';
+import { cleanInk, inkIsEmpty, newInk, trimInk, type Ink, type Paper } from '../ink';
 import { formatLong, isEmpty, matches, newId, sanitize, type Book, type BookStatus } from '../model';
 import { back, go, type Route } from '../router';
 import { BookForm } from '../ui/cards';
@@ -95,8 +95,9 @@ export function Schreiben({ route }: { route: Route }) {
         setBookId(i.bookId);
         setTitle(i.title);
         setCreatedAt(i.createdAt);
-        setInkState(i.ink);
-        inkRef.current = i.ink;
+        const ink = cleanInk(i.ink);
+        setInkState(ink);
+        inkRef.current = ink;
         if (body.current) body.current.innerHTML = i.html || EMPTY_BODY;
         html.current = i.html;
         setEmpty(bodyIsEmpty(body.current!));

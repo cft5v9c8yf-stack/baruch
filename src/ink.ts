@@ -7,14 +7,14 @@ import { getStroke } from 'perfect-freehand';
 /** A4 in millimetres. */
 export const A4 = { w: 210, h: 297 } as const;
 
-export type Paper = 'leer' | 'linie' | 'karo' | 'punkt' | 'raute';
+export type Paper = 'leer' | 'linie' | 'karo' | 'grosskaro' | 'punkt';
 export type Tool = 'pen' | 'marker';
 
 export const PAPERS: { value: Paper; label: string }[] = [
   { value: 'karo', label: 'Karo' },
+  { value: 'grosskaro', label: 'Großkaro' },
   { value: 'punkt', label: 'Punkt' },
   { value: 'linie', label: 'Linie' },
-  { value: 'raute', label: 'Raute' },
   { value: 'leer', label: 'Leer' },
 ];
 
@@ -81,32 +81,49 @@ export function trimInk(ink: Ink | undefined | null): Ink | undefined {
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-/** Adds a point unless it is closer than 0.15 mm to the last one (keeps the data small). */
+/**
+ * Adds a point unless it is closer than 0.1 mm to the last one. Kept to 0.01 mm: with small
+ * handwriting a coarser grid makes slow strokes tremble.
+ */
 export function addPoint(pts: number[], x: number, y: number, p: number): boolean {
   const n = pts.length;
   if (n >= 3) {
     const dx = x - pts[n - 3];
     const dy = y - pts[n - 2];
-    if (dx * dx + dy * dy < 0.0225) return false;
+    if (dx * dx + dy * dy < 0.01) return false;
   }
-  pts.push(r1(x), r1(y), r2(Math.min(1, Math.max(0, p))));
+  pts.push(r2(x), r2(y), r2(Math.min(1, Math.max(0, p))));
   return true;
 }
 
-function triples(pts: number[]): number[][] {
+/**
+ * The points for drawing. The pencil's pressure jumps from event to event; taken as it comes
+ * the line swells into lumps. So it is smoothed, and only moves the width a little, as with a
+ * fine pen: pressing harder makes the line a little bolder, not twice as thick.
+ */
+function triples(pts: number[], pen: boolean): number[][] {
   const out: number[][] = [];
-  for (let i = 0; i + 2 < pts.length; i += 3) out.push([pts[i], pts[i + 1], pts[i + 2]]);
+  let sp = -1;
+  for (let i = 0; i + 2 < pts.length; i += 3) {
+    const raw = pts[i + 2];
+    // The first event of the pencil often reports no pressure at all.
+    sp = sp < 0 ? (raw > 0 ? raw : 0.5) : sp * 0.75 + raw * 0.25;
+    out.push([pts[i], pts[i + 1], pen ? 0.3 + sp * 0.5 : 0.5]);
+  }
   return out;
 }
 
-/** The outline of a pen stroke as an SVG path (filled), thinner and thicker with the pressure. */
+/** The outline of a pen stroke as an SVG path (filled), a little bolder with the pressure. */
 export function penPath(s: Stroke, last = true): string {
-  const outline = getStroke(triples(s.pts), {
-    size: s.size * 1.6,
-    thinning: 0.55,
-    smoothing: 0.5,
-    streamline: 0.35,
-    simulatePressure: !s.pen,
+  const outline = getStroke(triples(s.pts, !!s.pen), {
+    size: s.size * 1.25,
+    thinning: s.pen ? 0.45 : 0.2,
+    smoothing: 0.62,
+    streamline: 0.32,
+    simulatePressure: false,
+    // A short taper at the start, as the pen meets the paper; the end stays round.
+    start: { taper: s.size * 3, cap: true },
+    end: { cap: true },
     last,
   });
   return outlinePath(outline);
@@ -130,7 +147,7 @@ function outlinePath(o: number[][]): string {
 
 /** A marker stroke is drawn as a wide line (stroke, not fill), straight-edged like a felt tip. */
 export function markerPath(s: Stroke): string {
-  const p = triples(s.pts);
+  const p = triples(s.pts, false);
   if (!p.length) return '';
   const f = (n: number) => n.toFixed(1);
   if (p.length === 1) return `M${f(p[0][0])} ${f(p[0][1])}h0.1`;
@@ -194,24 +211,24 @@ export function bounds(sheet: InkSheet, margin = 6): { x: number; y: number; w: 
 
 /** The printed area, as on a pad from the shop: a margin all round. */
 export const RULED = { x: 10, y: 14, w: 190, h: 273 } as const;
-/** Squares and dots every 5 mm, lines every 8 mm (Lineatur 27), diamonds 5 mm. */
-export const GRID = { karo: 5, punkt: 5, linie: 8, raute: 5 } as const;
+/** Squares and dots every 5 mm, the large squares of the first school years 7 mm (Lineatur 7), lines every 8 mm. */
+export const GRID = { karo: 5, grosskaro: 7, punkt: 5, linie: 8 } as const;
 
-/** The lines of the paper as one SVG path (for Linie, Karo, Raute); dots are separate. */
+/** The lines of the paper as one SVG path (for Linie, Karo, Großkaro); dots are separate. */
 export function paperPath(paper: Paper): string {
   const { x, y, w, h } = RULED;
   const parts: string[] = [];
   if (paper === 'linie') {
     for (let yy = y + GRID.linie; yy <= y + h + 0.01; yy += GRID.linie) parts.push(`M${x} ${yy}h${w}`);
-  } else if (paper === 'karo') {
-    const g = GRID.karo;
-    for (let xx = x; xx <= x + w + 0.01; xx += g) parts.push(`M${xx} ${y}v${h}`);
-    for (let yy = y; yy <= y + h + 0.01; yy += g) parts.push(`M${x} ${yy}h${w}`);
-  } else if (paper === 'raute') {
-    // Diagonals both ways, clipped to the printed area (the clip is in the drawing).
-    const g = GRID.raute * Math.SQRT2;
-    for (let c = -h; c <= w; c += g) parts.push(`M${r1(x + c)} ${y}l${h} ${h}`);
-    for (let c = 0; c <= w + h; c += g) parts.push(`M${r1(x + c)} ${y}l${-h} ${h}`);
+  } else if (paper === 'karo' || paper === 'grosskaro') {
+    // Whole squares only, the grid centred in the printed area.
+    const g = GRID[paper];
+    const gw = Math.floor(w / g) * g;
+    const gh = Math.floor(h / g) * g;
+    const x0 = r1(x + (w - gw) / 2);
+    const y0 = r1(y + (h - gh) / 2);
+    for (let k = 0; k * g <= gw + 0.01; k++) parts.push(`M${r1(x0 + k * g)} ${y0}v${gh}`);
+    for (let k = 0; k * g <= gh + 0.01; k++) parts.push(`M${x0} ${r1(y0 + k * g)}h${gw}`);
   }
   return parts.join('');
 }
@@ -229,7 +246,9 @@ export function dotPath(): string {
 export function cleanInk(x: unknown): Ink | undefined {
   if (!x || typeof x !== 'object') return undefined;
   const o = x as Partial<Ink>;
-  const paper = PAPERS.some((p) => p.value === o.paper) ? (o.paper as Paper) : 'leer';
+  // „Raute“ was there for a day; it became Großkaro.
+  const raw = (o.paper as string) === 'raute' ? 'grosskaro' : o.paper;
+  const paper = PAPERS.some((p) => p.value === raw) ? (raw as Paper) : 'leer';
   if (!Array.isArray(o.sheets)) return undefined;
   const sheets = o.sheets.map((sh) => ({
     strokes: (Array.isArray(sh?.strokes) ? sh.strokes : []).filter(

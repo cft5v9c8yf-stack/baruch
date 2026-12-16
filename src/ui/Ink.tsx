@@ -2,7 +2,7 @@
  * Writing by hand on A4 sheets. The Apple Pencil writes; a finger scrolls (unless „Finger“ is
  * on, for an iPhone without a pencil). The hand resting on the glass does nothing.
  */
-import { memo, useEffect, useId, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import {
   A4,
   addPoint,
@@ -18,7 +18,6 @@ import {
   PEN_COLORS,
   PEN_SIZES,
   penPath,
-  RULED,
   type Ink,
   type InkSheet,
   type Paper,
@@ -102,20 +101,14 @@ function Strokes({ strokes }: { strokes: Stroke[] }) {
 
 const DOTS = dotPath();
 
-/** The printed paper: Karo, Punkt, Linie, Raute or nothing, with a margin as on a pad. */
+/** The printed paper: Karo, Großkaro, Punkt, Linie or nothing, with a margin as on a pad. */
 export const PaperBg = memo(function PaperBg({ paper }: { paper: Paper }) {
-  const clip = useId();
   const d = useMemo(() => paperPath(paper), [paper]);
   return (
     <g className="ink-paper" aria-hidden="true">
       <rect className="ink-sheet" width={A4.w} height={A4.h} />
       {paper === 'punkt' && <path className="ink-dots" d={DOTS} />}
-      {paper === 'raute' && (
-        <clipPath id={clip}>
-          <rect x={RULED.x} y={RULED.y} width={RULED.w} height={RULED.h} />
-        </clipPath>
-      )}
-      {d && <path className="ink-rule" d={d} clipPath={paper === 'raute' ? `url(#${clip})` : undefined} />}
+      {d && <path className="ink-rule" d={d} />}
     </g>
   );
 });
@@ -203,6 +196,7 @@ export function InkEditor({
   const liveEl = useRef<SVGPathElement[]>([]);
   const live = useRef<Live | null>(null);
   const inkRef = useRef(ink);
+  const frame = useRef(0);
   inkRef.current = ink;
 
   // The pencil must not scroll the page or select text; fingers still scroll. Safari only knows
@@ -304,13 +298,21 @@ export function InkEditor({
       if (l.stroke) added = addPoint(l.stroke.pts, x, y, ev.pointerType === 'pen' ? ev.pressure : 0.5) || added;
       else erase(l, x, y);
     }
-    if (added) paint();
+    // Drawn once per frame of the screen, however many points came: the line keeps up with the pencil.
+    if (added && !frame.current) {
+      frame.current = requestAnimationFrame(() => {
+        frame.current = 0;
+        paint();
+      });
+    }
   };
 
   const up = (e: RPointerEvent<SVGSVGElement>) => {
     const l = live.current;
     if (!l || e.pointerId !== l.pointer) return;
     live.current = null;
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
     const path = liveEl.current[l.sheet];
     if (l.stroke) {
       const cur = inkRef.current;
