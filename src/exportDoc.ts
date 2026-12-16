@@ -254,7 +254,7 @@ export function insightMarkdown(i: Insight, book?: Book): string {
     ...(book?.author ? [`autor: ${yaml(book.author)}`] : []),
     ...(pages.length ? [`seiten: [${pages.map(yaml).join(', ')}]`] : []),
     ...(refs.length ? ['bibelstellen:', ...refs.map((r) => `  - ${yaml(r)}`)] : []),
-    'tags: [baruch, buch]',
+    'tags: [schreiber, buch]',
     '---',
     '',
     `# ${exportTitle(i, book)}`,
@@ -269,7 +269,7 @@ export function insightMarkdown(i: Insight, book?: Book): string {
 export function bookMarkdown(book: Book, insights: Insight[], { front = true, now = new Date() } = {}): string {
   const list = oldestFirst(insights);
   const out = front
-    ? ['---', `title: ${yaml(book.title)}`, `date: ${isoDay(now.toISOString())}`, ...(book.author ? [`autor: ${yaml(book.author)}`] : []), `erkenntnisse: ${list.length}`, 'tags: [baruch, buch]', '---', '']
+    ? ['---', `title: ${yaml(book.title)}`, `date: ${isoDay(now.toISOString())}`, ...(book.author ? [`autor: ${yaml(book.author)}`] : []), `erkenntnisse: ${list.length}`, 'tags: [schreiber, buch]', '---', '']
     : [];
   out.push(`# ${book.title}`, '', `*${[book.author, count(list.length)].filter(Boolean).join(' · ')}*`, '');
   for (const i of list) out.push(`## ${exportTitle(i, book)}`, '', `*${longDate(i.createdAt)}*`, '', ...bodyLines(i, '###'));

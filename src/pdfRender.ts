@@ -2,8 +2,8 @@
  * Draws the common page of printDoc as a PDF file with pdf-lib, on the device: a narrow
  * head with the mark of the app and the book, title and body, the word of the app at the
  * foot of every page. A4, no ground colour, one gold. Taken from Henoch
- * (src/domain/pdfRender.ts), with the mark of Baruch, the Textmarker, the page of a quote
- * and the handwriting of Baruch. The standard PDF fonts need no embedding.
+ * (src/domain/pdfRender.ts), with the mark of Schreiber, the Textmarker, the page of a quote
+ * and the handwriting of Schreiber. The standard PDF fonts need no embedding.
  */
 import {
   LineCapStyle,
@@ -151,7 +151,7 @@ function drawPaths(page: PDFPage, paths: readonly SvgPath[], x: number, top: num
   page.pushOperators(popGraphicsState());
 }
 
-/** The mark of Baruch, the scroll with the golden quill (ui/Icons.tsx, AppIcon), on its 6…59 box. */
+/** The mark of Schreiber, the scroll with the golden quill (ui/Icons.tsx, AppIcon), on its 6…59 box. */
 const MARK: SvgPath[] = [
   { d: 'M12 31a20 20 0 0 1 40 0M18 31a14 14 0 0 1 28 0M24 31a8 8 0 0 1 16 0', stroke: '#d9d3c8', width: 1.1 },
   { d: 'M14 31H50V53H14Z', fill: '#fffdf8', stroke: '#1d2330', width: 2 },

@@ -29,8 +29,8 @@ export default defineConfig(({ mode }) => {
         name: 'preview-title',
         transformIndexHtml: (html: string) =>
           html
-            .replace('<meta name="apple-mobile-web-app-title" content="Baruch" />', '<meta name="apple-mobile-web-app-title" content="Vorschau" />')
-            .replace('<title>Baruch</title>', '<title>Baruch Vorschau</title>')
+            .replace('<meta name="apple-mobile-web-app-title" content="Schreiber" />', '<meta name="apple-mobile-web-app-title" content="Vorschau" />')
+            .replace('<title>Schreiber</title>', '<title>Schreiber Vorschau</title>')
             .replace("getItem('hl:theme')", "getItem('hl:vorschau:theme')"),
       },
       !noWorker &&
@@ -41,8 +41,8 @@ export default defineConfig(({ mode }) => {
           includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon-64.png'],
           manifest: {
             id: base,
-            name: preview ? 'Baruch Vorschau' : 'Baruch',
-            short_name: preview ? 'Vorschau' : 'Baruch',
+            name: preview ? 'Schreiber Vorschau' : 'Schreiber',
+            short_name: preview ? 'Vorschau' : 'Schreiber',
             description: 'Erkenntnisse aus Büchern festhalten',
             lang: 'de',
             start_url: base,

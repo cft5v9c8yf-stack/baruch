@@ -1,11 +1,11 @@
 /**
- * The common page for everything Baruch exports as PDF, taken from Henoch (src/domain/printDoc.ts):
+ * The common page for everything Schreiber exports as PDF, taken from Henoch (src/domain/printDoc.ts):
  * a narrow head with the mark of the app, the book on the right and a thin gold rule; the
  * title, date and body; at the foot the word of the app (Jeremia 36,4). A4, no ground
  * colour, one gold. The page is described here as blocks and drawn as a PDF file on the
  * device (pdfRender.ts); the file goes to the share sheet (Notizen, Dateien, …).
  */
-export const APP_NAME = 'Baruch';
+export const APP_NAME = 'Schreiber';
 export const APP_SUBTITLE = 'Erkenntnisse aus Büchern';
 
 /** Jeremia 36,4 (Luther 1912), the word of the app, at the foot of every page. */

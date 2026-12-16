@@ -40,7 +40,7 @@ describe('Export wie in Henoch', () => {
 
   it('writes Markdown with a front matter block, the quote with its page and the handwriting as a picture', () => {
     const md = insightMarkdown(insight({ ink }), book);
-    expect(md.startsWith('---\ntitle: "Billige Gnade"\ndate: 2026-12-16\nbuch: "Nachfolge"\nautor: "Dietrich Bonhoeffer"\nseiten: ["29"]\nbibelstellen:\n  - "Röm 3,24"\ntags: [baruch, buch]\n---\n\n# Billige Gnade\n\n*Nachfolge, Dietrich Bonhoeffer · Mittwoch, 16. Dezember 2026*')).toBe(true);
+    expect(md.startsWith('---\ntitle: "Billige Gnade"\ndate: 2026-12-16\nbuch: "Nachfolge"\nautor: "Dietrich Bonhoeffer"\nseiten: ["29"]\nbibelstellen:\n  - "Röm 3,24"\ntags: [schreiber, buch]\n---\n\n# Billige Gnade\n\n*Nachfolge, Dietrich Bonhoeffer · Mittwoch, 16. Dezember 2026*')).toBe(true);
     expect(md).toContain('> Billige Gnade ist der **Todfeind**. (S. 29)');
     expect(md).toContain('## Was ich mitnehme');
     expect(md).toContain('Gnade ==kostet==, Röm 3,24.');

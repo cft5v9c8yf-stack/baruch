@@ -314,7 +314,7 @@ export interface Backup {
 export function parseBackup(text: string): Backup {
   const data = JSON.parse(text) as Partial<Backup>;
   if (data.format !== BACKUP_FORMAT || !Array.isArray(data.books) || !Array.isArray(data.insights)) {
-    throw new Error('Das ist keine Sicherung von Baruch.');
+    throw new Error('Das ist keine Sicherung von Schreiber.');
   }
   return data as Backup;
 }
