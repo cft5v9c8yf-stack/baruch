@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Prediger – erste Gedanken</title>
+<!-- Entwurf, keine App. Schriften aus node_modules (nach npm install). Bilder: node scripts/prediger-bilder.cjs -->
+<style>
+@font-face{font-family:'Literata';font-weight:400;src:url('../../node_modules/@fontsource/literata/files/literata-latin-400-normal.woff2')}
+@font-face{font-family:'Literata';font-weight:400;font-style:italic;src:url('../../node_modules/@fontsource/literata/files/literata-latin-400-italic.woff2')}
+@font-face{font-family:'Literata';font-weight:600;src:url('../../node_modules/@fontsource/literata/files/literata-latin-600-normal.woff2')}
+@font-face{font-family:'Literata';font-weight:600;font-style:italic;src:url('../../node_modules/@fontsource/literata/files/literata-latin-600-italic.woff2')}
+@font-face{font-family:'Source Sans 3';font-weight:400;src:url('../../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2')}
+@font-face{font-family:'Source Sans 3';font-weight:600;src:url('../../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2')}
+
+:root{
+  --paper:#f6f4ef;--sheet:#fff;--ink:#1d2330;--muted:#636a76;--rule:#ddd8ce;--control-line:#8a8578;
+  --accent:#2e4057;--accent-soft:#e2f3fa;--gold:#7f6200;--gold-soft:#f7efd6;--icon-gold:#a78100;--rose-gold:#d9ae00;
+  --sky:#0a7fae;--done:#4f7a17;--done-soft:#e8f2d9;--warm-soft:#efede8;
+  --law:#4a5a70;--law-soft:#e7ebf0;
+  --serif:'Literata',Georgia,serif;--sans:'Source Sans 3',-apple-system,Helvetica,Arial,sans-serif;
+}
+.dark{
+  --paper:#131a26;--sheet:#1b2432;--ink:#e8e3d8;--muted:#9aa2af;--rule:#2c3748;--control-line:#66707f;
+  --accent:#d8d0c0;--gold:#e0b93a;--gold-soft:#2e2a1c;--icon-gold:#d9ae00;--sky:#5fd6ff;--warm-soft:#242832;
+  --law:#9fb0c6;--law-soft:#223044;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#d9d5cc;font-family:var(--serif);color:var(--ink);padding:40px;display:flex;flex-direction:column;gap:60px;align-items:flex-start}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.screen{position:relative;background:var(--paper);color:var(--ink);overflow:hidden;border-radius:28px;box-shadow:0 20px 50px rgba(40,30,10,.25)}
+.ipad{width:1180px;height:820px}
+.iphone{width:393px;height:852px;border-radius:48px}
+.sans{font-family:var(--sans)}
+.status{height:24px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 13px var(--sans)}
+.iphone .status{height:50px;padding:0 34px;font-size:16px;align-items:flex-end;padding-bottom:6px}
+.gold{color:var(--gold)}
+.muted{color:var(--muted)}
+.ibtn{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--accent)}
+.ibtn.g{color:var(--icon-gold)}
+.ibtn.ring{border:1px solid var(--control-line)}
+.ibtn.fill{background:var(--icon-gold);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid var(--control-line);border-radius:999px;font:600 14px var(--sans);background:var(--sheet)}
+.seg{display:inline-flex;border:1px solid var(--control-line);border-radius:10px;overflow:hidden;font:600 13px var(--sans)}
+.seg span{padding:6px 12px;color:var(--muted)}
+.seg span.on{background:var(--accent);color:#fff}
+.dark .seg span.on{color:#131a26}
+.label{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--sheet);border-radius:14px;padding:14px;border:1px solid var(--rule)}
+.ref{font-family:var(--sans);font-weight:600;color:var(--gold)}
+mark{background:var(--gold-soft);color:inherit;padding:0 2px;border-radius:2px;box-shadow:inset 0 -.45em 0 rgba(217,174,0,.35)}
+.note{position:absolute;font:600 13px var(--sans);color:#7f6200;background:#fff8dc;border:1px solid #e6cf7a;border-radius:10px;padding:8px 10px;box-shadow:0 6px 16px rgba(0,0,0,.12);max-width:230px;line-height:1.3}
+.note b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+
+/* ── Arbeitsplatz ── */
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 10px;border-bottom:1px solid var(--rule)}
+.top .l,.top .r{display:flex;align-items:center;gap:6px;min-width:300px}
+.top .r{justify-content:flex-end}
+.top .back{display:flex;align-items:center;gap:4px;font:600 16px var(--sans);color:var(--accent)}
+.cols{display:grid;grid-template-columns:290px 1fr 300px;height:calc(100% - 24px - 57px)}
+.pane{overflow:hidden;padding:18px 20px;position:relative}
+.pane+.pane{border-left:1px solid var(--rule)}
+.paneh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bible{font-size:13px;line-height:1.55}
+.seg span{white-space:nowrap}
+.hw{font-family:"Bradley Hand","Segoe Print",cursive;font-size:15px;line-height:1.2;margin:2px 0 6px}
+.bible sup{font:600 10px var(--sans);color:var(--gold);margin-right:2px}
+.bible u{text-decoration:none;border-bottom:2px solid var(--sky)}
+.ink{position:absolute;pointer-events:none}
+.ms{background:var(--sheet);padding:26px 44px}
+.ms .date{font:600 13px var(--sans);color:var(--muted)}
+.ms h1{font-size:28px;line-height:1.2;margin:4px 0 2px;font-weight:600}
+.ms .sub{font:600 14px var(--sans);color:var(--muted);margin-bottom:16px}
+.ms h2{font-size:18px;margin:20px 0 6px;font-weight:600;display:flex;align-items:baseline;gap:10px}
+.ms h2 .n{font:600 13px var(--sans);color:var(--gold)}
+.ms p{font-size:16px;line-height:1.62;margin:0 0 10px}
+.ms .lead{font-style:italic;color:var(--accent);border-left:2px solid var(--rose-gold);padding-left:12px}
+.dark .ms .lead{color:var(--ink)}
+.ms .core{font-weight:600;background:var(--gold-soft);padding:8px 12px;border-radius:8px}
+.ms .cur{display:inline-block;width:2px;height:19px;background:var(--sky);vertical-align:-3px;margin-left:1px}
+.foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:10px 44px;border-top:1px solid var(--rule);background:var(--sheet);font:600 13px var(--sans);color:var(--muted)}
+.kb{display:flex;gap:4px;align-items:center}
+.kb .ibtn{width:32px;height:32px;border-radius:8px}
+.tabsx{display:flex;gap:16px;font:600 14px var(--sans);color:var(--muted);border-bottom:1px solid var(--rule);margin:-4px -20px 14px;padding:0 20px}
+.tabsx span{padding:8px 0}
+.tabsx .on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--icon-gold)}
+.ins{padding:12px;margin-bottom:10px}
+.ins q{display:block;font-style:italic;font-size:14px;line-height:1.5;quotes:none;position:relative;padding-left:18px}
+.ins q::before{content:'„';position:absolute;left:0;top:-6px;font-size:28px;color:var(--rose-gold);font-style:normal}
+.ins .src{font:600 12px var(--sans);color:var(--muted);margin-top:6px;display:flex;justify-content:space-between}
+.ins .take{font:600 12px var(--sans);color:var(--gold)}
+.ins .th{font-size:13.5px;line-height:1.45;margin-top:6px}
+.why{font:400 12.5px var(--sans);color:var(--muted);margin:0 0 10px;line-height:1.4}
+
+/* ── Gesetz und Evangelium ── */
+.ge p,.ge h2{position:relative}
+.ge .L::before,.ge .E::before{content:'';position:absolute;left:-22px;top:3px;bottom:3px;width:5px;border-radius:3px}
+.ge .L::before{background:var(--law)}
+.ge .E::before{background:var(--rose-gold)}
+.ge .LE::before{content:'';position:absolute;left:-22px;top:3px;bottom:3px;width:5px;border-radius:3px;background:linear-gradient(var(--law) 50%,var(--rose-gold) 50%)}
+.ge .warn{background:linear-gradient(transparent 60%,rgba(10,127,174,.18) 60%)}
+.flow{display:flex;gap:14px}
+.flow .bar{width:16px;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;height:430px}
+.flow .bar i{display:block}
+.chk{list-style:none;padding:0;margin:0;font:400 14px/1.4 var(--sans)}
+.chk li{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.chk .ok{color:var(--done)}
+.chk .hm{color:var(--sky)}
+.legend{display:flex;gap:14px;font:600 12px var(--sans);color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* ── Kanzel ── */
+.pulpit{background:#0e131c;color:#e8e3d8}
+.pulpit .status{color:#9aa2af}
+.pulpit .bar{display:flex;justify-content:space-between;align-items:center;padding:4px 30px 0;font:600 15px var(--sans);color:#9aa2af}
+.clock{font:600 44px var(--sans);color:#e8e3d8;letter-spacing:.02em}
+.time{display:flex;align-items:center;gap:14px}
+.tl{width:260px;height:6px;border-radius:3px;background:#2c3748;position:relative}
+.tl i{position:absolute;left:0;top:0;bottom:0;width:58%;border-radius:3px;background:#e0b93a}
+.tl b{position:absolute;top:-5px;width:2px;height:16px;background:#5fd6ff}
+.pul{padding:24px 110px 0 110px;font-size:30px;line-height:1.55}
+.pul .past{color:#4b5566}
+.pul .now{color:#f2ede3}
+.pul .next{color:#8b93a1}
+.pul .kern{font-weight:600;color:#e0b93a}
+.pul .h{font:600 16px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#e0b93a;margin:0 0 8px}
+.pul .vs{font:600 22px var(--sans);color:#e0b93a}
+.map{position:absolute;right:26px;top:110px;bottom:40px;width:44px;display:flex;flex-direction:column;gap:6px}
+.map span{flex:1;border-radius:6px;background:#1f2836;font:600 11px var(--sans);color:#7c8594;display:flex;align-items:center;justify-content:center}
+.map span.d{background:#2a3445;color:#9aa2af}
+.map span.on{background:#e0b93a;color:#131a26}
+
+/* ── iPhone ── */
+.ph{padding:6px 20px 0}
+.ph h1{font-size:32px;margin:6px 0 0;font-weight:600}
+.ph .dt{font:600 15px var(--sans);color:var(--muted)}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:4px 14px 0 20px}
+.steps{display:flex;gap:6px;margin:12px 0 4px}
+.steps span{flex:1;font:600 11px var(--sans);text-align:center;padding-top:8px;position:relative;color:var(--muted)}
+.steps span::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:2px;background:var(--rule)}
+.steps span.d::before{background:var(--done)}
+.steps span.n::before{background:linear-gradient(90deg,var(--sky) 55%,var(--rule) 55%)}
+.steps span.n{color:var(--ink)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.row .d{width:46px;text-align:center;font:600 12px/1.1 var(--sans);color:var(--muted)}
+.row .d b{display:block;font:600 21px var(--serif);color:var(--ink)}
+.row .t{flex:1;min-width:0}
+.row .t div:first-child{font-weight:600;font-size:16px;line-height:1.3}
+.row .t div+div{font:400 13.5px var(--sans);color:var(--muted)}
+.tabbar{position:absolute;left:14px;right:14px;bottom:22px;height:64px;border-radius:32px;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(40,30,10,.18);display:flex;justify-content:space-around;align-items:center;font:600 10px var(--sans);color:var(--muted)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:2px;width:64px}
+.tabbar .on{color:var(--accent)}
+.tabbar .on svg{color:var(--icon-gold)}
+.verse{font-style:italic;font-size:14px;line-height:1.5;border-left:1px solid var(--rule);padding-left:12px;margin:14px 0 18px;color:var(--muted)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}
+.sec h2{font-size:19px;margin:0;font-weight:600}
+.sec a{font:600 14px var(--sans);color:var(--gold)}
+.spark{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.45}
+.spark small{display:block;font:400 12.5px var(--sans);color:var(--muted);margin-top:2px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--rose-gold);margin-top:8px;flex:none}
+
+/* ── Druck ── */
+.desk{background:#5b5f66;display:flex;flex-direction:column}
+.desk .tb{display:flex;justify-content:space-between;align-items:center;padding:10px 22px;background:var(--paper);border-bottom:1px solid var(--rule)}
+.a4{width:960px;height:678px;margin:30px auto 0;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:30px 40px 24px;font-family:'Literata',Georgia,serif;color:#000;position:relative}
+.a4 .hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #B8912F;padding-bottom:6px;margin-bottom:12px}
+.a4 .hd b{font:700 21px Georgia,serif;color:#B3242B}
+.a4 .hd span{font:600 12px var(--sans);color:#2F5E9E}
+.a4 .cc{column-count:2;column-gap:36px;column-rule:1px solid #DCC88F;font-size:13.4px;line-height:1.42;text-align:justify;hyphens:auto}
+.a4 .ov{border:1px solid #DCC88F;border-radius:4px;padding:6px 10px;margin-bottom:8px;font-size:11px}
+.a4 .ov b{font:600 10px var(--sans);color:#2F5E9E;letter-spacing:.05em;text-transform:uppercase;display:inline-block;width:78px}
+.a4 h3{font:700 13.5px Georgia,serif;color:#B3242B;margin:9px 0 4px}
+.a4 h4{font:700 12px Georgia,serif;color:#3F7A3A;margin:8px 0 3px}
+.a4 p{margin:0 0 6px}
+.a4 .lt{font-style:italic;color:#2F5E9E}
+.a4 .ks{border-left:3px solid #B8912F;padding-left:8px;font-weight:600}
+.a4 .bs{font:600 10.5px var(--sans);color:#3F7A3A}
+.a4 .ft{position:absolute;left:40px;right:40px;bottom:12px;display:flex;justify-content:space-between;font:600 9.5px var(--sans);color:#B8912F}
+.badge{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--sans);color:var(--done);background:var(--done-soft);padding:4px 10px;border-radius:999px}
+</style>
+</head>
+<body>
+
+<!-- 1 ─────────────── Arbeitsplatz (iPad quer) -->
+<section class="screen ipad" id="s1-arbeitsplatz">
+  <div class="status"><span>9:41</span><span>Mi 16. Dez.</span><span>100 %</span></div>
+  <div class="top">
+    <div class="l"><span class="back"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Predigten</span></div>
+    <span class="pill"><span class="gold">4. Advent</span> · Lukas 1,46–55 <svg class="i" width="16" height="16" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span>
+    <div class="r">
+      <span class="ibtn" title="Gesetz und Evangelium"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M12 4v16M6 20h12M4 8h16M6.5 8L4 14a3 3 0 005 0L6.5 8M17.5 8L15 14a3 3 0 005 0l-2.5-6"/></svg></span>
+      <span class="ibtn" title="Stift"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M16.5 3.5l4 4L9 19l-5 1.2L5.2 15z"/><path d="M14 6l4 4"/></svg></span>
+      <span class="ibtn" title="Drucken"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M7 8V3.5h10V8M7 17H4.5V9.5A1.5 1.5 0 016 8h12a1.5 1.5 0 011.5 1.5V17H17M7 13.5h10V21H7z"/></svg></span>
+      <span class="ibtn ring" title="Auf die Kanzel"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7zM8 9V6a4 4 0 018 0v3M10 13.5h4"/></svg></span>
+      <span class="ibtn fill"><svg class="i" width="20" height="20" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    </div>
+  </div>
+  <div class="cols">
+    <!-- Predigttext -->
+    <div class="pane" style="background:var(--paper)">
+      <div class="paneh"><span class="label">Predigttext</span><span class="seg"><span class="on">Luther</span><span>Grundtext</span></span></div>
+      <div class="bible">
+        <sup>46</sup>Und Maria sprach: Meine Seele erhebt den HERRN, <sup>47</sup>und mein Geist freuet sich Gottes, meines Heilandes; <sup>48</sup>denn er hat <mark>seine elende Magd angesehen</mark>. Siehe, von nun an werden mich selig preisen alle Kindeskinder. <sup>49</sup>Denn er hat große Dinge an mir getan, der da mächtig ist und des Name heilig ist. <sup>50</sup>Und seine <u>Barmherzigkeit</u> währet immer für und für bei denen, die ihn fürchten. <sup>51</sup>Er übet Gewalt mit seinem Arm und zerstreut, die hoffärtig sind in ihres Herzens Sinn. <sup>52</sup><mark>Er stößt die Gewaltigen vom Stuhl und erhebt die Niedrigen.</mark> <sup>53</sup>Die Hungrigen füllt er mit Gütern und läßt die Reichen leer. <sup>54</sup>Er denkt der <u>Barmherzigkeit</u> und hilft seinem Diener Israel auf, <sup>55</sup>wie er geredet hat unseren Vätern, Abraham und seinem Samen ewiglich.
+      </div>
+      <div class="hw" style="color:#7f6200;margin-top:8px">↑ V. 48 tapeinosis: Niedrigkeit, nicht Demut!</div>
+      <div class="hw" style="color:#0a7fae;border-left:2px solid #0a7fae;padding-left:8px">V. 51–53 Umkehrung in drei Paaren → Gliederung!</div>
+      <div style="margin-top:14px;border-top:1px solid var(--rule);padding-top:10px">
+        <div class="label" style="margin-bottom:8px">Gliederung</div>
+        <div class="sans" style="font-size:13px;line-height:1.6">
+          <div><span class="gold">0</span>&nbsp; Einstieg: Wer sieht dich?</div>
+          <div><span class="gold">1</span>&nbsp; Gott sieht hinab <span class="muted">V. 48</span></div>
+          <div style="font-weight:600"><span class="gold">2</span>&nbsp; Gott kehrt um <span class="muted">V. 51–53</span></div>
+          <div><span class="gold">3</span>&nbsp; Gott hält Wort <span class="muted">V. 54–55</span></div>
+          <div><span class="gold">4</span>&nbsp; Schluss: Meine Seele erhebt</div>
+        </div>
+      </div>
+    </div>
+    <!-- Manuskript -->
+    <div class="pane ms">
+      <div class="date">Sonntag, 20. Dezember · Gemeinde Hohenstein · 10 Uhr</div>
+      <h1>Er hat seine elende Magd angesehen</h1>
+      <div class="sub">Predigt zu Lukas 1,46–55</div>
+      <h2><span class="n">2</span>Gott kehrt um</h2>
+      <p class="lead">Was oben ist, stürzt. Was unten ist, hebt er auf. Gott räumt die Welt um, und er fängt bei dir an.</p>
+      <p>Maria singt in der Vergangenheit, als wäre es schon geschehen: <i>Er stößt die Gewaltigen vom Stuhl</i> <span class="ref">(V. 52)</span>. Dabei sitzt Herodes noch fest auf seinem Thron, und Rom regiert die Welt. Aber Maria hat das Kind unter dem Herzen. Für sie ist entschieden, was die Welt noch nicht sieht.</p>
+      <p>Drei Paare stellt sie nebeneinander: die Hoffärtigen und die Gottesfürchtigen, die Gewaltigen und die Niedrigen, die Reichen und die Hungrigen. Und jedes Mal kehrt Gott es um.</p>
+      <p class="core">Gott füllt nur leere Hände.</p>
+      <p>Das ist eine harte Nachricht für jeden, der satt ist. Und wir sind satt: an Wissen, an Frömmigkeit, an der eigenen Rechtschaffenheit<span class="cur"></span></p>
+      <div class="foot">
+        <span>2.140 Wörter · etwa 17 Min. gesprochen · gesichert</span>
+        <span class="kb">
+          <span class="ibtn">Aa</span>
+          <span class="ibtn"><b>B</b></span>
+          <span class="ibtn" title="Leitsatz" style="font-style:italic;font-family:var(--serif)">L</span>
+          <span class="ibtn" title="Kernsatz" style="color:var(--icon-gold)"><svg class="i" width="20" height="20" viewBox="0 0 24 24"><path d="M6 4v16M10 8h9M10 12h9M10 16h6"/></svg></span>
+          <span class="ibtn ref" title="Bibelstelle" style="font-size:13px">1,52</span>
+          <span class="ibtn" title="Zitat"><svg class="i" width="20" height="20" viewBox="0 0 24 24"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9h1.8v2.2c0 1.2-.6 2-1.8 2.6M13 9h1.8v2.2c0 1.2-.6 2-1.8 2.6"/></svg></span>
+        </span>
+      </div>
+    </div>
+    <!-- Werkbank -->
+    <div class="pane" style="background:var(--paper)">
+      <div class="tabsx"><span class="on">Aus deinen Büchern</span><span>Exegese</span><span>Funken</span></div>
+      <p class="why">Erkenntnisse aus Schreiber, die zu Lukas 1 oder „Niedrigkeit“ passen. Antippen fügt sie als Zitat ein.</p>
+      <div class="card ins">
+        <q>Gott schämt sich nicht der Niedrigkeit des Menschen. Er geht mitten hinein.</q>
+        <div class="th">Genau Punkt 2: nicht wir steigen hinauf, er kommt herunter.</div>
+        <div class="src"><span>Bonhoeffer · Predigten · S. 112</span><span class="take">+ Einfügen</span></div>
+      </div>
+      <div class="card ins">
+        <q>Gottes Art ist, in die Tiefe zu sehen. Er sieht nicht über sich, er sieht unter sich.</q>
+        <div class="src"><span>Luther · Das Magnificat · S. 18</span><span class="take">+ Einfügen</span></div>
+      </div>
+      <div class="card ins">
+        <q>Der Weg nach oben führt im Reich Gottes immer nach unten.</q>
+        <div class="src"><span>Bunyan · Pilgerreise · S. 241</span><span class="take">+ Einfügen</span></div>
+      </div>
+      <div class="label" style="margin:16px 0 8px">Schon einmal gepredigt</div>
+      <div class="card" style="padding:10px 12px;font:400 13.5px/1.4 var(--sans)">
+        <b style="font-family:var(--serif);font-size:14.5px">Die Seele, die singt</b><br>
+        <span class="muted">Lukas 1,46–55 · 4. Advent 2021 · Hohenstein</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 ─────────────── Gesetz und Evangelium -->
+<section class="screen ipad" id="s2-gesetz-evangelium">
+  <div class="status"><span>9:52</span><span>Mi 16. Dez.</span><span>100 %</span></div>
+  <div class="top">
+    <div class="l"><span class="back"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Manuskript</span></div>
+    <span class="pill">Gesetz und Evangelium</span>
+    <div class="r"><span class="legend"><span><i style="background:var(--law)"></i>Gesetz</span><span><i style="background:var(--rose-gold)"></i>Evangelium</span></span></div>
+  </div>
+  <div class="cols" style="grid-template-columns:1fr 360px">
+    <div class="pane ms ge" style="padding-left:64px">
+      <h2 class="E"><span class="n">1</span>Gott sieht hinab</h2>
+      <p class="E">Er hat seine elende Magd angesehen. Nicht die Tüchtige, nicht die Fromme, die Elende. Gott schaut nicht dorthin, wo wir glänzen, sondern dorthin, wo wir uns verstecken.</p>
+      <h2 class="L"><span class="n">2</span>Gott kehrt um</h2>
+      <p class="L">Er zerstreut, die hoffärtig sind in ihres Herzens Sinn. Das trifft nicht nur Herodes. Das trifft den, der im Gottesdienst sitzt und innerlich die anderen zählt, die heute fehlen.</p>
+      <p class="L">Gott füllt nur leere Hände. Wer satt ist an der eigenen Rechtschaffenheit, geht leer aus.</p>
+      <p class="LE">Und genau da, wo du nichts mehr vorzuweisen hast, beginnt er: Die Hungrigen füllt er mit Gütern.</p>
+      <h2 class="E"><span class="n">3</span>Gott hält Wort</h2>
+      <p class="E">Er denkt der Barmherzigkeit. Was er Abraham versprochen hat, liegt jetzt in einer Krippe. <span class="warn">Darum müssen wir uns jetzt ganz neu entscheiden und unser Leben in Ordnung bringen,</span> damit er auch bei uns ankommen kann.</p>
+      <div class="note" style="position:relative;max-width:520px;margin:-2px 0 6px 0"><b>Evangelium als Forderung?</b>„müssen … in Ordnung bringen, damit“ macht aus der Zusage eine Bedingung. Walther, These 7: das Evangelium nicht zum Gesetz machen.</div>
+      <h2 class="E"><span class="n">4</span>Meine Seele erhebt den Herrn</h2>
+      <p class="E">Maria singt nicht, weil sie es geschafft hat. Sie singt, weil Gott es getan hat. Das darfst du heute mitnehmen: Er hat auch dich angesehen.</p>
+    </div>
+    <div class="pane" style="background:var(--paper)">
+      <div class="label" style="margin-bottom:12px">Verlauf der Predigt</div>
+      <div class="flow">
+        <div class="bar">
+          <i style="flex:2;background:var(--rule)"></i>
+          <i style="flex:4;background:var(--rose-gold)"></i>
+          <i style="flex:5;background:var(--law)"></i>
+          <i style="flex:1;background:var(--rose-gold)"></i>
+          <i style="flex:4;background:var(--rose-gold)"></i>
+          <i style="flex:1;background:var(--sky)"></i>
+          <i style="flex:3;background:var(--rose-gold)"></i>
+        </div>
+        <div class="sans" style="font-size:13px;line-height:1.35;display:flex;flex-direction:column;height:430px">
+          <div style="flex:2" class="muted">Einstieg</div>
+          <div style="flex:4">1 · Gott sieht hinab</div>
+          <div style="flex:5">2 · Gott kehrt um<br><span class="muted">Gesetz trifft: die Satten, die Frommen</span></div>
+          <div style="flex:1"></div>
+          <div style="flex:4">3 · Gott hält Wort</div>
+          <div style="flex:1;color:var(--sky);font-weight:600">eine Stelle prüfen</div>
+          <div style="flex:3">4 · Schluss im Zuspruch</div>
+        </div>
+      </div>
+      <ul class="chk" style="margin-top:16px">
+        <li><span class="ok">✓</span><span>Das Gesetz trifft auch die Hörer, nicht nur „die da draußen“.</span></li>
+        <li><span class="ok">✓</span><span>Das Evangelium hat das letzte Wort.</span></li>
+        <li><span class="hm">?</span><span>Abschnitt 3 klingt wie eine Bedingung.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ─────────────── Kanzel (iPad, dunkel) -->
+<section class="screen ipad pulpit dark" id="s3-kanzel">
+  <div class="status"><span></span><span></span><span>87 %</span></div>
+  <div class="bar">
+    <span>Er hat seine elende Magd angesehen</span>
+    <span class="time"><span class="tl"><i></i><b style="left:72%"></b></span><span class="clock">10:31</span></span>
+  </div>
+  <div class="sans" style="padding:0 30px;font:600 13px var(--sans);color:#66707f;display:flex;justify-content:space-between"><span>Teil 2 von 4 · 9 von 17 Min.</span><span>Ende geplant 10:40</span></div>
+  <div class="pul">
+    <p class="past" style="margin:0 0 18px">Drei Paare stellt sie nebeneinander: die Hoffärtigen und die Gottesfürchtigen, die Gewaltigen und die Niedrigen …</p>
+    <p class="h">2 · Gott kehrt um</p>
+    <p class="now" style="margin:0 0 18px">Und jedes Mal kehrt Gott es um. <span class="kern">Gott füllt nur leere Hände.</span> Das ist eine harte Nachricht für jeden, der satt ist.</p>
+    <p class="next" style="margin:0">Und wir sind satt: an Wissen, an Frömmigkeit, an der eigenen Rechtschaffenheit. <span class="vs">Lk 1,53</span></p>
+    <p class="h" style="margin-top:34px;color:#66707f">als Nächstes · Anwendung: Wo bist du satt?</p>
+  </div>
+  <svg class="ink" style="left:820px;top:300px" width="180" height="60" viewBox="0 0 180 60"><path d="M6 40c30-30 80-30 120-8" stroke="#5fd6ff" stroke-width="2.4" fill="none" stroke-linecap="round"/><text x="10" y="56" font-family="Bradley Hand, Segoe Print, cursive" font-size="18" fill="#5fd6ff">Pause!</text></svg>
+  <div class="map"><span class="d">0</span><span class="d">1</span><span class="on">2</span><span>3</span><span>4</span></div>
+  <div style="position:absolute;left:0;right:0;bottom:24px;text-align:center;font:600 13px var(--sans);color:#4b5566">Tippen oder Pedal: weiter · Bildschirm bleibt an · Mitteilungen stumm</div>
+</section>
+
+<!-- 4 ─────────────── Druckfassung -->
+<section class="screen ipad desk" id="s4-druck">
+  <div class="status" style="background:var(--paper)"><span>10:05</span><span>Mi 16. Dez.</span><span>100 %</span></div>
+  <div class="tb">
+    <span class="back" style="display:flex;align-items:center;gap:4px;font:600 16px var(--sans);color:var(--accent)"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Manuskript</span>
+    <span style="display:flex;gap:10px;align-items:center"><span class="seg"><span class="on">A4 quer · zwei Spalten</span><span>Kanzelblatt A5</span><span>Handzettel</span></span></span>
+    <span style="display:flex;gap:10px;align-items:center"><span class="badge">2 Seiten, gut gefüllt</span><span class="pill" style="background:var(--icon-gold);color:#fff;border-color:var(--icon-gold)">Drucken</span></span>
+  </div>
+  <div class="a4">
+    <div class="hd"><b>Er hat seine elende Magd angesehen</b><span>Predigt zu Lukas 1,46–55 · Andreas Dykau</span></div>
+    <div class="cc">
+      <div class="ov"><b>Predigttext</b>Lukas 1,46–55<br><b>Gliederung</b>1 Gott sieht hinab · 2 Gott kehrt um · 3 Gott hält Wort<br><b>Lied</b>Tochter Zion</div>
+      <h3>Einstieg: Wer sieht dich?</h3>
+      <p>Es gibt Menschen, die gesehen werden, und Menschen, die übersehen werden. In jeder Klasse, in jedem Betrieb, auch in jeder Gemeinde. Vielleicht weißt du genau, zu welcher Gruppe du gehörst.</p>
+      <h3>1. Gott sieht hinab</h3>
+      <p class="lt">Gott schaut nicht dorthin, wo wir glänzen, sondern dorthin, wo wir uns verstecken.</p>
+      <p>Er hat seine elende Magd angesehen <span class="bs">(Lk 1,48)</span>. Nicht die Tüchtige, nicht die Fromme, die Elende. Luther hat gesagt: Gottes Art ist, in die Tiefe zu sehen. Er sieht nicht über sich, er sieht unter sich.</p>
+      <p>Ein Mädchen aus Nazareth, einem Dorf, aus dem nach allgemeiner Meinung nichts Gutes kommen kann <span class="bs">(Joh 1,46)</span>. Und genau dorthin schaut der Allerhöchste.</p>
+      <h3>2. Gott kehrt um</h3>
+      <p class="lt">Was oben ist, stürzt. Was unten ist, hebt er auf.</p>
+      <p>Maria singt in der Vergangenheit, als wäre es schon geschehen: Er stößt die Gewaltigen vom Stuhl <span class="bs">(Lk 1,52)</span>. Dabei sitzt Herodes noch fest auf seinem Thron, und Rom regiert die Welt. Aber Maria hat das Kind unter dem Herzen.</p>
+      <p class="ks">Gott füllt nur leere Hände.</p>
+      <p>Das ist eine harte Nachricht für jeden, der satt ist. Und wir sind satt: an Wissen, an Frömmigkeit, an der eigenen Rechtschaffenheit.</p>
+      <h4>Anwendung</h4>
+      <p>Wo bist du satt? Wo hältst du Gott etwas hin, statt die Hände leer zu machen?</p>
+      <h3>3. Gott hält Wort</h3>
+      <p>Er denkt der Barmherzigkeit und hilft seinem Diener Israel auf <span class="bs">(Lk 1,54)</span>. Was Gott Abraham versprochen hat, liegt jetzt in einer Krippe. Gott hat nicht vergessen, auch nicht in den vierhundert Jahren, in denen kein Prophet sprach.</p>
+      <p>Und er vergisst auch dich nicht. Was er dir in der Taufe zugesagt hat, gilt, ob du es heute fühlst oder nicht.</p>
+      <h3>Schluss: Meine Seele erhebt den Herrn</h3>
+      <p>Maria singt nicht, weil sie es geschafft hat. Sie singt, weil Gott es getan hat …</p>
+    </div>
+    <div class="ft"><span>Er hat seine elende Magd angesehen · Lukas 1,46–55</span><span>1</span></div>
+  </div>
+</section>
+
+<!-- 5 ─────────────── iPhone: Heute mit Predigt -->
+<section class="screen iphone" id="s5-heute">
+  <div class="status"><span>7:12</span><span>●●● 100 %</span></div>
+  <div class="hdr"><span></span><span style="display:flex;gap:2px"><span class="ibtn g"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M11.5 4.5H6A1.5 1.5 0 0 0 4.5 6v12A1.5 1.5 0 0 0 6 19.5h12a1.5 1.5 0 0 0 1.5-1.5v-5.5"/><path d="M17.6 3.6l2.8 2.8-8.3 8.3-3.6.8.8-3.6z"/></svg></span><span class="ibtn"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></span></span></div>
+  <div class="ph">
+    <h1>Heute</h1>
+    <div class="dt">Mittwoch, 16. Dezember 2026</div>
+    <div class="verse">Derselbe Baruch schrieb in ein Buch aus dem Munde Jeremia's alle Reden des HERRN … <span class="ref" style="font-style:normal;font-size:13px">Jeremia 36,4</span></div>
+    <div class="sec"><h2>Am Sonntag predigst du</h2></div>
+    <div class="card">
+      <div class="sans" style="font-size:13px;font-weight:600"><span class="gold">4. Advent</span> <span class="muted">· 20. Dezember · Hohenstein</span></div>
+      <div style="font-size:19px;font-weight:600;line-height:1.25;margin-top:4px">Er hat seine elende Magd angesehen</div>
+      <div class="ref" style="font-size:14px;margin-top:2px">Lukas 1,46–55</div>
+      <div class="steps"><span class="d">Text</span><span class="d">Gliederung</span><span class="n">Manuskript</span><span>Durchsprechen</span></div>
+    </div>
+    <div class="sec"><h2>Funken für Sonntag</h2><a>Alle</a></div>
+    <div class="spark"><span class="dot"></span><div>Die Kassiererin heute: „Mich sieht hier eh keiner.“ → Einstieg?<small>gestern, 18:40 · gesprochen</small></div></div>
+    <div class="spark"><span class="dot"></span><div>Magnificat und Hannas Lied (1. Sam 2) nebeneinanderlegen<small>Montag · aus der Stillen Zeit</small></div></div>
+    <div class="sec"><h2>Ich lese gerade</h2><a>Alle</a></div>
+    <div style="display:flex;gap:10px">
+      <div style="width:58px;height:84px;border-radius:4px;background:#2e4057;box-shadow:inset 4px 0 0 rgba(0,0,0,.15)"></div>
+      <div style="width:58px;height:84px;border-radius:4px;background:#a78100;box-shadow:inset 4px 0 0 rgba(0,0,0,.15)"></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div><svg class="i" width="24" height="24" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM8 4h4v16H8z"/><path d="M13.5 6.2l3.8-1 3.7 13.6-3.8 1z"/></svg>Bücher</div>
+    <div><svg class="i" width="24" height="24" viewBox="0 0 24 24"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9h1.8v2.2c0 1.2-.6 2-1.8 2.6M13 9h1.8v2.2c0 1.2-.6 2-1.8 2.6"/></svg>Erkenntnisse</div>
+    <div class="on"><svg class="i" width="30" height="30" viewBox="6 6 53 53"><path d="M18 31a14 14 0 0 1 28 0" opacity=".5"/><path d="M14 31H50V53H14Z"/><path d="M19 37.5H44M19 42.5H41"/><path d="M37.5 34C40.5 23.5 46.5 15.5 56.5 9C55.8 20 50.2 28.8 40.5 35.5Z" fill="currentColor"/></svg>Heute</div>
+    <div><svg class="i" width="24" height="24" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7zM8 9V6a4 4 0 018 0v3M10 13.5h4"/></svg>Predigten</div>
+    <div><svg class="i" width="24" height="24" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Mehr</div>
+  </div>
+</section>
+
+<!-- 6 ─────────────── iPhone: Predigten -->
+<section class="screen iphone" id="s6-predigten">
+  <div class="status"><span>7:13</span><span>●●● 100 %</span></div>
+  <div class="hdr"><span></span><span style="display:flex;gap:2px"><span class="ibtn g"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span><span class="ibtn"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></span></span></div>
+  <div class="ph">
+    <h1>Predigten</h1>
+    <div style="margin:12px 0 4px"><span class="seg" style="display:flex"><span class="on" style="flex:1;text-align:center">Vor mir</span><span style="flex:1;text-align:center">Gehalten</span><span style="flex:1;text-align:center">Texte</span></span></div>
+    <div class="row"><div class="d">So<b>20</b>Dez</div><div class="t"><div>Er hat seine elende Magd angesehen</div><div><span class="ref">Lk 1,46–55</span> · Hohenstein · Manuskript</div></div><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="color:var(--muted)"><path d="M9 6l6 6-6 6"/></svg></div>
+    <div class="row"><div class="d">Do<b>24</b>Dez</div><div class="t"><div>Christvesper (Andacht, 8 Min.)</div><div><span class="ref">Jes 9,1–6</span> · Gliederung</div></div><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="color:var(--muted)"><path d="M9 6l6 6-6 6"/></svg></div>
+    <div class="row"><div class="d">Fr<b>1</b>Jan</div><div class="t"><div>Neujahr</div><div><span class="ref">Klgl 3,22–23</span> · nur Text</div></div><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="color:var(--muted)"><path d="M9 6l6 6-6 6"/></svg></div>
+    <div class="row"><div class="d">So<b>17</b>Jan</div><div class="t"><div><span class="muted" style="font-weight:400;font-style:italic">noch kein Text</span></div><div>Gastpredigt · Bergen</div></div><svg class="i" width="18" height="18" viewBox="0 0 24 24" style="color:var(--muted)"><path d="M9 6l6 6-6 6"/></svg></div>
+    <div class="sec"><h2>Gesammelt für später</h2></div>
+    <div class="spark"><span class="dot" style="background:var(--sky)"></span><div>Reihe über Philipper?<small>3 Funken · 2 Erkenntnisse</small></div></div>
+    <div class="spark"><span class="dot" style="background:var(--sky)"></span><div>Psalm 23 für die Senioren<small>1 Funke</small></div></div>
+  </div>
+  <div class="tabbar">
+    <div><svg class="i" width="24" height="24" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM8 4h4v16H8z"/><path d="M13.5 6.2l3.8-1 3.7 13.6-3.8 1z"/></svg>Bücher</div>
+    <div><svg class="i" width="24" height="24" viewBox="0 0 24 24"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9h1.8v2.2c0 1.2-.6 2-1.8 2.6M13 9h1.8v2.2c0 1.2-.6 2-1.8 2.6"/></svg>Erkenntnisse</div>
+    <div><svg class="i" width="30" height="30" viewBox="6 6 53 53"><path d="M18 31a14 14 0 0 1 28 0" opacity=".5"/><path d="M14 31H50V53H14Z"/><path d="M19 37.5H44M19 42.5H41"/><path d="M37.5 34C40.5 23.5 46.5 15.5 56.5 9C55.8 20 50.2 28.8 40.5 35.5Z"/></svg>Heute</div>
+    <div class="on"><svg class="i" width="24" height="24" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7zM8 9V6a4 4 0 018 0v3M10 13.5h4"/></svg>Predigten</div>
+    <div><svg class="i" width="24" height="24" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Mehr</div>
+  </div>
+</section>
+
+</body>
+</html>
