@@ -940,7 +940,7 @@
   }
   .sermon-wr.wide .sermon-grid {
     display: grid;
-    grid-template-columns: clamp(240px, 26vw, 320px) minmax(0, 720px) clamp(180px, 19vw, 250px);
+    grid-template-columns: clamp(220px, 24vw, 320px) minmax(0, 720px) clamp(170px, 17vw, 250px);
     justify-content: center;
     gap: clamp(20px, 2.5vw, 32px);
     padding: 0 24px;
@@ -966,12 +966,15 @@
     margin-left: 0;
     margin-right: 0;
     width: 100%;
-    padding-left: 40px;
-    padding-right: 40px;
+    padding-left: clamp(24px, 3vw, 40px);
+    padding-right: clamp(24px, 3vw, 40px);
   }
-  /* The sheet fills its column even when empty (auto margins would shrink it to its text). The
-     tools above the keyboard span the screen, not a reading width in the middle. */
-  .sermon-wr.wide .ed-tools {
+}
+/* The sheet fills its column even when empty (auto margins would shrink it to its text). The
+   tools above the keyboard span the screen, not a reading width in the middle: from the
+   iPad up, upright too. */
+@media (min-width: 700px) {
+  .ed-tools {
     max-width: none;
   }
 }

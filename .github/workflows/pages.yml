@@ -34,6 +34,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Every mask on the sizes of iPhone and iPad: nothing sticks out, shrinks or sits askew.
+      # If one does, nothing is published; the pictures of what failed are attached to the run.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:test
+      - run: npm run masken -- --kurz
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: masken
+          path: masken/
       - run: npm run build
         env:
           BASE_PATH: ${{ env.BASE }}
