@@ -22,7 +22,7 @@ import { formatLong, isEmpty, matches, newId, sanitize, type Book, type BookStat
 import { back, go, type Route } from '../router';
 import { BookForm } from '../ui/cards';
 import { Icon } from '../ui/Icons';
-import { InkEditor, InkTools, loadPrefs, savePrefs, type InkPrefs } from '../ui/Ink';
+import { InkEditor, InkTools, InkView, loadPrefs, savePrefs, type InkPrefs } from '../ui/Ink';
 import { ActionSheet, Sheet, toast } from '../ui/parts';
 import { useKeyboardInset } from '../ui/viewport';
 
@@ -329,20 +329,18 @@ export function Schreiben({ route }: { route: Route }) {
   };
 
   /** Takes up the pencil: the keyboard goes, a first sheet is there to write on. */
-  const startPen = (scroll = true) => {
+  const startPen = () => {
     closeFully();
     setPenMode(true);
-    if (!inkRef.current) {
-      setInk(newInk(prefs.paper));
-      if (scroll) setTimeout(() => document.querySelector('.ink-page')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-    }
+    // Plain: you write on the page itself, right under the title; a paper can be chosen under „Papier“.
+    if (!inkRef.current) setInk(newInk('leer'));
   };
 
   const addSheet = () => {
-    const cur = inkRef.current ?? newInk(prefs.paper);
+    const cur = inkRef.current ?? newInk('leer');
     setInk({ ...cur, sheets: [...cur.sheets, { strokes: [] }] });
     setTimeout(() => {
-      const pages = document.querySelectorAll('.ink-page');
+      const pages = document.querySelectorAll('.ink-full .ink-page');
       pages[pages.length - 1]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 60);
   };
@@ -362,6 +360,12 @@ export function Schreiben({ route }: { route: Route }) {
   };
 
   const tools = (focused || panel) && !penMode;
+
+  // The window of the pencil covers the page: the page behind it does not scroll along.
+  useEffect(() => {
+    document.body.classList.toggle('no-scroll', penMode);
+    return () => document.body.classList.remove('no-scroll');
+  }, [penMode]);
 
   return (
     <div className="wr">
@@ -390,7 +394,7 @@ export function Schreiben({ route }: { route: Route }) {
         </span>
       </div>
 
-      <div className="ed-page" style={{ paddingBottom: tools ? inset + 140 + (panel ? 260 : 0) : penMode ? 200 : 120 }}>
+      <div className="ed-page" style={{ paddingBottom: tools ? inset + 140 + (panel ? 260 : 0) : 120 }}>
         <p className="ed-date">{formatLong(new Date(createdAt))}</p>
         <textarea
           ref={titleRef}
@@ -473,35 +477,51 @@ export function Schreiben({ route }: { route: Route }) {
             exec('insertText', e.clipboardData.getData('text/plain'));
           }}
         />
-        {ink && (
-          <InkEditor
-            ink={ink}
-            prefs={prefs}
-            active={penMode}
-            onChange={onInk}
-            onPen={() => startPen(false)}
-            onAddSheet={addSheet}
-            onDeleteSheet={(i) => (inkIsEmpty({ ...ink, sheets: [ink.sheets[i]] }) ? deleteSheet(i) : setDropSheet(i))}
-          />
+        {/* On the page the handwriting stands under the text; a touch of the pencil opens the window to write. */}
+        {ink && !penMode && !inkIsEmpty(ink) && (
+          <InkView ink={ink} onPen={startPen} />
         )}
       </div>
 
+      {/* Writing with the pencil: a window of its own over the whole page, the tools at the top, the page plain. */}
       {penMode && ink && (
-        <InkTools
-          prefs={prefs}
-          paper={ink.paper}
-          canUndo={undoStack.current.length > 0}
-          canRedo={redoStack.current.length > 0}
-          onPrefs={setPrefs}
-          onPaper={setPaper}
-          onUndo={undo}
-          onRedo={redo}
-          onText={() => {
-            setPenMode(false);
-            focusBody();
-          }}
-        />
+        <div className="ink-full" role="dialog" aria-modal="true" aria-label="Mit dem Stift schreiben">
+          <div className="ink-full-head">
+            <div className="ink-full-top">
+              <span className="ink-full-t">{title.trim() || book?.title || 'Mit dem Stift'}</span>
+              <button type="button" className="ink-done" onClick={() => setPenMode(false)}>
+                Fertig
+              </button>
+            </div>
+            <InkTools
+              prefs={prefs}
+              paper={ink.paper}
+              canUndo={undoStack.current.length > 0}
+              canRedo={redoStack.current.length > 0}
+              onPrefs={setPrefs}
+              onPaper={setPaper}
+              onUndo={undo}
+              onRedo={redo}
+              onText={() => {
+                setPenMode(false);
+                focusBody();
+              }}
+            />
+          </div>
+          <div className="ink-full-page">
+            <InkEditor
+              ink={ink}
+              prefs={prefs}
+              active
+              onChange={onInk}
+              onPen={startPen}
+              onAddSheet={addSheet}
+              onDeleteSheet={(i) => (inkIsEmpty({ ...ink, sheets: [ink.sheets[i]] }) ? deleteSheet(i) : setDropSheet(i))}
+            />
+          </div>
+        </div>
       )}
+
 
       {dropSheet !== null && (
         <ActionSheet

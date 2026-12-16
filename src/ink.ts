@@ -209,36 +209,35 @@ export function bounds(sheet: InkSheet, margin = 6): { x: number; y: number; w: 
 
 /* ------------------------------------------------------------------ Papier */
 
-/** The printed area, as on a pad from the shop: a margin all round. */
-export const RULED = { x: 10, y: 14, w: 190, h: 273 } as const;
 /** Squares and dots every 5 mm, the large squares of the first school years 7 mm (Lineatur 7), lines every 8 mm. */
 export const GRID = { karo: 5, grosskaro: 7, punkt: 5, linie: 8 } as const;
 
+/** Every step from the edge onward, not on the edge itself: the paper is printed to its border, without a margin. */
+function steps(g: number, len: number): number[] {
+  const out: number[] = [];
+  for (let k = 1; k * g < len - 0.01; k++) out.push(r1(k * g));
+  return out;
+}
+
 /** The lines of the paper as one SVG path (for Linie, Karo, Großkaro); dots are separate. */
 export function paperPath(paper: Paper): string {
-  const { x, y, w, h } = RULED;
+  const { w, h } = A4;
   const parts: string[] = [];
   if (paper === 'linie') {
-    for (let yy = y + GRID.linie; yy <= y + h + 0.01; yy += GRID.linie) parts.push(`M${x} ${yy}h${w}`);
+    for (const y of steps(GRID.linie, h)) parts.push(`M0 ${y}h${w}`);
   } else if (paper === 'karo' || paper === 'grosskaro') {
-    // Whole squares only, the grid centred in the printed area.
     const g = GRID[paper];
-    const gw = Math.floor(w / g) * g;
-    const gh = Math.floor(h / g) * g;
-    const x0 = r1(x + (w - gw) / 2);
-    const y0 = r1(y + (h - gh) / 2);
-    for (let k = 0; k * g <= gw + 0.01; k++) parts.push(`M${r1(x0 + k * g)} ${y0}v${gh}`);
-    for (let k = 0; k * g <= gh + 0.01; k++) parts.push(`M${x0} ${r1(y0 + k * g)}h${gw}`);
+    for (const x of steps(g, w)) parts.push(`M${x} 0v${h}`);
+    for (const y of steps(g, h)) parts.push(`M0 ${y}h${w}`);
   }
   return parts.join('');
 }
 
 /** The dots of Punkt, as one path of tiny round-capped lines. */
 export function dotPath(): string {
-  const { x, y, w, h } = RULED;
   const g = GRID.punkt;
   const parts: string[] = [];
-  for (let yy = y; yy <= y + h + 0.01; yy += g) for (let xx = x; xx <= x + w + 0.01; xx += g) parts.push(`M${xx} ${yy}h0`);
+  for (const y of steps(g, A4.h)) for (const x of steps(g, A4.w)) parts.push(`M${x} ${y}h0`);
   return parts.join('');
 }
 

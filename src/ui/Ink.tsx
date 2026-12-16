@@ -113,24 +113,37 @@ export const PaperBg = memo(function PaperBg({ paper }: { paper: Paper }) {
   );
 });
 
-/** A sheet to look at (reading an insight). */
+/** A sheet to look at: as wide as the page, only as high as it is written on. */
 export function SheetView({ sheet, paper, label }: { sheet: InkSheet; paper: Paper; label: string }) {
+  const b = bounds(sheet, 6);
+  const h = b ? Math.min(A4.h, b.y + b.h) : 20;
   return (
-    <svg className="ink-svg" viewBox={`0 0 ${A4.w} ${A4.h}`} role="img" aria-label={label}>
+    <svg className="ink-svg ink-read" viewBox={`0 0 ${A4.w} ${h}`} style={{ aspectRatio: `${A4.w} / ${h}` }} role="img" aria-label={label}>
       <PaperBg paper={paper} />
       <Strokes strokes={sheet.strokes} />
     </svg>
   );
 }
 
-/** All sheets of an insight, to read. */
-export function InkView({ ink }: { ink: Ink }) {
-  const n = ink.sheets.length;
+/**
+ * All written sheets of an insight, to read. onPen: on the writing page, the pencil set on the
+ * handwriting opens the window to write in (a finger scrolls, a tap with it opens nothing).
+ */
+export function InkView({ ink, onPen }: { ink: Ink; onPen?: () => void }) {
+  const sheets = ink.sheets.filter((s) => s.strokes.length);
   return (
-    <div className="ink-sheets">
-      {ink.sheets.map((s, i) => (
+    <div
+      className="ink-sheets"
+      onPointerDown={(e) => {
+        if (onPen && e.pointerType !== 'touch') {
+          e.preventDefault();
+          onPen();
+        }
+      }}
+    >
+      {sheets.map((s, i) => (
         <div key={i} className="ink-page">
-          <SheetView sheet={s} paper={ink.paper} label={`Handschrift, Blatt ${i + 1} von ${n}`} />
+          <SheetView sheet={s} paper={ink.paper} label={`Handschrift, Blatt ${i + 1} von ${sheets.length}`} />
         </div>
       ))}
     </div>
@@ -245,9 +258,12 @@ export function InkEditor({
     if (live.current || !e.isPrimary || !writes(e)) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (!active) {
-      // A finger on a sheet only scrolls; the pencil starts writing at once.
-      if (e.pointerType === 'touch') return;
-      onPen();
+      // On the page a finger only scrolls; the pencil opens the window to write in.
+      if (e.pointerType !== 'touch') {
+        e.preventDefault();
+        onPen();
+      }
+      return;
     }
     e.preventDefault();
     try {
@@ -462,7 +478,7 @@ export function InkTools({
                   setOpen(null);
                 }}
               >
-                <svg viewBox="10 14 50 60" aria-hidden="true">
+                <svg viewBox="0 0 40 48" aria-hidden="true">
                   <PaperBg paper={p.value} />
                 </svg>
                 {p.label}
