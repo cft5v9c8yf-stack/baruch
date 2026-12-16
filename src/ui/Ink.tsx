@@ -462,7 +462,7 @@ export function InkTools({
                   setOpen(null);
                 }}
               >
-                <svg viewBox="10 14 50 60" aria-hidden="true">
+                <svg viewBox="0 0 40 48" aria-hidden="true">
                   <PaperBg paper={p.value} />
                 </svg>
                 {p.label}

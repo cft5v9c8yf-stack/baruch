@@ -1487,7 +1487,7 @@ i.gl {
 }
 .ink-page {
   position: relative;
-  scroll-margin-top: calc(var(--safe-top) + 74px);
+  scroll-margin-top: calc(var(--safe-top) + 134px);
 }
 .ink-svg {
   display: block;
@@ -1580,19 +1580,24 @@ i.gl {
   color: var(--icon-gold);
 }
 
-/* The tools of the pencil, floating at the foot */
+/* The tools of the pencil, at the top: a second row of the head, staying while you scroll */
+.ed-top {
+  flex-wrap: wrap;
+}
 .ink-tools {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(14px + var(--safe-bottom));
-  z-index: 20;
+  position: relative;
+  flex-basis: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  pointer-events: none;
-  padding: 0 8px;
+  justify-content: center;
+  padding: 2px 0 0;
+}
+.ink-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  max-width: calc(100vw - 16px);
 }
 .ink-bar,
 .ink-pop {
@@ -1717,4 +1722,7 @@ i.gl {
   height: auto;
   max-height: 150px;
   margin-top: 8px;
+}
+.ink-tools .ink-bar {
+  box-shadow: 0 1px 6px rgba(20, 25, 35, 0.08);
 }

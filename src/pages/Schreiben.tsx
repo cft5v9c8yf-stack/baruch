@@ -388,9 +388,26 @@ export function Schreiben({ route }: { route: Route }) {
             <Icon name="check" size={32} />
           </button>
         </span>
+        {/* The pencil's tools stand at the top, under the head, and stay there while you scroll. */}
+        {penMode && ink && (
+          <InkTools
+            prefs={prefs}
+            paper={ink.paper}
+            canUndo={undoStack.current.length > 0}
+            canRedo={redoStack.current.length > 0}
+            onPrefs={setPrefs}
+            onPaper={setPaper}
+            onUndo={undo}
+            onRedo={redo}
+            onText={() => {
+              setPenMode(false);
+              focusBody();
+            }}
+          />
+        )}
       </div>
 
-      <div className="ed-page" style={{ paddingBottom: tools ? inset + 140 + (panel ? 260 : 0) : penMode ? 200 : 120 }}>
+      <div className="ed-page" style={{ paddingBottom: tools ? inset + 140 + (panel ? 260 : 0) : 120 }}>
         <p className="ed-date">{formatLong(new Date(createdAt))}</p>
         <textarea
           ref={titleRef}
@@ -486,22 +503,6 @@ export function Schreiben({ route }: { route: Route }) {
         )}
       </div>
 
-      {penMode && ink && (
-        <InkTools
-          prefs={prefs}
-          paper={ink.paper}
-          canUndo={undoStack.current.length > 0}
-          canRedo={redoStack.current.length > 0}
-          onPrefs={setPrefs}
-          onPaper={setPaper}
-          onUndo={undo}
-          onRedo={redo}
-          onText={() => {
-            setPenMode(false);
-            focusBody();
-          }}
-        />
-      )}
 
       {dropSheet !== null && (
         <ActionSheet

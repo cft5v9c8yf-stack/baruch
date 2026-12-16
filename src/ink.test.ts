@@ -44,10 +44,12 @@ describe('ink', () => {
   it('prints the papers', () => {
     expect(paperPath('leer')).toBe('');
     expect(paperPath('punkt')).toBe('');
-    expect(paperPath('linie').split('M').length - 1).toBe(34);
-    expect(paperPath('karo').split('M').length - 1).toBe(39 + 55);
-    // 7 mm: 27 squares across, 39 down.
-    expect(paperPath('grosskaro').split('M').length - 1).toBe(28 + 40);
+    // To the border, without a margin: 297 / 8 → 37 lines; 210 / 5 → 41 inside, 297 / 5 → 59.
+    expect(paperPath('linie').split('M').length - 1).toBe(37);
+    expect(paperPath('karo').split('M').length - 1).toBe(41 + 59);
+    expect(paperPath('karo').startsWith('M5 0v297')).toBe(true);
+    // 7 mm: 210 / 7 → 29 inside, 297 / 7 → 42.
+    expect(paperPath('grosskaro').split('M').length - 1).toBe(29 + 42);
   });
 
   it('leaves out what is odd in a backup', () => {
