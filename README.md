@@ -12,8 +12,8 @@ npm run build        # die App in dist/: installierbar, läuft ohne Internet (Se
 npm run build:test   # eine Datei dist-single/schreiber.html mit Schriften, zum Testen als Claude-Artefakt
 ```
 
-- Adresse: https://cft5v9c8yf-stack.github.io/baruch/ (GitHub Pages, gebaut von `main`; die Adresse folgt dem Namen des Repositorys, das noch `baruch` heißt, `.github/workflows/pages.yml`).
-- Vorschau wie in Henoch: der Zweig `vorschau` erscheint unter https://cft5v9c8yf-stack.github.io/baruch/vorschau/, mit eigenem Namen, eigener Datenbank und eigenen Einstellungen (`PREVIEW=1`).
+- Adresse: https://cft5v9c8yf-stack.github.io/schreiber/ (GitHub Pages, gebaut von `main`, `.github/workflows/pages.yml`). Bis 16.12.2026 lag die App unter `…/baruch/`; eine dort installierte App muss neu installiert werden, die Einträge bleiben.
+- Vorschau wie in Henoch: der Zweig `vorschau` erscheint unter https://cft5v9c8yf-stack.github.io/schreiber/vorschau/, mit eigenem Namen, eigener Datenbank und eigenen Einstellungen (`PREVIEW=1`).
 - **iPhone und iPad** (seit 12.12.2026): `docs/geraete/index.html` ist ein Rahmen (iPhone SE, 17, Air, 17 Pro Max, dazu iPad mini, iPad und iPad Pro 13″) mit nachgebildeter Tastatur, hell oder dunkel; die App läuft darin als `app.html` und bekommt ihr Erscheinungsbild über `data-theme` am `<html>`. Andreas will beim Weiterarbeiten die App darin sehen. Darum nach jeder sichtbaren Änderung `npm run build:test` und den Rahmen neu veröffentlichen: Artefakt https://claude.ai/artifact/EbFZ5mdcEzgWqjZ2NWzY7w (Slug `6e0f0f38-4315-4b7e-91bf-0ad5d3ec2906`), mit `docs/geraete/index.html` als `index.html` und `dist-single/schreiber.html` als `app.html`. In einer neuen Sitzung vorher die Version mit `get_artifact` lesen.
 - Die App wird aus dem Browser installiert (iPhone: Safari, Teilen, Zum Home-Bildschirm; Android: Chrome, App installieren). Die Anleitung steht in der App unter Mehr, App installieren.
 - Eine neue Version wartet, bis man „Jetzt aktualisieren“ tippt, wie in Henoch.
