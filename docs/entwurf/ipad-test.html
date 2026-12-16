@@ -61,9 +61,10 @@ textarea{display:block;width:100%;margin-top:10px;font:16px/1.4 'Source Sans 3',
 <div class="prep">
 <h2>Vorher, einmal</h2>
 <ol>
-<li>Die Vorschau in Safari öffnen: <code>cft5v9c8yf-stack.github.io/schreiber/vorschau/</code> (sie hat eine eigene Datenbank und bringt beim ersten Öffnen Musterdaten mit; deine echten Einträge bleiben unberührt).</li>
-<li>Teilen › <b>Zum Home-Bildschirm</b>, dann die Vorschau von dort öffnen: fast alles hier gilt für die App auf dem Home-Bildschirm.</li>
-<li>Unter <b>Mehr</b> prüfen, dass der Prediger eingeschaltet ist. Geübt wird am Dienst „Meine Seele erhebt den Herrn“ (4. Advent).</li>
+<li>Schreiber wie gewohnt vom Home-Bildschirm öffnen (<code>cft5v9c8yf-stack.github.io/schreiber/</code>). Wenn die neue Fassung noch nicht da ist: App schließen und noch einmal öffnen.</li>
+<li>Zur Sicherheit vorher <b>Mehr › Sicherung</b> exportieren.</li>
+<li>Unter <b>Mehr</b> den Prediger einschalten.</li>
+<li>Einen Übungsdienst anlegen: Dienste › Neuer Dienst, Predigt, ein Datum in den nächsten Tagen, 10:00, ein Ort, ein Text. Ins Notizblatt zwei, drei Absätze; in die Predigt zwei Überschriften mit etwas Text darunter. Nach dem Test kannst du ihn wieder löschen.</li>
 <li>Für den Druck: einen AirPrint-Drucker im selben WLAN, wenn möglich mit A5-Papier.</li>
 </ol>
 </div>
@@ -87,17 +88,17 @@ textarea{display:block;width:100%;margin-top:10px;font:16px/1.4 'Source Sans 3',
 {
 const S = [
  { id: 'ziehen', t: 'Passagen mit dem Finger ziehen', p: 'iPad quer, damit links die Notizen und in der Mitte die Predigt stehen.', i: [
-  ['Eine Passage lässt sich halten und herüberziehen', 'Dienst 4. Advent › Predigt öffnen. Links eine Passage einen Moment halten, dann in die Predigt ziehen.'],
+  ['Eine Passage lässt sich halten und herüberziehen', 'Übungsdienst › Predigt öffnen. Links eine Passage einen Moment halten, dann in die Predigt ziehen.'],
   ['Die blaue Linie zeigt, wohin sie kommt', 'Beim Ziehen über die Predigt: erscheint die Linie über oder unter dem Absatz, auf den du zeigst?'],
   ['Losgelassen landet sie genau dort', 'Steht der Absatz an der Stelle der Linie, und ist links „schon drin“ markiert?'],
-  ['Ein Zitat aus den Büchern kommt mit seiner Quelle', 'Links „Bücher“, „gnade“ suchen, das Bonhoeffer-Zitat ziehen: steht „— Dietrich Bonhoeffer, Nachfolge“ darunter?'],
+  ['Ein Zitat aus den Büchern kommt mit seiner Quelle', 'Links „Bücher“, nach einem Wort aus einer deiner Erkenntnisse suchen und sie ziehen: steht Autor und Buch darunter?'],
   ['Ziehen geht auch im Notizblatt', 'Dienst › Notizen: links Notizbuch oder Bücher, eine Passage ins Blatt ziehen.'],
   ['Beim Ziehen wird nichts markiert und kein Menü geht auf', 'Kommt stattdessen die Textauswahl oder das Kopieren-Menü von iPadOS?'],
   ['„Einfügen“ geht immer', 'Ohne Ziehen: in die Predigt tippen, dann links „Einfügen“.'],
  ]},
  { id: 'gliederung', t: 'Gliederung und Editor', p: 'Einmal quer, einmal hoch halten.', i: [
   ['Quer: rechts die Gliederung mit Wörtern je Teil', ''],
-  ['Einklappen bis auf die Überschrift', 'Pfeil vor „Er hat angesehen“: bleibt im Text nur die Überschrift mit ▸?'],
+  ['Einklappen bis auf die Überschrift', 'Pfeil vor einer Überschrift: bleibt im Text nur die Überschrift mit ▸?'],
   ['Teile verschieben', 'Pfeile hinter einem Teil: wandert er mit allem Text, und ist es nach dem Schließen und Öffnen noch so?'],
   ['Hoch: Gliederung im Notizen-Blatt', 'iPad hoch: oben links das Notizen-Symbol, Reiter „Gliederung“.'],
   ['Die Symbole oben stehen außen', 'Links X und die Symbole, rechts der Haken, die Pille in der Mitte.'],
@@ -124,14 +125,14 @@ const S = [
  { id: 'kalender', t: 'Termine in den Kalender', p: 'Aus der App auf dem Home-Bildschirm.', i: [
   ['„In den Kalender“ öffnet den Kalender', 'Dienste › Vor mir › ganz unten „In den Kalender“. Kommt „Alle hinzufügen“?'],
   ['Danach geht es zurück in die App', 'Nach „Fertig“: bist du wieder in Schreiber, an derselben Stelle?'],
-  ['Zeiten und Ort stimmen', 'Im Kalender: 4. Advent 10:00 bis 11:30, Ort Bethel, in der Notiz Text, Lieder, Absprachen.'],
+  ['Zeiten und Ort stimmen', 'Im Kalender: der Übungsdienst 10:00 bis 11:30, dein Ort, in der Notiz Text, Lieder, Absprachen.'],
   ['Ein einzelner Dienst über Teilen', 'Dienst › Teilen › In den Kalender.'],
-  ['Ein zweites Mal: doppelt oder ersetzt?', 'Noch einmal „In den Kalender“: stehen die Termine dann doppelt?'],
+  ['Ein zweites Mal: doppelt oder ersetzt?', 'Noch einmal „In den Kalender“: stehen die Termine dann doppelt? (Danach im Kalender wieder löschen.)'],
  ]},
  { id: 'alltag', t: 'Im Alltag', p: '', i: [
   ['Nach dem Schließen ist alles noch da', 'App ganz schließen (nach oben wischen), wieder öffnen.'],
   ['Notizbuch: ein Gedanke per Diktat', 'Dienste › Notizbuch › Neuer Gedanke, mit dem Mikrofon der Tastatur sprechen.'],
-  ['Sicherung exportieren', 'Mehr › Sicherung: lässt sie sich in Dateien sichern?'],
+  ['Sicherung exportieren', 'Mehr › Sicherung: landet sie in Dateien?'],
   ['Split View neben einer Bibel-App', 'Wenn du so arbeitest: bleibt die Predigt bedienbar, wenn Schreiber nur halb so breit ist?'],
  ]},
 ];
