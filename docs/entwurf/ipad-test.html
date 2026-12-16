@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPad-Test Prediger</title>
+<meta name="claude:search" content="Eine Checkliste zum Abhaken für den Test eines Predigt-Moduls einer App auf dem iPad: Passagen mit dem Finger ziehen, Gliederung, Tastatur, Kanzelblatt drucken, Vortragen mit wachem Bildschirm, Termine in den Kalender. Zu jedem Punkt geht oder hakt und eine Notiz; oben der Fortschritt, unten das Ergebnis zum Kopieren.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#131a26);--sheet:light-dark(#fff,#1b2432);--ink:light-dark(#1d2330,#e8e3d8);--mut:light-dark(#5f6672,#9aa2af);--rule:light-dark(#ddd8ce,#2c3748);--navy:#2e4057;--gold:light-dark(#7f6200,#e0b93a);--goldsoft:light-dark(#f7efd6,#2e2a1c);--ok:light-dark(#3f6b12,#9acd32);--oksoft:light-dark(#e8f2d9,#1f2c12);--bad:light-dark(#9a4a00,#ffb066);--badsoft:light-dark(#fbe9d8,#3a2614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Source Sans 3',-apple-system,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:900px;margin:0 auto}
+header{background:var(--navy);color:#f3efe6}
+header h1{font-size:clamp(32px,5vw,46px)}
+header p{margin:10px 0 0;color:#d9d3c5;max-width:62ch}
+.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.14);margin-top:22px}
+.bar i{display:block;height:100%}.bar .o{background:#9acd32}.bar .h{background:#ffb066}
+.nums{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:12px;font-size:15px;color:#d9d3c5}
+.nums b{font:600 30px/1 Literata,Georgia,serif;color:#fff;margin-right:6px}
+.prep{background:var(--goldsoft);border-radius:12px;padding:16px 18px;margin-top:22px;color:var(--ink)}
+.prep h2{font-size:20px}.prep ol{margin:8px 0 0;padding-left:22px}.prep li{margin:4px 0}
+.prep code{font-size:15px;overflow-wrap:anywhere}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px}
+nav.scroll a{flex:none;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:6px 14px;font-size:15px}
+section{padding-top:30px}
+section h2{font-size:clamp(24px,3vw,30px)}
+section>p{color:var(--mut);margin:6px 0 0}
+ul{list-style:none;margin:14px 0 0;padding:0}
+li.it{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin-top:10px}
+li.it.ok{border-color:var(--ok);background:var(--oksoft)}
+li.it.hakt{border-color:var(--bad);background:var(--badsoft)}
+.q{font-weight:600}
+.how{color:var(--mut);font-size:16px;margin-top:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button{font:600 16px 'Source Sans 3',sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.on.g{background:var(--ok);border-color:var(--ok);color:#fff}
+button.on.h{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{display:block;width:100%;margin-top:10px;font:16px/1.4 'Source Sans 3',sans-serif;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);min-height:44px;resize:vertical}
+.end{border-top:1px solid var(--rule);margin-top:34px}
+.end .row button.main{background:var(--navy);color:#fff;border-color:var(--navy)}
+.small{font-size:14px;color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){li.it{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Prediger auf dem iPad testen</h1>
+<p>Was nur das Gerät zeigen kann. Zu jedem Punkt „geht“ oder „hakt“, und wenn etwas hakt, ein Satz dazu. Unten kopierst du das Ergebnis und schickst es mir.</p>
+<div class="bar" id="bar" aria-hidden="true"><i class="o"></i><i class="h"></i></div>
+<div class="nums" id="nums"></div>
+<nav class="scroll" id="nav" aria-label="Abschnitte"></nav>
+</div></header>
+
+<main class="band" style="padding-top:8px"><div class="in">
+<div class="prep">
+<h2>Vorher, einmal</h2>
+<ol>
+<li>Die Vorschau in Safari öffnen: <code>cft5v9c8yf-stack.github.io/schreiber/vorschau/</code> (sie hat eine eigene Datenbank und bringt beim ersten Öffnen Musterdaten mit; deine echten Einträge bleiben unberührt).</li>
+<li>Teilen › <b>Zum Home-Bildschirm</b>, dann die Vorschau von dort öffnen: fast alles hier gilt für die App auf dem Home-Bildschirm.</li>
+<li>Unter <b>Mehr</b> prüfen, dass der Prediger eingeschaltet ist. Geübt wird am Dienst „Meine Seele erhebt den Herrn“ (4. Advent).</li>
+<li>Für den Druck: einen AirPrint-Drucker im selben WLAN, wenn möglich mit A5-Papier.</li>
+</ol>
+</div>
+<div id="list"></div>
+
+<div class="end">
+<section id="ergebnis">
+<h2>Ergebnis</h2>
+<p>Kopiere es und füge es in den Chat ein. Was du hier abhakst, bleibt in diesem Browser, auch nach einem Neuladen.</p>
+<div class="row">
+<button type="button" class="main" id="copy">Ergebnis kopieren</button>
+<button type="button" id="reset">Alles zurücksetzen</button>
+<span class="small" id="msg" role="status"></span>
+</div>
+<textarea id="out" readonly rows="8" aria-label="Ergebnis als Text"></textarea>
+</section>
+</div>
+</div></main>
+
+<script>
+{
+const S = [
+ { id: 'ziehen', t: 'Passagen mit dem Finger ziehen', p: 'iPad quer, damit links die Notizen und in der Mitte die Predigt stehen.', i: [
+  ['Eine Passage lässt sich halten und herüberziehen', 'Dienst 4. Advent › Predigt öffnen. Links eine Passage einen Moment halten, dann in die Predigt ziehen.'],
+  ['Die blaue Linie zeigt, wohin sie kommt', 'Beim Ziehen über die Predigt: erscheint die Linie über oder unter dem Absatz, auf den du zeigst?'],
+  ['Losgelassen landet sie genau dort', 'Steht der Absatz an der Stelle der Linie, und ist links „schon drin“ markiert?'],
+  ['Ein Zitat aus den Büchern kommt mit seiner Quelle', 'Links „Bücher“, „gnade“ suchen, das Bonhoeffer-Zitat ziehen: steht „— Dietrich Bonhoeffer, Nachfolge“ darunter?'],
+  ['Ziehen geht auch im Notizblatt', 'Dienst › Notizen: links Notizbuch oder Bücher, eine Passage ins Blatt ziehen.'],
+  ['Beim Ziehen wird nichts markiert und kein Menü geht auf', 'Kommt stattdessen die Textauswahl oder das Kopieren-Menü von iPadOS?'],
+  ['„Einfügen“ geht immer', 'Ohne Ziehen: in die Predigt tippen, dann links „Einfügen“.'],
+ ]},
+ { id: 'gliederung', t: 'Gliederung und Editor', p: 'Einmal quer, einmal hoch halten.', i: [
+  ['Quer: rechts die Gliederung mit Wörtern je Teil', ''],
+  ['Einklappen bis auf die Überschrift', 'Pfeil vor „Er hat angesehen“: bleibt im Text nur die Überschrift mit ▸?'],
+  ['Teile verschieben', 'Pfeile hinter einem Teil: wandert er mit allem Text, und ist es nach dem Schließen und Öffnen noch so?'],
+  ['Hoch: Gliederung im Notizen-Blatt', 'iPad hoch: oben links das Notizen-Symbol, Reiter „Gliederung“.'],
+  ['Die Symbole oben stehen außen', 'Links X und die Symbole, rechts der Haken, die Pille in der Mitte.'],
+  ['Mit Tastatur: ⌘S sichert', 'Magic Keyboard oder Bluetooth-Tastatur: ⌘S, dann „Gesichert“ und unten „gesichert HH:MM“.'],
+  ['Die Werkzeugleiste steht über der Bildschirmtastatur', 'Ohne Hardware-Tastatur in den Text tippen: ist „Aa“ zu sehen und nichts verdeckt?'],
+  ['Mit dem Stift (Scribble) schreiben', 'Wenn du einen Apple Pencil hast: in die Predigt schreiben, wird es zu Text?'],
+ ]},
+ { id: 'drucken', t: 'Kanzelblatt drucken', p: 'Aus der App auf dem Home-Bildschirm.', i: [
+  ['„Drucken“ öffnet das Druckfenster', 'Dienst › Drucken › oben „Drucken“. Kommt das Druckfenster von iPadOS?'],
+  ['A5 lässt sich wählen und kommt in 100 %', 'Im Druckfenster Papier A5; das Blatt hat die Ränder wie in der Vorschau.'],
+  ['2 auf A4 quer: geschnitten in der richtigen Folge', 'Papier „2 auf A4 quer“, drucken, in der Mitte schneiden, rechten Stapel unter den linken.'],
+  ['Seitenwechsel nur zwischen Absätzen', 'Keine Überschrift allein unten, unten die ersten Worte der nächsten Seite.'],
+  ['Lochrand passt ins Ringbuch', 'Links 6 mm mehr Rand: liegt kein Text im Loch?'],
+  ['Als PDF sichern geht', 'Im Druckfenster mit zwei Fingern auf die Vorschau aufziehen, dann Teilen › In Dateien sichern.'],
+ ]},
+ { id: 'vortragen', t: 'Vortragen und Proben', p: 'Vorher in Einstellungen › Anzeige & Helligkeit › Automatische Sperre auf 2 Minuten stellen.', i: [
+  ['Der Bildschirm bleibt beim Predigen wach', 'Dienst › Vortragen › Predigen, dann 3 Minuten nichts tun. Bleibt er an?'],
+  ['Tippen rechts weiter, links zurück', ''],
+  ['Ein Pedal oder eine Tastatur blättert', 'Wenn du ein Bluetooth-Pedal hast: blättert es weiter?'],
+  ['Die Uhr läuft weiter, auch nach dem Sperren', 'Kurz sperren und wieder öffnen: stimmt die Zeit noch?'],
+  ['Probe: Uhr anhalten und sichern', 'Probe, auf die Uhr tippen hält sie an; Beenden › Probe sichern; am Dienst stehen die Proben.'],
+  ['Dunkel und Schriftgröße', 'Auf dem Startbild dunkel und größer stellen: gut lesbar auf Armlänge?'],
+ ]},
+ { id: 'kalender', t: 'Termine in den Kalender', p: 'Aus der App auf dem Home-Bildschirm.', i: [
+  ['„In den Kalender“ öffnet den Kalender', 'Dienste › Vor mir › ganz unten „In den Kalender“. Kommt „Alle hinzufügen“?'],
+  ['Danach geht es zurück in die App', 'Nach „Fertig“: bist du wieder in Schreiber, an derselben Stelle?'],
+  ['Zeiten und Ort stimmen', 'Im Kalender: 4. Advent 10:00 bis 11:30, Ort Bethel, in der Notiz Text, Lieder, Absprachen.'],
+  ['Ein einzelner Dienst über Teilen', 'Dienst › Teilen › In den Kalender.'],
+  ['Ein zweites Mal: doppelt oder ersetzt?', 'Noch einmal „In den Kalender“: stehen die Termine dann doppelt?'],
+ ]},
+ { id: 'alltag', t: 'Im Alltag', p: '', i: [
+  ['Nach dem Schließen ist alles noch da', 'App ganz schließen (nach oben wischen), wieder öffnen.'],
+  ['Notizbuch: ein Gedanke per Diktat', 'Dienste › Notizbuch › Neuer Gedanke, mit dem Mikrofon der Tastatur sprechen.'],
+  ['Sicherung exportieren', 'Mehr › Sicherung: lässt sie sich in Dateien sichern?'],
+  ['Split View neben einer Bibel-App', 'Wenn du so arbeitest: bleibt die Predigt bedienbar, wenn Schreiber nur halb so breit ist?'],
+ ]},
+];
+const KEY = 'ipad-test-prediger-v1';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const all = S.flatMap((s) => s.i.map((x, k) => ({ s, k, id: `${s.id}-${k}`, q: x[0], how: x[1] })));
+
+document.getElementById('nav').innerHTML = S.map((s) => `<a href="#${s.id}">${esc(s.t)}</a>`).join('');
+document.getElementById('list').innerHTML = S.map((s) => `<section id="${s.id}"><h2>${esc(s.t)}</h2>${s.p ? `<p>${esc(s.p)}</p>` : ''}<ul>${
+  s.i.map((x, k) => {
+    const id = `${s.id}-${k}`;
+    return `<li class="it" data-id="${id}"><div class="q" id="q-${id}">${esc(x[0])}</div>${x[1] ? `<div class="how">${esc(x[1])}</div>` : ''}<div class="row" role="group" aria-labelledby="q-${id}"><button type="button" class="g" data-v="ok" aria-pressed="false">geht</button><button type="button" class="h" data-v="hakt" aria-pressed="false">hakt</button></div><textarea id="n-${id}" rows="1" placeholder="Was ist passiert? (wenn etwas hakt)" aria-label="Notiz zu: ${esc(x[0])}"></textarea></li>`;
+  }).join('')}</ul></section>`).join('');
+
+function text() {
+  const lines = ['Prediger auf dem iPad, Test vom ' + new Date().toLocaleDateString('de-DE'), ''];
+  for (const s of S) {
+    lines.push(s.t);
+    s.i.forEach((x, k) => {
+      const v = st[`${s.id}-${k}`] || {};
+      const mark = v.v === 'ok' ? '✓ geht' : v.v === 'hakt' ? '✗ hakt' : '· offen';
+      lines.push(`  ${mark}: ${x[0]}${v.n ? ` – ${v.n}` : ''}`);
+    });
+    lines.push('');
+  }
+  return lines.join('\n').trim();
+}
+function paint() {
+  let ok = 0, bad = 0;
+  for (const it of all) {
+    const v = st[it.id] || {};
+    const li = document.querySelector(`li[data-id="${it.id}"]`);
+    li.classList.toggle('ok', v.v === 'ok');
+    li.classList.toggle('hakt', v.v === 'hakt');
+    li.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === v.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    const ta = li.querySelector('textarea');
+    if (document.activeElement !== ta) ta.value = v.n || '';
+    if (v.v === 'ok') ok++;
+    if (v.v === 'hakt') bad++;
+  }
+  const n = all.length;
+  const bar = document.getElementById('bar').children;
+  bar[0].style.width = `${(ok / n) * 100}%`;
+  bar[1].style.width = `${(bad / n) * 100}%`;
+  document.getElementById('nums').innerHTML = `<span><b>${ok + bad}</b>von ${n} geprüft</span><span><b>${ok}</b>geht</span><span><b>${bad}</b>hakt</span>`;
+  document.getElementById('out').value = text();
+}
+document.getElementById('list').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-v]');
+  if (!b) return;
+  const id = b.closest('li').dataset.id;
+  const cur = st[id] || {};
+  st[id] = { ...cur, v: cur.v === b.dataset.v ? undefined : b.dataset.v };
+  save();
+  paint();
+});
+document.getElementById('list').addEventListener('input', (e) => {
+  if (e.target.tagName !== 'TEXTAREA') return;
+  const id = e.target.closest('li').dataset.id;
+  st[id] = { ...(st[id] || {}), n: e.target.value };
+  save();
+  document.getElementById('out').value = text();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const msg = document.getElementById('msg');
+  try { await navigator.clipboard.writeText(text()); msg.textContent = 'Kopiert.'; }
+  catch (e) { const o = document.getElementById('out'); o.focus(); o.select(); msg.textContent = 'Markiert: jetzt kopieren.'; }
+});
+let armed = false;
+document.getElementById('reset').addEventListener('click', (e) => {
+  if (!armed) { armed = true; e.target.textContent = 'Wirklich alles zurücksetzen?'; setTimeout(() => { armed = false; e.target.textContent = 'Alles zurücksetzen'; }, 4000); return; }
+  st = {}; save(); paint(); armed = false; e.target.textContent = 'Alles zurücksetzen';
+});
+paint();
+}
+</script>
+</body>
+</html>

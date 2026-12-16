@@ -1,5 +1,5 @@
 /**
- * Musterdaten für die Testfassung als Claude-Artefakt (npm run build:test, __MUSTER__):
+ * Musterdaten für die Testfassung als Claude-Artefakt und die Vorschau unter vorschau/ (__MUSTER__):
  * beim ersten Öffnen ein paar Bücher mit Erkenntnissen, Dienste um den Advent 2026,
  * eine Predigtreihe und das Notizbuch, dazu der Prediger eingeschaltet.
  * Feste Kennungen und Zeiten: ein zweites Einspielen ändert nichts. In der App nie dabei.
