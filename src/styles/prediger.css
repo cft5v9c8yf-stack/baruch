@@ -549,32 +549,6 @@
   font: 600 0.88rem var(--sans);
   white-space: nowrap;
 }
-.ed-go {
-  appearance: none;
-  border: 1px solid var(--rule);
-  background: var(--sheet);
-  border-radius: 999px;
-  padding: 6px 12px;
-  margin-right: 6px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: 600 0.85rem var(--sans);
-  color: var(--link);
-  cursor: pointer;
-  white-space: nowrap;
-}
-@media (max-width: 600px) {
-  .ed-go {
-    border: 0;
-    background: none;
-    padding: 6px;
-    margin: 0;
-  }
-  .ed-go span {
-    display: none;
-  }
-}
 .pg-seg {
   margin-top: 10px;
 }

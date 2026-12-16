@@ -74,8 +74,8 @@ export function Predigt({ id }: { id: string }) {
         </>
       }
       acts={(stats, save) => (
-        <button type="button" className="ibtn" aria-label="Vortragen oder proben" disabled={!stats.words} onClick={() => void save().then(() => go(`/vortrag/${id}`))}>
-          <Icon name="play" size={22} />
+        <button type="button" className="ibtn gold-i" aria-label="Vortragen oder proben" disabled={!stats.words} onClick={() => void save().then(() => go(`/vortrag/${id}`))}>
+          <Icon name="play" />
         </button>
       )}
       side={(api, stats) => <Passagen sources={sources} sermon={stats.html} onInsert={api.insert} />}

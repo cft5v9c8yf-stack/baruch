@@ -107,12 +107,12 @@ export function Notizblatt({ id, art = 'dienst' }: { id: string; art?: Blatt }) 
       acts={(_s, save) => (
         <button
           type="button"
-          className="ed-go"
+          className="ibtn gold-i"
           aria-label={sermonWords(d.html) ? 'Zur Predigt' : 'Predigt schreiben'}
+          title={sermonWords(d.html) ? 'Zur Predigt' : 'Predigt schreiben'}
           onClick={() => void save().then(() => go(`/predigt/${id}`))}
         >
-          <Icon name="compose" size={18} />
-          <span>{sermonWords(d.html) ? 'Zur Predigt' : 'Predigt schreiben'}</span>
+          <Icon name="compose" />
         </button>
       )}
       side={side}

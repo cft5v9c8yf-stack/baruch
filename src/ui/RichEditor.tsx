@@ -91,6 +91,8 @@ export function RichEditor({
   const [sideOpen, setSideOpen] = useState(false);
   const [drop, setDrop] = useState<{ el: Element | null; before: boolean } | null>(null);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
+  const flash = useRef<number>();
   const wide = useWide();
   const last = useRef<Range | null>(null);
   const timer = useRef(0);
@@ -122,6 +124,10 @@ export function RichEditor({
     try {
       await save();
       toast('Gesichert');
+      // The button lights up a moment, as „Anheften“ does on an insight.
+      setJustSaved(true);
+      window.clearTimeout(flash.current);
+      flash.current = window.setTimeout(() => setJustSaved(false), 1200);
     } catch {
       toast('Sichern ging nicht');
     }
@@ -277,13 +283,13 @@ export function RichEditor({
         </button>
         <span className="ed-acts">
           {hasSide && !wide && (
-            <button type="button" className="ibtn" aria-label={sideLabel} onClick={() => setSideOpen(true)}>
-              <Icon name="notes" size={24} />
+            <button type="button" className="ibtn gold-i" aria-label={sideLabel} onClick={() => setSideOpen(true)}>
+              <Icon name="notes" />
             </button>
           )}
           {acts?.(stats, save)}
-          <button type="button" className="ibtn" aria-label="Zwischenspeichern" onClick={() => void saveNow()}>
-            <Icon name="save" size={22} />
+          <button type="button" className={`ibtn gold-i${justSaved ? ' on' : ''}`} aria-label="Zwischenspeichern" onClick={() => void saveNow()}>
+            <Icon name="save" />
           </button>
           <button type="button" className="ibtn ed-ok" aria-label="Fertig" onClick={() => void leave()}>
             <Icon name="check" size={32} />
