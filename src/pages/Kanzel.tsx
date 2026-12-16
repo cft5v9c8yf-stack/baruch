@@ -171,7 +171,7 @@ export function Kanzel({ id }: { id: string }) {
       <p className="kz-sum">
         {laid ? (
           <>
-            <b>{total} Seiten A5</b> · geschätzt {src.minutes} Min.
+            <b>{total === 1 ? '1 Seite' : `${total} Seiten`} A5</b> · geschätzt {src.minutes} Min.
             {prefs.papier === 'a4' && ` · ${Math.ceil(total / 2)} Blätter A4 quer. Stapel schneiden, den rechten unter den linken legen: die Seiten liegen in Folge.`}
             {prefs.papier === 'a5' && ' · einseitig drucken, Druckfenster auf A5 und 100 % stellen.'}
           </>
