@@ -80,6 +80,7 @@ Der Weg: **Dienst eintragen → Notizblatt → Predigt schreiben (Passagen herü
 - **Predigt von früher übernehmen** (Dienst ⋯, `predigtUebernehmen`): eine frühere Predigt als Anfang, dieselbe Bibelstelle zuerst; Titel, Kernaussage und Notizen nur, wo hier noch nichts steht; vor dem Ersetzen einer Predigt fragt die App.
 - **Alle Proben** (`Dienst.proben`, die letzten zehn): am Dienst „Proben: 2:44 Di 15. Dez. · 3:32 So 13. Dez.“.
 - **Vom Papier gepredigt** (Dienst ⋯ › Als gehalten eintragen): Tag und, wenn bekannt, die Dauer in Minuten.
+- **In den Kalender** (`src/ics.ts`, `openCalendar`): unter Dienste › Vor mir „In den Kalender“ für alle kommenden Dienste, am Dienst unter Teilen für einen. Eine .ics-Datei mit festen Kennungen; Zeiten ohne Zeitzone, ein Gottesdienst steht 90 Minuten, eine Andacht 45; in der Notiz Text, Titel, Fest, Kernaussage, Lieder, Absprachen. Ein Weg hinaus, kein Abgleich. Auf iPhone und iPad öffnet Safari die Datei mit „Alle hinzufügen“ (auf dem Gerät ungeprüft).
 - **Notizbuch** (`#/notizen/buch`, Tabelle `notizbuch`, Datenbank Version 5): ein freies Blatt für Gedanken ohne Dienst. „Neuer Gedanke“ setzt das Datum als Überschrift. Auf Dienste oben als Karte und im Kopf; beim Schreiben jeder Predigt als Quelle daneben, zum Herüberziehen. In der Sicherung enthalten.
 
 Gestrichen am 16.12.2026: Plan per Foto in der App erkennen (Weg 2), Aufnahme gesprochener Notizen, Notizkarten mit Art, „Gesammelt für später“, Zeitmarken und Dauer gegen Plan.
@@ -88,4 +89,4 @@ Nicht geprüft auf dem Gerät: Ziehen der Passagen mit dem Finger auf dem iPad (
 
 ## Offen
 
-- Gerätekalender: die Dienste zusätzlich als .ics in den Kalender von iPhone und iPad (ein Weg, kein Abgleich)?
+- Gerätekalender: gebaut (siehe oben); ob iOS die Datei aus der App auf dem Home-Bildschirm sofort dem Kalender gibt, ist auf dem Gerät zu prüfen.

@@ -4,7 +4,8 @@ import { formatLong, MONTHS } from '../model';
 import { ART_LABEL, byMonth, dayShort, passages, reihenfolge, dienstName, feast, fromIso, isoDay, monthGrid, splitDienste, type Dienst, type Reihe } from '../prediger';
 import { go, type Route } from '../router';
 import { Icon } from '../ui/Icons';
-import { Head, Segmented, Sheet } from '../ui/parts';
+import { Head, openCalendar, Segmented, Sheet } from '../ui/parts';
+import { dienstIcs } from '../ics';
 import { DienstForm, DienstRow, PlanSheet } from '../ui/prediger';
 
 const VIEWS = [
@@ -113,6 +114,15 @@ export function Dienste({ route }: { route: Route }) {
             </span>
             Dienst eintragen
           </button>
+          {vor.some((d) => d.date) && (
+            <button type="button" className="addrow" onClick={() => void openCalendar('Dienste.ics', dienstIcs(vor))}>
+              <span className="plus">
+                <Icon name="cal" size={20} />
+              </span>
+              In den Kalender
+            </button>
+          )}
+          {vor.some((d) => d.date) && <p className="hint left cal-hint">Die Dienste vor dir als Termine für den Kalender von iPhone und iPad. Ein Weg hinaus: was du danach hier änderst, trägst du im Kalender selbst nach.</p>}
         </>
       )}
 

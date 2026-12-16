@@ -18,7 +18,8 @@ import {
 } from '../prediger';
 import { back, go } from '../router';
 import { Icon } from '../ui/Icons';
-import { ActionSheet, Head, saveFile, Sheet, toast } from '../ui/parts';
+import { ActionSheet, Head, openCalendar, saveFile, Sheet, toast } from '../ui/parts';
+import { dienstIcs } from '../ics';
 import { DienstForm, predigerName, Steps, umfang } from '../ui/prediger';
 
 export function sermonBasename(d: DienstT): string {
@@ -224,6 +225,7 @@ export function Dienst({ id }: { id: string }) {
             { label: 'Kanzelblatt (A5, fürs Ringbuch)', icon: 'print', run: () => go(`/kanzel/${d.id}`) },
             { label: 'Druckfassung (A4 quer, zwei Spalten)', icon: 'print', run: () => go(`/druck/${d.id}`) },
             { label: 'Markdown für „Predigt drucken“', icon: 'exp', run: () => void exportMarkdown(d) },
+            ...(d.date ? [{ label: 'In den Kalender', icon: 'cal', run: () => void openCalendar(`${sermonBasename(d)}.ics`, dienstIcs([d])) }] : []),
             {
               label: 'Text kopieren',
               icon: 'page',

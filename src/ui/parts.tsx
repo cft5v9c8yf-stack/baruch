@@ -279,3 +279,16 @@ export function Switch({ on, label, hint, onChange }: { on: boolean; label: stri
     </button>
   );
 }
+
+/**
+ * Gives a calendar file to the calendar. On iPhone and iPad Safari shows the events of a
+ * text/calendar file at once, with „Alle hinzufügen“; elsewhere the file is saved or shared.
+ */
+export async function openCalendar(name: string, ics: string): Promise<void> {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (framed || !ios) return saveFile(name, ics, 'text/calendar');
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  // In a window of its own, so the app stays where it was; „Fertig“ leads back.
+  if (!window.open(url, '_blank')) await saveFile(name, ics, 'text/calendar');
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
