@@ -1,28 +1,30 @@
 import { useState } from 'react';
-import { db, useLive } from '../db';
+import { addReihe, db, useLive } from '../db';
 import { formatLong, MONTHS } from '../model';
-import { ART_LABEL, byMonth, dienstName, feast, fromIso, isoDay, monthGrid, splitDienste, type Dienst } from '../prediger';
+import { ART_LABEL, byMonth, dayShort, reihenfolge, dienstName, feast, fromIso, isoDay, monthGrid, splitDienste, type Dienst, type Reihe } from '../prediger';
 import { go, type Route } from '../router';
 import { Icon } from '../ui/Icons';
-import { Head, Segmented } from '../ui/parts';
+import { Head, Segmented, Sheet } from '../ui/parts';
 import { DienstForm, DienstRow, PlanSheet } from '../ui/prediger';
 
 const VIEWS = [
   { value: 'vor', label: 'Vor mir' },
   { value: 'monat', label: 'Monat' },
+  { value: 'reihen', label: 'Reihen' },
   { value: 'gehalten', label: 'Gehalten' },
 ] as const;
 type View = (typeof VIEWS)[number]['value'];
 
-/** Dienste: what is before you, the month as a calendar, and what you have held. */
+/** Dienste: what is before you, the month as a calendar, the series, and what you have held. */
 export function Dienste({ route }: { route: Route }) {
   const s = route.query.get('s');
-  const view: View = s === 'monat' || s === 'gehalten' ? s : 'vor';
+  const view: View = s === 'monat' || s === 'gehalten' || s === 'reihen' ? s : 'vor';
   const dienste = useLive(() => db.dienste.toArray());
-  const ideen = useLive(() => db.notizen.where('dienstId').equals('').count());
+  const reihen = useLive(() => db.reihen.toArray());
   const [form, setForm] = useState<{ date?: string } | null>(null);
   const [plan, setPlan] = useState(false);
-  if (!dienste) return null;
+  const [neueReihe, setNeueReihe] = useState(false);
+  if (!dienste || !reihen) return null;
   const { vor, gehalten } = splitDienste(dienste);
 
   return (
@@ -41,9 +43,11 @@ export function Dienste({ route }: { route: Route }) {
           </>
         }
       />
-      <Segmented label="Ansicht" options={VIEWS} value={view} onChange={(v) => go(v === 'vor' ? '/dienste' : `/dienste?s=${v}`, true)} className="s3" />
+      <Segmented label="Ansicht" options={VIEWS} value={view} onChange={(v) => go(v === 'vor' ? '/dienste' : `/dienste?s=${v}`, true)} className="s4" />
 
-      {view === 'monat' ? (
+      {view === 'reihen' ? (
+        <Reihen reihen={reihen} dienste={dienste} onNew={() => setNeueReihe(true)} />
+      ) : view === 'monat' ? (
         <Monat dienste={dienste} month={route.query.get('m')} onDay={(date) => setForm({ date })} />
       ) : view === 'gehalten' ? (
         <>
@@ -86,19 +90,12 @@ export function Dienste({ route }: { route: Route }) {
             </span>
             Dienst eintragen
           </button>
-          {!!ideen && (
-            <button type="button" className="addrow quiet" onClick={() => go('/dienst/ideen')}>
-              <span className="plus">
-                <Icon name="notes" size={20} />
-              </span>
-              Gesammelt für später <span className="muted-n">{ideen}</span>
-            </button>
-          )}
         </>
       )}
 
       {form && <DienstForm date={form.date} onClose={() => setForm(null)} />}
       {plan && <PlanSheet onClose={() => setPlan(false)} />}
+      {neueReihe && <ReiheForm onClose={() => setNeueReihe(false)} />}
     </>
   );
 }
@@ -116,7 +113,7 @@ function Monat({ dienste, month, onDay }: { dienste: Dienst[]; month: string | n
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   };
   const byDay = new Map<string, Dienst[]>();
-  for (const d of dienste) byDay.set(d.date, [...(byDay.get(d.date) ?? []), d].sort((a, b) => a.time.localeCompare(b.time)));
+  for (const d of dienste.filter((x) => x.date)) byDay.set(d.date, [...(byDay.get(d.date) ?? []), d].sort((a, b) => a.time.localeCompare(b.time)));
   return (
     <div className="cal">
       <div className="cal-head">
@@ -167,5 +164,89 @@ function Monat({ dienste, month, onDay }: { dienste: Dienst[]; month: string | n
         <span className="bibelstunde">Bibelstunde</span>
       </p>
     </div>
+  );
+}
+
+/** The series: what each goes through, how many sermons, which comes next. */
+function Reihen({ reihen, dienste, onNew }: { reihen: Reihe[]; dienste: Dienst[]; onNew: () => void }) {
+  const today = isoDay(new Date());
+  const rows = reihen
+    .map((r) => {
+      const teile = reihenfolge(dienste.filter((d) => d.reiheId === r.id));
+      const next = teile.find((d) => !d.gehalten && (!d.date || d.date >= today));
+      const held = teile.filter((d) => d.gehalten || (d.date && d.date < today)).length;
+      return { r, teile, next, held };
+    })
+    // Series with something still before you first, then the newest.
+    .sort((a, b) => Number(!a.next) - Number(!b.next) || b.r.updatedAt.localeCompare(a.r.updatedAt));
+  return (
+    <>
+      {rows.length ? (
+        <div className="list first-list">
+          {rows.map(({ r, teile, next, held }) => (
+            <button key={r.id} type="button" className="br rh" onClick={() => go(`/reihe/${r.id}`)}>
+              <span className="br-tx">
+                <b>{r.titel || r.text || 'Predigtreihe'}</b>
+                <small>
+                  {r.text && r.titel ? <span className="bible-ref">{r.text}</span> : null}
+                  {r.text && r.titel ? ' · ' : ''}
+                  {teile.length === 1 ? '1 Predigt' : `${teile.length} Predigten`}
+                  {held ? `, ${held} gehalten` : ''}
+                  {next ? ` · als Nächstes: ${next.date ? dayShort(next.date) : next.titel || next.text || 'ohne Tag'}` : ''}
+                </small>
+              </span>
+              <Icon name="chev" size={20} className="chev" />
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="welcome small">
+          <h2>Predigtreihen</h2>
+          <p>Durch ein Buch der Bibel oder ein Thema, über mehrere Sonntage: mit Notizen für die ganze Reihe und den Predigten darin, auch bevor ihr Tag feststeht.</p>
+        </div>
+      )}
+      <button type="button" className="addrow" onClick={onNew}>
+        <span className="plus">
+          <Icon name="plus" size={20} />
+        </span>
+        Neue Reihe
+      </button>
+    </>
+  );
+}
+
+/** A new series, or its name and text changed. */
+export function ReiheForm({ reihe, onClose, onSave }: { reihe?: Reihe; onClose: () => void; onSave?: (v: { titel: string; text: string }) => Promise<void> }) {
+  const [titel, setTitel] = useState(reihe?.titel ?? '');
+  const [text, setText] = useState(reihe?.text ?? '');
+  const ok = !!(titel.trim() || text.trim());
+  return (
+    <Sheet title={reihe ? 'Reihe bearbeiten' : 'Neue Predigtreihe'} onClose={onClose}>
+      <form
+        className="form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!ok) return;
+          if (onSave) void onSave({ titel, text }).then(onClose);
+          else
+            void addReihe({ titel, text }).then((r) => {
+              onClose();
+              go(`/reihe/${r.id}`);
+            });
+        }}
+      >
+        <label className="fl" htmlFor="rf-titel">
+          Titel
+        </label>
+        <input id="rf-titel" className="in" value={titel} onChange={(e) => setTitel(e.target.value)} placeholder="z. B. Freude im Herrn" autoComplete="off" autoFocus />
+        <label className="fl" htmlFor="rf-text">
+          Buch oder Thema
+        </label>
+        <input id="rf-text" className="in" value={text} onChange={(e) => setText(e.target.value)} placeholder="z. B. Philipperbrief" autoComplete="off" />
+        <button type="submit" className="btn primary wide" disabled={!ok}>
+          {reihe ? 'Änderungen sichern' : 'Reihe anlegen'}
+        </button>
+      </form>
+    </Sheet>
   );
 }

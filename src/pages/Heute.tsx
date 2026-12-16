@@ -7,14 +7,18 @@ import { BookForm, BookRow, InsightCard } from '../ui/cards';
 import { DienstRow } from '../ui/prediger';
 import { AppIcon } from '../ui/Icons';
 import { Cover, Head, SearchAction, WriteAction } from '../ui/parts';
+import { usePrediger } from '../predigerFlag';
 
 /** The start: what you are reading, what you wrote last, what you pinned, what you want to read. For looking, not for writing. */
 export function Heute() {
   const books = useLive(() => db.books.toArray());
   const insights = useLive(() => db.insights.toArray());
-  const dienste = useLive(() => db.dienste.toArray());
+  const all = useLive(() => db.dienste.toArray());
+  const prediger = usePrediger();
   const [adding, setAdding] = useState(false);
-  if (!books || !insights || !dienste) return null;
+  if (!books || !insights || !all) return null;
+  // The services show only with the Prediger switched on; they stay saved when it is off.
+  const dienste = prediger ? all : [];
 
   if (!books.length && !dienste.length) {
     return (
@@ -134,7 +138,7 @@ export function Heute() {
           <div className="sec">
             <h2 className="lbl">Merkliste</h2>
             {wish.length > 3 && (
-              <button type="button" className="all" onClick={() => go('/buecher?s=wish')}>
+              <button type="button" className="all" onClick={() => go(prediger ? '/buecher?s=wish' : '/merkliste')}>
                 Alle
               </button>
             )}

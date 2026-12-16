@@ -311,7 +311,9 @@ export interface Backup {
   insights: Insight[];
   /** Prediger (since 16.12.2026); older backups have none. */
   dienste?: import('./prediger').Dienst[];
-  notizen?: import('./prediger').Notiz[];
+  reihen?: import('./prediger').Reihe[];
+  /** Note cards of the first build (16.12.2026); read on import into the notes sheets. */
+  notizen?: unknown[];
 }
 
 export function parseBackup(text: string): Backup {

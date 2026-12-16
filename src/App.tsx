@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { Buch } from './pages/Buch';
-import { Buecher } from './pages/Buecher';
+import { Buecher, Merkliste } from './pages/Buecher';
 import { Dienst } from './pages/Dienst';
 import { Dienste } from './pages/Dienste';
 import { Druck } from './pages/Druck';
 import { Kanzel } from './pages/Kanzel';
+import { Notizblatt } from './pages/Notizblatt';
+import { Reihe } from './pages/Reihe';
 import { Predigt } from './pages/Predigt';
 import { Vortrag } from './pages/Vortrag';
 import { Erkenntnisse } from './pages/Erkenntnisse';
@@ -15,18 +17,30 @@ import { Schreiben } from './pages/Schreiben';
 import { go, markMoved, sectionOf, useRoute, type Route, type Section } from './router';
 import { Icon, Mark } from './ui/Icons';
 import { UpdateBanner } from './UpdateBanner';
+import { usePrediger } from './predigerFlag';
+
+type Tab = { id: Section; label: string; to: string; icon: string | null };
 
 /** Five places as in Henoch, Heute in the middle with the sign of the app. */
-export const TABS: { id: Section; label: string; to: string; icon: string | null }[] = [
+export const TABS: Tab[] = [
   { id: 'buecher', label: 'Bücher', to: '/buecher', icon: 'shelf' },
   { id: 'erkenntnisse', label: 'Erkenntnisse', to: '/erkenntnisse', icon: 'insight' },
   { id: 'heute', label: 'Heute', to: '/', icon: null },
-  { id: 'dienste', label: 'Dienste', to: '/dienste', icon: 'cal' },
+  { id: 'merkliste', label: 'Merkliste', to: '/merkliste', icon: 'bookmark' },
   { id: 'mehr', label: 'Mehr', to: '/mehr', icon: 'dots' },
 ];
 
-function Page({ route }: { route: Route }) {
+/** With the Prediger switched on (Mehr), Dienste take the place of the Merkliste; it moves under Bücher. */
+export const TABS_PREDIGER: Tab[] = TABS.map((t) =>
+  t.id === 'merkliste' ? { id: 'dienste', label: 'Dienste', to: '/dienste', icon: 'cal' } : t,
+);
+
+/** The pages of the Prediger, there only while it is switched on. */
+const PREDIGER_PAGES = new Set(['dienste', 'dienst', 'reihe', 'notizen', 'predigt', 'vortrag', 'druck', 'kanzel']);
+
+function Page({ route, prediger }: { route: Route; prediger: boolean }) {
   const [a, b] = route.parts;
+  if (!prediger && a && PREDIGER_PAGES.has(a)) return <Heute />;
   switch (a) {
     case undefined:
       return <Heute />;
@@ -35,11 +49,13 @@ function Page({ route }: { route: Route }) {
     case 'buch':
       return <Buch id={b} />;
     case 'merkliste':
-      return <Buecher route={route} wish />;
+      return prediger ? <Buecher route={route} wish /> : <Merkliste />;
     case 'dienste':
       return <Dienste route={route} />;
     case 'dienst':
       return <Dienst id={b} />;
+    case 'reihe':
+      return <Reihe id={b} />;
     case 'erkenntnisse':
       return <Erkenntnisse route={route} />;
     case 'e':
@@ -53,7 +69,10 @@ function Page({ route }: { route: Route }) {
 
 export function App() {
   const route = useRoute();
-  const section = sectionOf(route);
+  const prediger = usePrediger();
+  const section = sectionOf(route, prediger);
+  const tabs = prediger ? TABS_PREDIGER : TABS;
+  const full = prediger ? route.parts[0] : undefined;
   const first = useRef(true);
 
   useEffect(() => {
@@ -67,10 +86,14 @@ export function App() {
 
   if (route.parts[0] === 'schreiben') return <Schreiben key={route.query.toString()} route={route} />;
   // The sermon, the talk and the print have the whole screen, as the writing page has.
-  if (route.parts[0] === 'predigt') return <Predigt key={route.parts[1]} id={route.parts[1]} />;
-  if (route.parts[0] === 'vortrag') return <Vortrag key={route.parts[1]} id={route.parts[1]} />;
-  if (route.parts[0] === 'druck') return <Druck key={route.parts[1]} id={route.parts[1]} />;
-  if (route.parts[0] === 'kanzel') return <Kanzel key={route.parts[1]} id={route.parts[1]} />;
+  if (full === 'notizen') {
+    const reihe = route.parts[1] === 'reihe';
+    return <Notizblatt key={route.path} id={route.parts[reihe ? 2 : 1]} reihe={reihe} />;
+  }
+  if (full === 'predigt') return <Predigt key={route.parts[1]} id={route.parts[1]} />;
+  if (full === 'vortrag') return <Vortrag key={route.parts[1]} id={route.parts[1]} />;
+  if (full === 'druck') return <Druck key={route.parts[1]} id={route.parts[1]} />;
+  if (full === 'kanzel') return <Kanzel key={route.parts[1]} id={route.parts[1]} />;
   const reading = route.parts[0] === 'e';
 
   return (
@@ -84,7 +107,7 @@ export function App() {
         )}
         <UpdateBanner />
         <main id="main">
-          <Page route={route} />
+          <Page route={route} prediger={prediger} />
         </main>
         <footer className="solas" lang="la">
           <span>Sola scriptura</span> · <span>Sola gratia</span> · <span>Sola fide</span> · <span>Solus Christus</span>
@@ -92,7 +115,7 @@ export function App() {
       </div>
       <nav className="tabs" aria-label="Bereiche">
         <ul>
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <li key={t.id}>
               <a
                 href={`#${t.to}`}

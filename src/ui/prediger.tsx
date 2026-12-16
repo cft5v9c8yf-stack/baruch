@@ -3,12 +3,13 @@ import { useMemo, useState } from 'react';
 import { addDienst, db, emptyDienst, updateDienst, useLive, type DienstInput } from '../db';
 import {
   ART_LABEL,
-  ART_MINUTEN,
   dayShort,
   feast,
   fromIso,
+  fmtMinSec,
   minutesFor,
   parsePlan,
+  sermonPlain,
   sermonWords,
   type Dienst,
   type DienstArt,
@@ -40,23 +41,27 @@ export function setPredigerName(v: string): void {
   }
 }
 
-/** How far the preparation is: Notizen · Gliederung · Predigt · Gehalten. */
-export function stand(d: Dienst, notes: number): { label: string; done: boolean; now?: boolean }[] {
+/** Whether the notes sheet holds anything. */
+export function hasNotes(html: string): boolean {
+  return sermonPlain(html).length > 0;
+}
+
+/** How far the preparation is: Notizen · Predigt · Geprobt · Gehalten. */
+export function stand(d: Dienst): { label: string; done: boolean; now?: boolean }[] {
   const words = sermonWords(d.html);
-  const parts = (d.html.match(/<h2/g) ?? []).length;
-  const full = words >= Math.max(60, d.minuten * 120 * 0.7);
+  const written = words >= 400 || !!d.probe || !!d.gehalten;
   return [
-    { label: 'Notizen', done: notes > 0 || words > 0 },
-    { label: 'Gliederung', done: parts >= 2 || full },
-    { label: 'Predigt', done: full, now: words > 0 && !full },
+    { label: 'Notizen', done: hasNotes(d.notizen) || words > 0 },
+    { label: 'Predigt', done: written, now: words > 0 && !written },
+    { label: 'Geprobt', done: !!d.probe },
     { label: 'Gehalten', done: !!d.gehalten },
   ];
 }
 
-export function Steps({ d, notes }: { d: Dienst; notes: number }) {
+export function Steps({ d }: { d: Dienst }) {
   return (
     <div className="steps" aria-label="Stand der Vorbereitung">
-      {stand(d, notes).map((s) => (
+      {stand(d).map((s) => (
         <span key={s.label} className={s.done ? 'd' : s.now ? 'n' : ''}>
           {s.label}
         </span>
@@ -65,29 +70,45 @@ export function Steps({ d, notes }: { d: Dienst; notes: number }) {
   );
 }
 
+/** „1.240 Wörter · etwa 10 Min.“, and the rehearsed time when there is one. */
+export function umfang(d: Dienst): string {
+  const words = sermonWords(d.html);
+  if (!words) return '';
+  const parts = [`${words.toLocaleString('de')} Wörter`, `geschätzt ${minutesFor(words)} Min.`];
+  if (d.probe) parts.push(`geprobt ${fmtMinSec(d.probe.sek)}`);
+  return parts.join(' · ');
+}
+
 /** A service as a row: the day, what and where, the text in gold. */
-export function DienstRow({ d }: { d: Dienst }) {
-  const day = fromIso(d.date);
+export function DienstRow({ d, nr }: { d: Dienst; nr?: number }) {
   const f = feast(d.date);
   const words = sermonWords(d.html);
-  const what = d.titel || `${ART_LABEL[d.art]}${d.ort ? ` · ${d.ort}` : ''}`;
+  const what = d.titel || (nr ? d.text || `${nr}. Predigt` : '') || `${ART_LABEL[d.art]}${d.ort ? ` · ${d.ort}` : ''}`;
   const line = [
-    d.time,
+    nr && d.date ? dayShort(d.date) : '',
+    d.time && d.date ? d.time : '',
     d.titel ? `${ART_LABEL[d.art]}${d.ort ? `, ${d.ort}` : ''}` : '',
-    words ? `${minutesFor(words)} von ${d.minuten} Min.` : '',
+    words ? `${words.toLocaleString('de')} Wörter` : '',
   ].filter(Boolean);
   return (
     <button type="button" className={`dr${d.gehalten ? ' held' : ''}`} onClick={() => go(`/dienst/${d.id}`)}>
-      <span className="dr-day">
-        <small>{dayShort(d.date).split(' ')[0]}</small>
-        <b>{day.getDate()}</b>
-      </span>
+      {nr ? (
+        <span className="dr-day dr-nr">
+          <small>Teil</small>
+          <b>{nr}</b>
+        </span>
+      ) : (
+        <span className="dr-day">
+          <small>{d.date ? dayShort(d.date).split(' ')[0] : ''}</small>
+          <b>{d.date ? fromIso(d.date).getDate() : '–'}</b>
+        </span>
+      )}
       <span className="dr-tx">
         {f && <span className="dr-fest">{f}</span>}
         <b>{what}</b>
         <em>
-          {d.text && <span className="bible-ref">{d.text}</span>}
-          {d.text && line.length ? ' · ' : ''}
+          {d.text && what !== d.text && <span className="bible-ref">{d.text}</span>}
+          {d.text && what !== d.text && line.length ? ' · ' : ''}
           {line.join(' · ')}
         </em>
       </span>
@@ -97,29 +118,38 @@ export function DienstRow({ d }: { d: Dienst }) {
   );
 }
 
-/** New service or edit one: what, when, where, which text, how long, songs and arrangements. */
+/** New service or edit one: what, when, where, which text, the series, songs and arrangements. */
 export function DienstForm({
   dienst,
   date,
+  reiheId,
   onClose,
+  stay = false,
 }: {
   dienst?: Dienst;
   date?: string;
+  /** A new sermon of this series. */
+  reiheId?: string;
   onClose: () => void;
+  /** Stay on the page (a series adding its parts) instead of opening the new service. */
+  stay?: boolean;
 }) {
   const [v, setV] = useState<DienstInput>(() =>
     dienst
-      ? { art: dienst.art, date: dienst.date, time: dienst.time, ort: dienst.ort, text: dienst.text, titel: dienst.titel, minuten: dienst.minuten, lieder: dienst.lieder, absprache: dienst.absprache }
-      : emptyDienst('predigt', date ?? ''),
+      ? { art: dienst.art, date: dienst.date, time: dienst.time, ort: dienst.ort, text: dienst.text, titel: dienst.titel, lieder: dienst.lieder, absprache: dienst.absprache, reiheId: dienst.reiheId }
+      : { ...emptyDienst('predigt', date ?? ''), reiheId },
   );
   const orte = useLive(async () => [...new Set((await db.dienste.toArray()).map((d) => d.ort).filter(Boolean))], []);
+  const reihen = useLive(() => db.reihen.toArray(), []);
   const set = <K extends keyof DienstInput>(k: K, x: DienstInput[K]) => setV((o) => ({ ...o, [k]: x }));
+  // A sermon of a series may wait for its day; any other service needs one.
+  const ready = !!v.date || !!v.reiheId;
   const save = async () => {
-    if (!v.date) return;
+    if (!ready) return;
     if (dienst) await updateDienst(dienst.id, v);
     else {
       const d = await addDienst(v);
-      go(`/dienst/${d.id}`);
+      if (!stay) go(`/dienst/${d.id}`);
     }
     onClose();
   };
@@ -136,7 +166,7 @@ export function DienstForm({
           label="Art"
           options={ARTEN}
           value={v.art}
-          onChange={(a) => setV((o) => ({ ...o, art: a, minuten: o.minuten === ART_MINUTEN[o.art] ? ART_MINUTEN[a] : o.minuten }))}
+          onChange={(a) => setV((o) => ({ ...o, art: a }))}
           className="s3"
         />
         <div className="two">
@@ -144,7 +174,7 @@ export function DienstForm({
             <label className="fl" htmlFor="df-date">
               Tag
             </label>
-            <input id="df-date" className="in" type="date" value={v.date} onChange={(e) => set('date', e.target.value)} required />
+            <input id="df-date" className="in" type="date" value={v.date} onChange={(e) => set('date', e.target.value)} required={!v.reiheId} />
           </span>
           <span>
             <label className="fl" htmlFor="df-time">
@@ -171,19 +201,21 @@ export function DienstForm({
           Titel <small>wenn schon da</small>
         </label>
         <input id="df-titel" className="in" value={v.titel} onChange={(e) => set('titel', e.target.value)} autoComplete="off" />
-        <label className="fl" htmlFor="df-min">
-          Dauer in Minuten
-        </label>
-        <input
-          id="df-min"
-          className="in short"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={120}
-          value={v.minuten || ''}
-          onChange={(e) => set('minuten', Number(e.target.value) || 0)}
-        />
+        {(reihen?.length ?? 0) > 0 && (
+          <>
+            <label className="fl" htmlFor="df-reihe">
+              Predigtreihe
+            </label>
+            <select id="df-reihe" className="in" value={v.reiheId ?? ''} onChange={(e) => set('reiheId', e.target.value || undefined)}>
+              <option value="">Keine</option>
+              {reihen!.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.titel || r.text}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         <label className="fl" htmlFor="df-lieder">
           Lieder <small>eins je Zeile</small>
         </label>
@@ -192,8 +224,9 @@ export function DienstForm({
           Absprachen <small>Lesung, Kinder, Technik …</small>
         </label>
         <textarea id="df-abs" className="in ta" rows={2} value={v.absprache} onChange={(e) => set('absprache', e.target.value)} />
-        <button type="submit" className="btn primary wide" disabled={!v.date}>
-          {dienst ? 'Änderungen sichern' : 'Dienst eintragen'}
+        {v.reiheId && !v.date && <p className="hint left">Ohne Tag steht die Predigt nur in ihrer Reihe, bis du den Tag einträgst.</p>}
+        <button type="submit" className="btn primary wide" disabled={!ready}>
+          {dienst ? 'Änderungen sichern' : v.reiheId && !dienst ? 'Predigt eintragen' : 'Dienst eintragen'}
         </button>
       </form>
     </Sheet>

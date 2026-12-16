@@ -1,13 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
-import { addBook, addDienst, addNotiz, db, deleteBook, deleteDienst, emptyDienst, exportBackup, importBackup, saveInsight, saveSermon, setPinned, setStatus } from './db';
+import { addBook, addDienst, addReihe, db, deleteBook, deleteDienst, emptyDienst, exportBackup, importBackup, saveInsight, saveNotizen, saveSermon, setPinned, setStatus } from './db';
 
 beforeEach(async () => {
   await db.books.clear();
   await db.insights.clear();
   await db.dienste.clear();
-  await db.notizen.clear();
+  await db.reihen.clear();
   localStorage.clear();
   location.hash = '';
 });
@@ -114,43 +114,91 @@ describe('the app', () => {
 });
 
 describe('the tab bar', () => {
-  it('has five places with Heute in the middle, as in Henoch, and Dienste for the preacher', async () => {
+  it('has five places with Heute in the middle, as in Henoch, and the Merkliste while the Prediger is off', async () => {
     render(<App />);
     const tabs = (await screen.findByRole('navigation', { name: 'Bereiche' })).querySelectorAll('a');
-    expect(Array.from(tabs).map((a) => a.textContent)).toEqual(['Bücher', 'Erkenntnisse', 'Heute', 'Dienste', 'Mehr']);
+    expect(Array.from(tabs).map((a) => a.textContent)).toEqual(['Bücher', 'Erkenntnisse', 'Heute', 'Merkliste', 'Mehr']);
   });
 
-  it('keeps the Merkliste under Bücher, and the old address still finds it', async () => {
+  it('has the Merkliste in its own place, and Bücher without it', async () => {
     await addBook({ title: 'Wahres Christentum', author: 'Arndt', status: 'wish', note: 'Empfohlen von Thomas' });
     await addBook({ title: 'Nachfolge', author: 'Bonhoeffer', status: 'reading', note: '' });
     location.hash = '#/merkliste';
     render(<App />);
-    expect(await screen.findByText('Empfohlen von Thomas')).toBeTruthy();
-    expect(screen.queryByText('Nachfolge')).toBeNull();
+    expect(await screen.findByRole('heading', { name: 'Merkliste' })).toBeTruthy();
+    expect(screen.getByText('Empfohlen von Thomas')).toBeTruthy();
     cleanup();
     location.hash = '#/buecher';
     render(<App />);
     expect(await screen.findByText('Nachfolge')).toBeTruthy();
-    expect(screen.queryByText('Wahres Christentum')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Merkliste' }));
-    expect(await screen.findByText('Empfohlen von Thomas')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Merkliste' })).toBeNull();
+  });
+
+  it('brings the Dienste into the bar when the Prediger is switched on under Mehr, and takes them away again', async () => {
+    const d = await addDienst({ ...emptyDienst('predigt', '2026-12-20'), text: 'Lukas 1,46–55' });
+    location.hash = '#/mehr';
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /Prediger/ }));
+    fireEvent.click(screen.getByRole('switch', { name: /Prediger einschalten/ }));
+    const nav = screen.getByRole('navigation', { name: 'Bereiche' });
+    await waitFor(() => expect(Array.from(nav.querySelectorAll('a')).map((a) => a.textContent)).toEqual(['Bücher', 'Erkenntnisse', 'Heute', 'Dienste', 'Mehr']));
+    fireEvent.click(screen.getByRole('switch', { name: /Prediger einschalten/ }));
+    await waitFor(() => expect(Array.from(nav.querySelectorAll('a')).map((a) => a.textContent)).toContain('Merkliste'));
+    // Off, its pages are not there; the services stay saved.
+    cleanup();
+    location.hash = `#/dienst/${d.id}`;
+    render(<App />);
+    expect(await screen.findByText(/Was liest du gerade/)).toBeTruthy();
+    expect(await db.dienste.count()).toBe(1);
   });
 });
 
-describe('the preacher', () => {
-  it('keeps services and notes in the backup, and a deleted service leaves its notes for later', async () => {
+describe('the preacher, switched on', () => {
+  beforeEach(() => localStorage.setItem('hl:prediger', '1'));
+
+  it('has Dienste in the bar and the Merkliste under Bücher', async () => {
+    await addBook({ title: 'Wahres Christentum', author: 'Arndt', status: 'wish', note: 'Empfohlen von Thomas' });
+    await addBook({ title: 'Nachfolge', author: 'Bonhoeffer', status: 'reading', note: '' });
+    location.hash = '#/buecher';
+    render(<App />);
+    const tabs = (await screen.findByRole('navigation', { name: 'Bereiche' })).querySelectorAll('a');
+    expect(Array.from(tabs).map((a) => a.textContent)).toEqual(['Bücher', 'Erkenntnisse', 'Heute', 'Dienste', 'Mehr']);
+    expect(await screen.findByText('Nachfolge')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Merkliste' }));
+    expect(await screen.findByText('Empfohlen von Thomas')).toBeTruthy();
+  });
+
+  it('keeps services, notes and series in the backup', async () => {
+    const r = await addReihe({ titel: 'Freude im Herrn', text: 'Philipperbrief' });
     const d = await addDienst({ ...emptyDienst('predigt', '2026-12-20'), ort: 'Bethel', text: 'Lukas 1,46–55' });
-    await addNotiz({ dienstId: d.id, art: 'gedanke', text: 'Maria singt, bevor sich etwas geändert hat.' });
+    await saveNotizen(d.id, '<p>Maria singt, bevor sich etwas geändert hat.</p><script>x</script>');
+    await saveNotizen(r.id, '<h2>Aufbau</h2>', true);
     await saveSermon(d.id, '<h2>Er hat</h2><p>Text</p><script>x</script>');
     expect((await db.dienste.get(d.id))?.html).toBe('<h2>Er hat</h2><p>Text</p>');
+    expect((await db.dienste.get(d.id))?.notizen).toBe('<p>Maria singt, bevor sich etwas geändert hat.</p>');
     const backup = await exportBackup();
     expect(backup.dienste).toHaveLength(1);
-    expect(backup.notizen).toHaveLength(1);
+    expect(backup.reihen).toHaveLength(1);
     await deleteDienst(d.id);
+    await db.reihen.clear();
     expect(await db.dienste.count()).toBe(0);
-    expect((await db.notizen.toArray())[0].dienstId).toBe('');
     await importBackup(backup);
     expect((await db.dienste.get(d.id))?.ort).toBe('Bethel');
+    expect((await db.reihen.get(r.id))?.notizen).toBe('<h2>Aufbau</h2>');
+  });
+
+  it('takes note cards of an older backup into the notes sheet', async () => {
+    const d = await addDienst({ ...emptyDienst('predigt', '2026-12-20'), text: 'Lukas 2' });
+    const backup = await exportBackup();
+    backup.dienste![0] = { ...backup.dienste![0], updatedAt: '2999-01-01', notizen: undefined as never, minuten: 20 } as never;
+    backup.notizen = [
+      { id: 'a', dienstId: d.id, art: 'gedanke', text: 'Erst dies', teil: '', used: false, createdAt: '1', updatedAt: '1' },
+      { id: 'b', dienstId: d.id, art: 'zitat', text: '„Gott ist da“', teil: '', used: false, createdAt: '2', updatedAt: '2' },
+    ];
+    await importBackup(backup);
+    const x = await db.dienste.get(d.id);
+    expect(x?.notizen).toBe('<p>Erst dies</p><blockquote><p>„Gott ist da“</p></blockquote>');
+    expect('minuten' in (x ?? {})).toBe(false);
   });
 
   it('takes the services from a pasted plan, only those with the name', async () => {
@@ -175,7 +223,7 @@ describe('the preacher', () => {
     const day = new Date(Date.now() + 5 * 864e5);
     const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
     const d = await addDienst({ ...emptyDienst('predigt', iso), text: 'Lukas 2,1–20', titel: 'Euch ist heute' });
-    await addNotiz({ dienstId: d.id, art: 'exegese', text: 'σήμερον: heute, nicht einst.' });
+    await saveNotizen(d.id, '<p>σήμερον: heute, nicht einst.</p>');
     location.hash = `#/dienst/${d.id}`;
     render(<App />);
     expect(await screen.findByText('σήμερον: heute, nicht einst.')).toBeTruthy();
@@ -192,11 +240,71 @@ describe('the preacher', () => {
     await saveSermon(d.id, '<p>Maria singt.</p><h2>Er hat angesehen</h2><p>Text.</p><p>Amen.</p>');
     location.hash = `#/dienst/${d.id}`;
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Kanzelblatt' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Drucken' }));
     await waitFor(() => expect(location.hash).toBe(`#/kanzel/${d.id}`));
     expect(await screen.findByLabelText('Seite 1 von 1')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Meine Seele erhebt den Herrn' })).toBeTruthy();
     fireEvent.click(screen.getByRole('switch', { name: /Erste Seite mit Ablauf/ }));
     expect(await screen.findByLabelText('Seite 1 von 2: Ablauf')).toBeTruthy();
+  });
+
+  it('writes the notes on a big sheet and offers its passages beside the sermon', async () => {
+    const d = await addDienst({ ...emptyDienst('predigt', '2026-12-20'), text: 'Lukas 1,46–55' });
+    location.hash = `#/dienst/${d.id}`;
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /Notizen/ }));
+    await waitFor(() => expect(location.hash).toBe(`#/notizen/${d.id}`));
+    const sheet = await screen.findByRole('textbox', { name: 'Notizen' });
+    sheet.innerHTML = '<p>Maria singt, bevor sich etwas geändert hat.</p><p>Die Niedrigkeit seiner Magd.</p>';
+    fireEvent.input(sheet);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Fertig' }));
+    });
+    await waitFor(async () => expect((await db.dienste.get(d.id))?.notizen).toContain('Niedrigkeit'));
+    cleanup();
+    await saveSermon(d.id, '<p>Maria singt, bevor sich etwas geändert hat.</p>');
+    location.hash = `#/predigt/${d.id}`;
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Notizen' }));
+    expect(await screen.findByText('in der Predigt')).toBeTruthy();
+    const ins = screen.getAllByRole('button', { name: 'Einfügen' });
+    expect(ins).toHaveLength(2);
+    await act(async () => {
+      fireEvent.click(ins[1]);
+    });
+    expect(screen.getByRole('textbox', { name: 'Predigt' }).textContent).toContain('Die Niedrigkeit seiner Magd.');
+    expect(screen.getByText(/Wörter · geschätzt 1 Min\./)).toBeTruthy();
+  });
+
+  it('keeps a series with its sermons, also those without a day yet', async () => {
+    const r = await addReihe({ titel: 'Freude im Herrn', text: 'Philipperbrief' });
+    await addDienst({ ...emptyDienst('predigt', ''), reiheId: r.id, text: 'Philipper 1,1–11' });
+    await addDienst({ ...emptyDienst('predigt', '2027-01-10'), reiheId: r.id, text: 'Philipper 1,12–26' });
+    location.hash = '#/dienste?s=reihen';
+    render(<App />);
+    fireEvent.click(await screen.findByText('Freude im Herrn'));
+    await waitFor(() => expect(location.hash).toBe(`#/reihe/${r.id}`));
+    expect(await screen.findByText('Philipper 1,1–11')).toBeTruthy();
+    expect(screen.getByText('Philipper 1,12–26')).toBeTruthy();
+    cleanup();
+    // Without a day it stands only in its series.
+    location.hash = '#/dienste';
+    render(<App />);
+    expect(await screen.findByText('Philipper 1,12–26')).toBeTruthy();
+    expect(screen.queryByText('Philipper 1,1–11')).toBeNull();
+  });
+
+  it('rehearses with a timer and keeps the time on the service', async () => {
+    const d = await addDienst({ ...emptyDienst('predigt', '2026-12-20'), text: 'Lukas 2' });
+    await saveSermon(d.id, '<p>Euch ist heute der Heiland geboren.</p><p>Amen.</p>');
+    location.hash = `#/vortrag/${d.id}`;
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /Probe/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Beenden' }));
+    await act(async () => {
+      fireEvent.click(await screen.findByRole('button', { name: /Probe sichern/ }));
+    });
+    await waitFor(async () => expect((await db.dienste.get(d.id))?.probe?.sek).toBeGreaterThanOrEqual(0));
+    expect((await db.dienste.get(d.id))?.gehalten).toBeUndefined();
   });
 });

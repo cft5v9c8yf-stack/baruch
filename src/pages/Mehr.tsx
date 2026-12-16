@@ -5,7 +5,8 @@ import { parseBackup } from '../model';
 import { makePdf, shareFile, shortDate } from '../printDoc';
 import { applyTheme, readTheme, type Theme } from '../theme';
 import { Icon } from '../ui/Icons';
-import { ActionSheet, Head, saveFile, Segmented, toast } from '../ui/parts';
+import { ActionSheet, Head, saveFile, Segmented, Switch, toast } from '../ui/parts';
+import { setPrediger, usePrediger } from '../predigerFlag';
 
 const stamp = () => new Date().toISOString().slice(0, 10);
 
@@ -64,6 +65,7 @@ export function Mehr() {
   const [open, setOpen] = useState<string | null>(null);
   const [wipe, setWipe] = useState(false);
   const [theme, setTheme] = useState<Theme>(readTheme);
+  const prediger = usePrediger();
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const counts = useLive(async () => ({ books: await db.books.count(), insights: await db.insights.count() }));
@@ -193,6 +195,20 @@ export function Mehr() {
             }}
             className="seg-grid seg-grid-3"
           />
+        </Tile>
+        <Tile icon="cal" title="Prediger" sub={prediger ? 'Eingeschaltet' : 'Für Predigten und Dienste'} open={open === 'pred'} onToggle={() => toggle('pred')}>
+          <Switch
+            on={prediger}
+            label="Prediger einschalten"
+            hint="Dienste kommen unten in die Leiste, die Merkliste zu den Büchern."
+            onChange={(v) => {
+              setPrediger(v);
+              toast(v ? 'Prediger eingeschaltet' : 'Prediger ausgeschaltet. Deine Dienste bleiben gesichert.');
+            }}
+          />
+          <p className="small muted">
+            Dienste eintragen, Notizen sammeln, die Predigt schreiben, proben, als Kanzelblatt drucken oder vom Tablet vortragen.
+          </p>
         </Tile>
         <Tile
           icon="phone"

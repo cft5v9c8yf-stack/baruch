@@ -3,9 +3,12 @@
  * Claude artifact alike. Routes:
  *   #/            Heute
  *   #/buecher     Bücher (?s=read)
- *   #/merkliste   Merkliste (unter Bücher, wie #/buecher?s=wish)
- *   #/dienste     Dienste (?s=gehalten | ?s=monat&m=2026-12)
- *   #/dienst/:id  Ein Dienst mit Notizen
+ *   #/merkliste   Merkliste (eigener Platz; mit Prediger unter Bücher, #/buecher?s=wish)
+ *   Mit Prediger (Mehr, hl:prediger):
+ *   #/dienste     Dienste (?s=gehalten | ?s=monat&m=2026-12 | ?s=reihen)
+ *   #/dienst/:id  Ein Dienst
+ *   #/notizen/:id Das Notizblatt eines Dienstes (#/notizen/reihe/:id: einer Reihe)
+ *   #/reihe/:id   Eine Predigtreihe
  *   #/predigt/:id Die Predigt schreiben
  *   #/vortrag/:id Vortragen
  *   #/druck/:id   Druckfassung
@@ -63,19 +66,22 @@ export function markMoved(): void {
   }
 }
 
-export type Section = 'buecher' | 'erkenntnisse' | 'heute' | 'dienste' | 'mehr';
+export type Section = 'buecher' | 'erkenntnisse' | 'heute' | 'merkliste' | 'dienste' | 'mehr';
 
-export function sectionOf(r: Route): Section | null {
+/** Where a page belongs in the bar; with the Prediger on the Merkliste is part of Bücher. */
+export function sectionOf(r: Route, prediger = false): Section | null {
   switch (r.parts[0]) {
     case undefined:
       return 'heute';
     case 'buecher':
       return 'buecher';
     case 'buch':
+      return !prediger && r.query.get('von') === 'merkliste' ? 'merkliste' : 'buecher';
     case 'merkliste':
-      return 'buecher';
+      return prediger ? 'buecher' : 'merkliste';
     case 'dienste':
     case 'dienst':
+    case 'reihe':
       return 'dienste';
     case 'erkenntnisse':
     case 'e':

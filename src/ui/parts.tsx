@@ -266,3 +266,16 @@ export function fileName(title: string, ext: string): string {
     .toLowerCase();
   return `${base || 'schreiber'}.${ext}`;
 }
+
+/** A switch with a line of explanation under its label (role switch, as on iOS). */
+export function Switch({ on, label, hint, onChange }: { on: boolean; label: string; hint?: string; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} className="sw" onClick={() => onChange(!on)}>
+      <span>
+        {label}
+        {hint && <small>{hint}</small>}
+      </span>
+      <span className="tg" aria-hidden="true" />
+    </button>
+  );
+}

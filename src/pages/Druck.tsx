@@ -136,7 +136,7 @@ export function Druck({ id }: { id: string }) {
           </div>
           <footer className="pd-foot">
             <span>{k.fuss}</span>
-            <span>{[dayLong(d.date), d.ort].filter(Boolean).join(' · ')}</span>
+            <span>{[d.date ? dayLong(d.date) : '', d.ort].filter(Boolean).join(' · ')}</span>
           </footer>
         </article>
       </div>

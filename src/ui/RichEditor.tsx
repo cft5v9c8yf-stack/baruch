@@ -1,0 +1,488 @@
+/**
+ * The big editor of the Prediger, for the notes sheet and for the sermon alike: a whole page,
+ * the tools above the keyboard as on the writing page of Schreiber, with the building blocks of
+ * the print layout. Beside it on the iPad (a sheet on the iPhone) can stand a pane, e.g. the
+ * passages of the notes: dragged into the text, or put in with „Einfügen“ where the caret was.
+ */
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { bodyIsEmpty, EMPTY_BODY, exec, formatsAt, leaveQuoteOnEnter, NO_FORMATS, normalizeBlocks, plainNewLine, toggleBible, toggleMark, toggleQuote, type Formats } from '../editor';
+import { outline, sanitizeSermon, sermonWords, type Teil } from '../prediger';
+import { insertBlocks, plainAfterBlock, sermonBlockAt, setSermonBlock, type SermonBlock } from '../sermonEditor';
+import { Icon } from './Icons';
+import { Sheet, toast } from './parts';
+import { useKeyboardInset } from './viewport';
+
+/** The type a passage carries while it is dragged (dataTransfer). */
+export const PASSAGE_TYPE = 'application/x-schreiber-passage';
+
+export interface EditorStats {
+  words: number;
+  teile: Teil[];
+  html: string;
+}
+
+export interface EditorApi {
+  /** Puts blocks (HTML) into the text after the block where the caret was last. */
+  insert: (html: string) => void;
+  /** Scrolls to the n-th part (0: before the first Abschnitt, if there is text there). */
+  scrollToTeil: (k: number) => void;
+}
+
+const WIDE = '(min-width: 1000px)';
+
+export function useWide(): boolean {
+  const [wide, setWide] = useState(() => window.matchMedia?.(WIDE).matches ?? false);
+  useEffect(() => {
+    const mq = window.matchMedia?.(WIDE);
+    if (!mq) return;
+    const on = () => setWide(mq.matches);
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
+  return wide;
+}
+
+export function RichEditor({
+  kind,
+  html,
+  save: store,
+  onClose,
+  top,
+  head,
+  placeholder,
+  label,
+  acts,
+  side,
+  sideLabel = 'Notizen',
+  right,
+  status,
+}: {
+  kind: 'predigt' | 'notizen';
+  /** The text to begin with. */
+  html: string;
+  save: (html: string) => Promise<void>;
+  /** After saving, when the page is left. */
+  onClose: () => void;
+  /** The line in the bar at the top. */
+  top: string;
+  /** Above the text: date, title, Bible text. */
+  head: ReactNode;
+  placeholder: string;
+  label: string;
+  /** More buttons in the bar at the top. */
+  acts?: (stats: EditorStats, save: () => Promise<void>) => ReactNode;
+  /** The pane at the left on the iPad, in a sheet on the iPhone. */
+  side?: (api: EditorApi, stats: EditorStats) => ReactNode;
+  sideLabel?: string;
+  /** The pane at the right on the iPad. */
+  right?: (api: EditorApi, stats: EditorStats) => ReactNode;
+  status: (stats: EditorStats) => ReactNode;
+}) {
+  const body = useRef<HTMLDivElement>(null);
+  const [focused, setFocused] = useState(false);
+  const [panel, setPanel] = useState(false);
+  const [fmt, setFmt] = useState<Formats>(NO_FORMATS);
+  const [block, setBlock] = useState<SermonBlock>('p');
+  const [empty, setEmpty] = useState(true);
+  const [stats, setStats] = useState<EditorStats>({ words: 0, teile: [], html: '' });
+  const [sideOpen, setSideOpen] = useState(false);
+  const [drop, setDrop] = useState<{ el: Element | null; before: boolean } | null>(null);
+  const wide = useWide();
+  const last = useRef<Range | null>(null);
+  const timer = useRef(0);
+  const inset = useKeyboardInset();
+
+  useLayoutEffect(() => {
+    if (!body.current) return;
+    body.current.innerHTML = html || EMPTY_BODY;
+    setEmpty(bodyIsEmpty(body.current));
+    setStats({ words: sermonWords(html), teile: outline(html), html });
+    try {
+      document.execCommand('defaultParagraphSeparator', false, 'p');
+    } catch {
+      // ignore
+    }
+    // Loaded once: what is typed here is newer than what the database sends back.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const save = useCallback(async () => {
+    window.clearTimeout(timer.current);
+    if (!body.current) return;
+    await store(body.current.innerHTML);
+  }, [store]);
+
+  const later = useCallback(() => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => void save(), 600);
+  }, [save]);
+
+  useEffect(() => {
+    const flush = () => void save();
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', flush);
+      flush();
+    };
+  }, [save]);
+
+  const refresh = useCallback(() => {
+    const root = body.current;
+    if (!root) return;
+    const sel = window.getSelection();
+    if (sel?.rangeCount && root.contains(sel.anchorNode)) last.current = sel.getRangeAt(0).cloneRange();
+    setFmt(formatsAt(root));
+    setBlock(sermonBlockAt(root));
+    setEmpty(bodyIsEmpty(root));
+    const h = root.innerHTML;
+    setStats({ words: sermonWords(h), teile: outline(h), html: h });
+  }, []);
+
+  useEffect(() => {
+    const on = () => refresh();
+    document.addEventListener('selectionchange', on);
+    return () => document.removeEventListener('selectionchange', on);
+  }, [refresh]);
+
+  function focusBody() {
+    const root = body.current;
+    if (!root) return;
+    root.focus({ preventScroll: true });
+    const sel = window.getSelection();
+    if (sel && (!sel.rangeCount || !root.contains(sel.anchorNode))) {
+      if (last.current && root.contains(last.current.startContainer)) {
+        sel.removeAllRanges();
+        sel.addRange(last.current);
+      } else {
+        const r = document.createRange();
+        r.selectNodeContents(root.lastElementChild ?? root);
+        r.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }
+    }
+  }
+
+  const run = (op: (root: HTMLDivElement) => void) => {
+    const root = body.current;
+    if (!root) return;
+    if (document.activeElement !== root) focusBody();
+    op(root);
+    normalizeBlocks(root);
+    if (!root.firstElementChild) root.innerHTML = EMPTY_BODY;
+    refresh();
+    later();
+  };
+
+  const put = (h: string, at: { range?: Range | null; block?: Element | null; before?: boolean }) => {
+    const root = body.current;
+    if (!root) return;
+    insertBlocks(root, sanitizeSermon(h), at);
+    normalizeBlocks(root);
+    refresh();
+    later();
+  };
+
+  const api: EditorApi = {
+    insert: (h) => {
+      put(h, { range: last.current });
+      setSideOpen(false);
+      toast('Eingefügt');
+    },
+    scrollToTeil: (k) => {
+      const root = body.current;
+      if (!root) return;
+      const hs = root.querySelectorAll(':scope > h2');
+      const lead = stats.teile[0]?.titel === 'Einstieg' && root.firstElementChild?.tagName !== 'H2';
+      const target = lead && k === 0 ? root.firstElementChild : hs[lead ? k - 1 : k];
+      target?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    },
+  };
+
+  /** The block under the finger or pointer while a passage is dragged: before or after it. */
+  const dropAt = (x: number, y: number): { el: Element | null; before: boolean } => {
+    const root = body.current!;
+    let el = document.elementFromPoint(x, y);
+    while (el && el.parentElement !== root) el = el.parentElement;
+    if (!el || !root.contains(el)) {
+      const first = root.firstElementChild;
+      if (first && y < first.getBoundingClientRect().top) return { el: first, before: true };
+      return { el: root.lastElementChild, before: false };
+    }
+    const r = el.getBoundingClientRect();
+    return { el, before: y < r.top + r.height / 2 };
+  };
+
+  const openPanel = () => {
+    const root = body.current;
+    if (!root) return;
+    const next = !panel;
+    setPanel(next);
+    root.inputMode = next ? 'none' : '';
+    root.blur();
+    focusBody();
+  };
+
+  const closeFully = () => {
+    setPanel(false);
+    if (body.current) body.current.inputMode = '';
+    (document.activeElement as HTMLElement | null)?.blur();
+  };
+
+  const leave = async () => {
+    await save();
+    onClose();
+  };
+
+  const tools = (focused || panel) && !sideOpen;
+  const hasSide = !!side;
+  const cls = ['wr', 'sermon-wr', kind === 'notizen' ? 'notes-wr' : '', wide && (side || right) ? 'wide' : '', wide && !side && !right ? 'roomy' : ''];
+
+  return (
+    <div className={cls.filter(Boolean).join(' ')}>
+      <div className="ed-top">
+        <button type="button" className="ibtn ed-x" aria-label="Schließen" onClick={() => void leave()}>
+          <Icon name="x" />
+        </button>
+        <button type="button" className="ed-book" onClick={() => void leave()}>
+          <span className="ed-book-t">{top}</span>
+        </button>
+        <span className="ed-acts">
+          {hasSide && !wide && (
+            <button type="button" className="ibtn" aria-label={sideLabel} onClick={() => setSideOpen(true)}>
+              <Icon name="notes" size={24} />
+            </button>
+          )}
+          {acts?.(stats, save)}
+          <button type="button" className="ibtn ed-ok" aria-label="Fertig" onClick={() => void leave()}>
+            <Icon name="check" size={32} />
+          </button>
+        </span>
+      </div>
+
+      <div className="sermon-grid">
+        {wide && side && <aside className="sermon-notes">{side(api, stats)}</aside>}
+        <div className="ed-page sermon-page" style={{ paddingBottom: tools ? inset + 140 + (panel ? 300 : 0) : 120 }}>
+          {head}
+          {empty && kind === 'predigt' && (
+            <div className="ghosts">
+              <button type="button" className="ghost" onPointerDown={(e) => e.preventDefault()} onClick={() => run((r) => setSermonBlock(r, 'h2'))}>
+                <span className="gh-h2">1</span>Abschnitt
+              </button>
+              {hasSide && (
+                <button type="button" className="ghost" onPointerDown={(e) => e.preventDefault()} onClick={() => (wide ? undefined : setSideOpen(true))}>
+                  <Icon name="notes" size={18} />
+                  {wide ? 'Aus den Notizen links herüberziehen' : 'Aus den Notizen'}
+                </button>
+              )}
+            </div>
+          )}
+          <div
+            ref={body}
+            className={`ed-body sermon${empty ? ' ph' : ''}${drop ? ' dropping' : ''}`}
+            contentEditable
+            suppressContentEditableWarning
+            role="textbox"
+            aria-multiline="true"
+            aria-label={label}
+            data-placeholder={placeholder}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setTimeout(() => setFocused(!!document.activeElement && (document.activeElement === body.current || !!document.activeElement.closest('.ed-tools'))), 0)}
+            onInput={(e) => {
+              const root = body.current;
+              if (root) {
+                if ((e.nativeEvent as InputEvent).inputType === 'insertParagraph') plainNewLine(root);
+                normalizeBlocks(root);
+              }
+              refresh();
+              later();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey && body.current && (leaveQuoteOnEnter(body.current) || plainAfterBlock(body.current))) {
+                e.preventDefault();
+                refresh();
+                later();
+              }
+            }}
+            onPaste={(e) => {
+              e.preventDefault();
+              exec('insertText', e.clipboardData.getData('text/plain'));
+            }}
+            onDragOver={(e) => {
+              if (!e.dataTransfer.types.includes(PASSAGE_TYPE)) return;
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'copy';
+              const at = dropAt(e.clientX, e.clientY);
+              if (at.el !== drop?.el || at.before !== drop?.before) setDrop(at);
+            }}
+            onDragLeave={(e) => {
+              if (!body.current?.contains(e.relatedTarget as Node)) setDrop(null);
+            }}
+            onDrop={(e) => {
+              const h = e.dataTransfer.getData(PASSAGE_TYPE);
+              if (!h) return;
+              e.preventDefault();
+              const at = dropAt(e.clientX, e.clientY);
+              setDrop(null);
+              put(h, { block: at.el, before: at.before });
+            }}
+          />
+          {drop?.el && <DropLine el={drop.el} before={drop.before} />}
+        </div>
+        {wide && right && <aside className="sermon-outline">{right(api, stats)}</aside>}
+      </div>
+
+      {!tools && <div className="sermon-status">{status(stats)}</div>}
+
+      {tools && (
+        <div className="ed-tools" style={{ bottom: panel ? 0 : inset }}>
+          <div className="tbar" role="toolbar" aria-label="Werkzeuge" onPointerDown={(e) => e.preventDefault()}>
+            <Tb label="Textstil" on={panel} onClick={openPanel}>
+              <span className="aa">Aa</span>
+            </Tb>
+            <span className="sep" />
+            <Tb label="Fett" on={fmt.bold} onClick={() => run(() => exec('bold'))}>
+              <b className="gl">F</b>
+            </Tb>
+            <Tb label="Kursiv" on={fmt.italic} onClick={() => run(() => exec('italic'))}>
+              <i className="gl">K</i>
+            </Tb>
+            <Tb label="Textmarker" on={fmt.mark} onClick={() => run(toggleMark)} gold>
+              <Icon name="marker" size={22} />
+            </Tb>
+            <span className="sep" />
+            <Tb label="Kernsatz" on={block === 'kern'} onClick={() => run((r) => setSermonBlock(r, 'kern'))} gold>
+              <Icon name="kern" size={22} />
+            </Tb>
+            <Tb label="Bibelstelle" on={fmt.bib} onClick={() => run(toggleBible)}>
+              <span className="cross">†</span>
+            </Tb>
+            {hasSide && !wide && (
+              <Tb label={sideLabel} onClick={() => setSideOpen(true)}>
+                <Icon name="notes" size={22} />
+              </Tb>
+            )}
+            <Tb label="Tastatur ausblenden" end onClick={closeFully}>
+              <Icon name="kbd" size={22} />
+            </Tb>
+          </div>
+          {panel && (
+            <div className="panel" onPointerDown={(e) => e.preventDefault()}>
+              <div className="pn-head">
+                <b>Textstil</b>
+                <button type="button" className="ibtn round" aria-label="Textstil schließen" onClick={openPanel}>
+                  <Icon name="x" size={18} />
+                </button>
+              </div>
+              <div className="styles sermon-styles">
+                <button type="button" className={`st s-h2${block === 'h2' ? ' on' : ''}`} onClick={() => run((r) => setSermonBlock(r, 'h2'))}>
+                  {kind === 'notizen' ? 'Überschrift' : 'Abschnitt'}
+                </button>
+                <button type="button" className={`st s-h3${block === 'h3' ? ' on' : ''}`} onClick={() => run((r) => setSermonBlock(r, 'h3'))}>
+                  Unterpunkt
+                </button>
+                <button type="button" className={`st${block === 'p' ? ' on' : ''}`} onClick={() => run((r) => setSermonBlock(r, 'p'))}>
+                  Text
+                </button>
+                <button type="button" className={`st s-h4${block === 'h4' ? ' on' : ''}`} onClick={() => run((r) => setSermonBlock(r, 'h4'))}>
+                  Anwendung
+                </button>
+                <button type="button" className={`st s-leit${block === 'leit' ? ' on' : ''}`} onClick={() => run((r) => setSermonBlock(r, 'leit'))}>
+                  Leitsatz
+                </button>
+                <button type="button" className={`st s-kern${block === 'kern' ? ' on' : ''}`} onClick={() => run((r) => setSermonBlock(r, 'kern'))}>
+                  Kernsatz
+                </button>
+                <button type="button" className={`st q${block === 'quote' ? ' on' : ''}`} onClick={() => run((r) => toggleQuote(r))}>
+                  Zitat
+                </button>
+              </div>
+              <div className="pn-row">
+                <div className="grp4">
+                  <Pb label="Fett" on={fmt.bold} onClick={() => run(() => exec('bold'))}>
+                    <b className="gl">F</b>
+                  </Pb>
+                  <Pb label="Kursiv" on={fmt.italic} onClick={() => run(() => exec('italic'))}>
+                    <i className="gl">K</i>
+                  </Pb>
+                  <Pb label="Unterstrichen" on={fmt.underline} onClick={() => run(() => exec('underline'))}>
+                    <u className="gl">U</u>
+                  </Pb>
+                  <Pb label="Textmarker" on={fmt.mark} onClick={() => run(toggleMark)} gold>
+                    <Icon name="marker" size={22} />
+                  </Pb>
+                </div>
+              </div>
+              <div className="pn-row">
+                <div className="grp4">
+                  <Pb label="Aufzählung" on={block === 'ul'} onClick={() => run(() => exec('insertUnorderedList'))}>
+                    <Icon name="list" size={22} />
+                  </Pb>
+                  <Pb label="Nummern" on={block === 'ol'} onClick={() => run(() => exec('insertOrderedList'))}>
+                    <Icon name="olist" size={22} />
+                  </Pb>
+                </div>
+                <div className="grp4">
+                  <Pb label="Einrücken" onClick={() => run(() => exec('indent'))}>
+                    <Icon name="indent" size={22} />
+                  </Pb>
+                  <Pb label="Ausrücken" onClick={() => run(() => exec('outdent'))}>
+                    <Icon name="outdent" size={22} />
+                  </Pb>
+                </div>
+              </div>
+              <div className="pn-row">
+                <div className="grp4">
+                  <Pb label="Bibelstelle" on={fmt.bib} onClick={() => run(toggleBible)} txt>
+                    <span className="cross">†</span>Bibelstelle
+                  </Pb>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {sideOpen && side && !wide && (
+        <Sheet title={sideLabel} onClose={() => setSideOpen(false)}>
+          <div className="sheet-notes">{side(api, stats)}</div>
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+/** A line where the dragged passage will go. */
+function DropLine({ el, before }: { el: Element; before: boolean }) {
+  const page = el.closest('.ed-page');
+  if (!page) return null;
+  const r = el.getBoundingClientRect();
+  const p = page.getBoundingClientRect();
+  const y = (before ? r.top : r.bottom) - p.top;
+  return <i className="drop-line" style={{ top: y, left: r.left - p.left, width: r.width }} aria-hidden="true" />;
+}
+
+/** The title grows with its lines, from the first render on. */
+export function fitTitle(el: HTMLTextAreaElement | null) {
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = `${el.scrollHeight}px`;
+}
+
+function Tb({ label, on, gold, end, onClick, children }: { label: string; on?: boolean; gold?: boolean; end?: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" className={`tb${on ? ' on' : ''}${gold ? ' gold' : ''}${end ? ' end' : ''}`} aria-label={label} aria-pressed={on} onClick={onClick}>
+      {children}
+    </button>
+  );
+}
+
+function Pb({ label, on, gold, txt, onClick, children }: { label: string; on?: boolean; gold?: boolean; txt?: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" className={`pb${on ? ' on' : ''}${gold ? ' mk' : ''}${txt ? ' txt' : ''}`} aria-label={txt ? undefined : label} aria-pressed={on} onClick={onClick}>
+      {children}
+    </button>
+  );
+}

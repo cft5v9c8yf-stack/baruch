@@ -3,13 +3,13 @@ import Dexie, { liveQuery, type Table } from 'dexie';
 import { useEffect, useState } from 'react';
 import { cleanInk, trimInk, type Ink } from './ink';
 import { BACKUP_FORMAT, newId, pages, type Backup, type Book, type BookStatus, type Insight } from './model';
-import { ART_MINUTEN, sanitizeSermon, type Dienst, type DienstArt, type Gehalten, type Notiz, type NotizArt } from './prediger';
+import { alteNotizenHtml, sanitizeSermon, type AlteNotiz, type Dienst, type DienstArt, type Gehalten, type Probe, type Reihe } from './prediger';
 
 export class LesenDB extends Dexie {
   books!: Table<Book, string>;
   insights!: Table<Insight, string>;
   dienste!: Table<Dienst, string>;
-  notizen!: Table<Notiz, string>;
+  reihen!: Table<Reihe, string>;
 
   // Never renamed: otherwise the app no longer finds its entries. The working title stays as the
   // name, so entries already made remain. The preview keeps its entries in a database of its own.
@@ -24,6 +24,21 @@ export class LesenDB extends Dexie {
       dienste: 'id, date, updatedAt',
       notizen: 'id, dienstId, createdAt, updatedAt',
     });
+    // Notizblatt and Predigtreihen (16.12.2026): the note cards of a service become its notes sheet.
+    this.version(3)
+      .stores({ dienste: 'id, date, reiheId, updatedAt', reihen: 'id, updatedAt' })
+      .upgrade(async (tx) => {
+        const cards = (await tx.table('notizen').toArray()) as AlteNotiz[];
+        await tx
+          .table('dienste')
+          .toCollection()
+          .modify((d: Dienst & { minuten?: number }) => {
+            const mine = cards.filter((n) => n.dienstId === d.id);
+            d.notizen = sanitizeSermon((d.notizen ?? '') + alteNotizenHtml(mine));
+            delete d.minuten;
+          });
+      });
+    this.version(4).stores({ notizen: null });
   }
 }
 
@@ -102,25 +117,41 @@ export async function deleteInsight(id: string): Promise<void> {
 
 /* ------------------------------------------------------------------ Prediger */
 
-export type DienstInput = Pick<Dienst, 'art' | 'date' | 'time' | 'ort' | 'text' | 'titel' | 'minuten' | 'lieder' | 'absprache'>;
+export type DienstInput = Pick<Dienst, 'art' | 'date' | 'time' | 'ort' | 'text' | 'titel' | 'lieder' | 'absprache'> & { reiheId?: string };
 
 export function emptyDienst(art: DienstArt = 'predigt', date = ''): DienstInput {
-  return { art, date, time: art === 'bibelstunde' ? '19:30' : '10:00', ort: '', text: '', titel: '', minuten: ART_MINUTEN[art], lieder: '', absprache: '' };
+  return { art, date, time: art === 'bibelstunde' ? '19:30' : '10:00', ort: '', text: '', titel: '', lieder: '', absprache: '' };
 }
 
 export async function addDienst(input: DienstInput): Promise<Dienst> {
   const t = now();
-  const d: Dienst = { id: newId(), ...input, html: '', createdAt: t, updatedAt: t };
+  const d: Dienst = { id: newId(), ...input, notizen: '', html: '', createdAt: t, updatedAt: t };
+  if (!d.reiheId) delete d.reiheId;
   await db.dienste.add(d);
   return d;
 }
 
 export async function updateDienst(id: string, patch: Partial<DienstInput>): Promise<void> {
-  await db.dienste.update(id, { ...patch, updatedAt: now() });
+  const d = await db.dienste.get(id);
+  if (!d) return;
+  const next: Dienst = { ...d, ...patch, updatedAt: now() };
+  if (!next.reiheId) delete next.reiheId;
+  await db.dienste.put(next);
 }
 
 export async function saveSermon(id: string, html: string): Promise<void> {
   await db.dienste.update(id, { html: sanitizeSermon(html), updatedAt: now() });
+}
+
+/** The notes sheet of a service, or of a series (reihe: true). */
+export async function saveNotizen(id: string, html: string, reihe = false): Promise<void> {
+  const patch = { notizen: sanitizeSermon(html), updatedAt: now() };
+  if (reihe) await db.reihen.update(id, patch);
+  else await db.dienste.update(id, patch);
+}
+
+export async function setProbe(id: string, probe: Probe): Promise<void> {
+  await db.dienste.update(id, { probe, updatedAt: now() });
 }
 
 export async function setGehalten(id: string, gehalten: Gehalten | undefined): Promise<void> {
@@ -133,27 +164,34 @@ export async function setGehalten(id: string, gehalten: Gehalten | undefined): P
 }
 
 export async function deleteDienst(id: string): Promise<void> {
-  await db.transaction('rw', db.dienste, db.notizen, async () => {
-    // The notes stay, as ideas for later.
-    await db.notizen.where('dienstId').equals(id).modify({ dienstId: '', teil: '' });
-    await db.dienste.delete(id);
-  });
+  await db.dienste.delete(id);
 }
 
-export async function addNotiz(input: { dienstId: string; art: NotizArt; text: string; teil?: string; gesprochen?: boolean }): Promise<Notiz> {
+export async function addReihe(input: { titel: string; text: string }): Promise<Reihe> {
   const t = now();
-  const n: Notiz = { id: newId(), dienstId: input.dienstId, art: input.art, text: input.text.trim(), teil: input.teil ?? '', used: false, createdAt: t, updatedAt: t };
-  if (input.gesprochen) n.gesprochen = true;
-  await db.notizen.add(n);
-  return n;
+  const r: Reihe = { id: newId(), titel: input.titel.trim(), text: input.text.trim(), notizen: '', createdAt: t, updatedAt: t };
+  await db.reihen.add(r);
+  return r;
 }
 
-export async function updateNotiz(id: string, patch: Partial<Pick<Notiz, 'art' | 'text' | 'teil' | 'used' | 'dienstId'>>): Promise<void> {
-  await db.notizen.update(id, { ...patch, updatedAt: now() });
+export async function updateReihe(id: string, patch: Partial<Pick<Reihe, 'titel' | 'text'>>): Promise<void> {
+  await db.reihen.update(id, { ...patch, updatedAt: now() });
 }
 
-export async function deleteNotiz(id: string): Promise<void> {
-  await db.notizen.delete(id);
+/** The series goes; its sermons stay, as services of their own (those without a day are deleted with it only if empty). */
+export async function deleteReihe(id: string): Promise<void> {
+  await db.transaction('rw', db.dienste, db.reihen, async () => {
+    const parts = await db.dienste.where('reiheId').equals(id).toArray();
+    for (const d of parts) {
+      const blank = !d.date && !d.html.trim() && !d.notizen.trim();
+      if (blank) await db.dienste.delete(d.id);
+      else {
+        const { reiheId: _drop, ...rest } = d;
+        await db.dienste.put({ ...rest, updatedAt: now() });
+      }
+    }
+    await db.reihen.delete(id);
+  });
 }
 
 export async function exportBackup(): Promise<Backup> {
@@ -164,7 +202,7 @@ export async function exportBackup(): Promise<Backup> {
     books: await db.books.toArray(),
     insights: await db.insights.toArray(),
     dienste: await db.dienste.toArray(),
-    notizen: await db.notizen.toArray(),
+    reihen: await db.reihen.toArray(),
   };
 }
 
@@ -173,17 +211,21 @@ export async function importBackup(b: Backup): Promise<{ books: number; insights
   let books = 0;
   let insights = 0;
   let dienste = 0;
-  await db.transaction('rw', [db.books, db.insights, db.dienste, db.notizen], async () => {
+  await db.transaction('rw', [db.books, db.insights, db.dienste, db.reihen], async () => {
+    // Note cards of the first build come along into the notes sheet of their service.
+    const cards = (b.notizen ?? []) as AlteNotiz[];
     for (const x of b.dienste ?? []) {
       const old = await db.dienste.get(x.id);
       if (!old || old.updatedAt < x.updatedAt) {
-        await db.dienste.put({ ...x, html: sanitizeSermon(x.html ?? '') });
+        const { minuten: _m, ...rest } = x as Dienst & { minuten?: number };
+        const notes = (x.notizen ?? '') + alteNotizenHtml(cards.filter((n) => n.dienstId === x.id));
+        await db.dienste.put({ ...rest, html: sanitizeSermon(x.html ?? ''), notizen: sanitizeSermon(notes) });
         dienste++;
       }
     }
-    for (const x of b.notizen ?? []) {
-      const old = await db.notizen.get(x.id);
-      if (!old || old.updatedAt < x.updatedAt) await db.notizen.put(x);
+    for (const x of b.reihen ?? []) {
+      const old = await db.reihen.get(x.id);
+      if (!old || old.updatedAt < x.updatedAt) await db.reihen.put({ ...x, notizen: sanitizeSermon(x.notizen ?? '') });
     }
     for (const x of b.books) {
       const old = await db.books.get(x.id);
@@ -206,8 +248,8 @@ export async function importBackup(b: Backup): Promise<{ books: number; insights
 }
 
 export async function deleteAll(): Promise<void> {
-  await db.transaction('rw', [db.books, db.insights, db.dienste, db.notizen], async () => {
-    await db.notizen.clear();
+  await db.transaction('rw', [db.books, db.insights, db.dienste, db.reihen], async () => {
+    await db.reihen.clear();
     await db.dienste.clear();
     await db.insights.clear();
     await db.books.clear();

@@ -7,8 +7,8 @@ import {
   dienstName,
   feast,
   fmtMinSec,
-  minutesFor,
-  outline,
+  passages,
+  reihenfolge,
   sermonMarkdown,
   sermonWords,
   whenLabel,
@@ -16,12 +16,11 @@ import {
 } from '../prediger';
 import { back, go } from '../router';
 import { Icon } from '../ui/Icons';
-import { NotizAdd, NotizGroups } from '../ui/notizen';
 import { ActionSheet, Head, saveFile, toast } from '../ui/parts';
-import { DienstForm, predigerName, Steps } from '../ui/prediger';
+import { DienstForm, predigerName, Steps, umfang } from '../ui/prediger';
 
 export function sermonBasename(d: DienstT): string {
-  return `${shortDate(`${d.date}T12:00:00`)}_${safeName(d.titel || d.text || ART_LABEL[d.art]) || 'Predigt'}`;
+  return `${d.date ? shortDate(`${d.date}T12:00:00`) : 'Reihe'}_${safeName(d.titel || d.text || ART_LABEL[d.art]) || 'Predigt'}`;
 }
 
 /** Markdown in the conventions of „Predigt drucken“, as a file for Claude (or anyone). */
@@ -34,25 +33,18 @@ export async function exportMarkdown(d: DienstT): Promise<void> {
   await saveFile(`${sermonBasename(d)}.md`, head + sermonMarkdown(d));
 }
 
-/** One service: when, where, which text; the state of the preparation; the notes; the way to the sermon. */
+/** One service: when, where, which text; the way from the notes to the sermon, to paper or to the pulpit. */
 export function Dienst({ id }: { id: string }) {
   const d = useLive(() => db.dienste.get(id), [id]);
-  const notes = useLive(() => db.notizen.where('dienstId').equals(id === 'ideen' ? '' : id).toArray(), [id]);
   const all = useLive(() => db.dienste.toArray(), []);
+  const reihe = useLive(async () => {
+    const x = await db.dienste.get(id);
+    return x?.reiheId ? ((await db.reihen.get(x.reiheId)) ?? null) : null;
+  }, [id]);
   const [edit, setEdit] = useState(false);
   const [menu, setMenu] = useState(false);
   const [exp, setExp] = useState(false);
-  const [adding, setAdding] = useState(false);
 
-  if (id === 'ideen') {
-    return (
-      <>
-        <Head title="Für später" line="Notizen, die noch zu keinem Dienst gehören" backTo={() => back('/dienste')} />
-        <NotizAdd dienstId="" />
-        {notes && <NotizGroups notes={notes} teile={[]} />}
-      </>
-    );
-  }
   if (d === undefined && all) {
     // gone (deleted elsewhere)
     if (!all.some((x) => x.id === id)) {
@@ -60,22 +52,25 @@ export function Dienst({ id }: { id: string }) {
       return null;
     }
   }
-  if (!d || !notes) return null;
+  if (!d || reihe === undefined) return null;
 
-  const teile = outline(d.html).map((t) => t.titel);
   const words = sermonWords(d.html);
   const f = feast(d.date);
   const norm = (s: string) => s.toLocaleLowerCase('de').replace(/\s+/g, '').replace(/[–-]/g, '-');
   const frueher = d.text
-    ? (all ?? []).filter((x) => x.id !== d.id && x.text && norm(x.text) === norm(d.text) && x.date < d.date).sort((a, b) => b.date.localeCompare(a.date))
+    ? (all ?? []).filter((x) => x.id !== d.id && x.date && x.text && norm(x.text) === norm(d.text) && x.date < d.date).sort((a, b) => b.date.localeCompare(a.date))
     : [];
-  const line = [f, `${dayLong(d.date)}${d.time ? `, ${d.time} Uhr` : ''}`, d.ort].filter(Boolean).join(' · ');
+  const line = [f, d.date ? `${dayLong(d.date)}${d.time ? `, ${d.time} Uhr` : ''}` : 'Noch ohne Tag', d.ort].filter(Boolean).join(' · ');
+  const reiheTeile = reihe ? (all ?? []).filter((x) => x.reiheId === reihe.id) : [];
+  const nr = reihe ? reihenfolge(reiheTeile).findIndex((x) => x.id === d.id) + 1 : 0;
+  const notes = passages(d.notizen).slice(0, 3);
+  const size = umfang(d);
 
   return (
     <>
       <Head
         title={ART_LABEL[d.art]}
-        backTo={() => back('/dienste')}
+        backTo={() => back(reihe && !d.date ? `/reihe/${reihe.id}` : '/dienste')}
         actions={
           <button type="button" className="ibtn muted-i" aria-label="Mehr" onClick={() => setMenu(true)}>
             <Icon name="dots" size={26} />
@@ -84,17 +79,62 @@ export function Dienst({ id }: { id: string }) {
       />
       <div className="dh">
         <p className="dh-line">
-          <span className="dh-when">{whenLabel(d.date)}</span> · {line}
+          {d.date && (
+            <>
+              <span className="dh-when">{whenLabel(d.date)}</span> ·{' '}
+            </>
+          )}
+          {line}
         </p>
         <h2 className="dh-title">{dienstName(d)}</h2>
         {d.text && d.titel && <p className="bible-ref dh-text">{d.text}</p>}
-        <Steps d={d} notes={notes.length} />
+        {reihe && (
+          <button type="button" className="dh-reihe" onClick={() => go(`/reihe/${reihe.id}`)}>
+            <Icon name="list" size={16} /> Teil {nr} der Reihe „{reihe.titel || reihe.text}“
+          </button>
+        )}
+        <Steps d={d} />
+      </div>
+
+      <button type="button" className="card nb" onClick={() => go(`/notizen/${d.id}`)}>
+        <span className="nb-head">
+          <Icon name="notes" size={22} />
+          <b>Notizen</b>
+          <Icon name="chev" size={20} className="chev" />
+        </span>
+        {notes.length ? (
+          <span className="nb-text">
+            {notes.map((p, i) => (
+              <span key={i} className={p.heading ? 'nb-h' : ''}>
+                {p.text}
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span className="nb-empty">Alles, was dir zum Text einfällt, auf einem großen Blatt.</span>
+        )}
+      </button>
+
+      <div className="btnrow">
+        <button type="button" className="btn primary" onClick={() => go(`/predigt/${d.id}`)}>
+          <Icon name="compose" size={20} /> {words ? 'Predigt öffnen' : 'Predigt schreiben'}
+        </button>
+      </div>
+      {size && <p className="dh-size">{size}</p>}
+      <div className="btnrow three">
+        <button type="button" className="btn" onClick={() => go(`/kanzel/${d.id}`)} disabled={!words}>
+          <Icon name="print" size={20} /> Drucken
+        </button>
+        <button type="button" className="btn accent" disabled={!words} onClick={() => go(`/vortrag/${d.id}`)}>
+          <Icon name="play" size={18} /> Vortragen
+        </button>
+        <button type="button" className="btn" onClick={() => setExp(true)} disabled={!words}>
+          <Icon name="exp" size={20} /> Teilen
+        </button>
+      </div>
+
+      {(d.lieder.trim() || d.absprache.trim()) && (
         <dl className="kv">
-          <dt>Dauer</dt>
-          <dd>
-            {d.minuten} Min. geplant
-            {words > 0 && ` · etwa ${minutesFor(words)} geschrieben`}
-          </dd>
           {d.lieder.trim() && (
             <>
               <dt>Lieder</dt>
@@ -108,36 +148,15 @@ export function Dienst({ id }: { id: string }) {
             </>
           )}
         </dl>
-        <div className="btnrow">
-          <button type="button" className="btn primary" onClick={() => go(`/predigt/${d.id}`)}>
-            {words ? 'Predigt öffnen' : 'Predigt schreiben'}
-          </button>
-          <button type="button" className="btn accent" disabled={!words} onClick={() => go(`/vortrag/${d.id}`)}>
-            <Icon name="play" size={18} /> Vortrag
-          </button>
-        </div>
-        <div className="btnrow">
-          <button type="button" className="btn" onClick={() => setExp(true)} disabled={!words}>
-            <Icon name="exp" size={20} /> Exportieren
-          </button>
-          <button type="button" className="btn" onClick={() => go(`/kanzel/${d.id}`)} disabled={!words}>
-            <Icon name="print" size={20} /> Kanzelblatt
-          </button>
-        </div>
-      </div>
+      )}
 
-      {d.gehalten && <GehaltenBox d={d} />}
-
-      <div className="sec">
-        <h2 className="lbl">Notizen{notes.length ? ` ${notes.length}` : ''}</h2>
-        {!adding && (
-          <button type="button" className="all" onClick={() => setAdding(true)}>
-            + Notiz
-          </button>
-        )}
-      </div>
-      {(adding || !notes.length) && <NotizAdd dienstId={d.id} autoFocus={adding} onDone={() => setAdding(false)} />}
-      <NotizGroups notes={notes} teile={teile} />
+      {d.gehalten && (
+        <p className="held-box badge-done">
+          <Icon name="tick" size={16} /> Gehalten {dayLong(d.gehalten.at.slice(0, 10))}
+          {d.ort ? ` · ${d.ort}` : ''}
+          {d.gehalten.sek ? ` · ${fmtMinSec(d.gehalten.sek)}` : ''}
+        </p>
+      )}
 
       {frueher.length > 0 && (
         <>
@@ -168,19 +187,19 @@ export function Dienst({ id }: { id: string }) {
             { label: 'Bearbeiten', icon: 'edit', run: () => setEdit(true) },
             d.gehalten
               ? { label: 'Doch nicht gehalten', icon: 'undo', run: () => void setGehalten(d.id, undefined) }
-              : { label: 'Als gehalten eintragen', icon: 'tick', run: () => void setGehalten(d.id, { at: new Date().toISOString(), teile: [] }) },
+              : { label: 'Als gehalten eintragen', icon: 'tick', run: () => void setGehalten(d.id, { at: new Date().toISOString() }) },
             {
               label: 'Dienst löschen',
               icon: 'del',
-              danger: 'Der Dienst und seine Predigt werden gelöscht. Die Notizen bleiben unter „Für später“.',
-              run: () => void deleteDienst(d.id).then(() => go('/dienste', true)),
+              danger: 'Der Dienst mit seinen Notizen und seiner Predigt wird gelöscht.',
+              run: () => void deleteDienst(d.id).then(() => go(reihe ? `/reihe/${reihe.id}` : '/dienste', true)),
             },
           ]}
         />
       )}
       {exp && (
         <ActionSheet
-          title="Exportieren"
+          title="Drucken und teilen"
           onClose={() => setExp(false)}
           actions={[
             { label: 'Kanzelblatt (A5, fürs Ringbuch)', icon: 'print', run: () => go(`/kanzel/${d.id}`) },
@@ -199,42 +218,5 @@ export function Dienst({ id }: { id: string }) {
         />
       )}
     </>
-  );
-}
-
-/** After the service: how long each part took, against what was written. */
-function GehaltenBox({ d }: { d: DienstT }) {
-  const g = d.gehalten!;
-  const total = g.teile.reduce((s, t) => s + t.sek, 0);
-  const plan = new Map(outline(d.html).map((t) => [t.titel, minutesFor(t.words) * 60]));
-  const max = Math.max(1, ...g.teile.map((t) => Math.max(t.sek, plan.get(t.titel) ?? 0)));
-  return (
-    <section className="held-box">
-      <p className="badge-done">
-        <Icon name="tick" size={16} /> Gehalten {dayLong(g.at.slice(0, 10))}
-        {d.ort ? ` · ${d.ort}` : ''}
-      </p>
-      {total > 0 && (
-        <>
-          <p className="held-sum">
-            <b>{Math.round(total / 60)} Min.</b> · geplant {d.minuten}
-          </p>
-          {g.teile.map((t) => {
-            const p = plan.get(t.titel) ?? 0;
-            return (
-              <div key={t.titel} className="segbar">
-                <span className="t">{t.titel}</span>
-                <span className="bb">
-                  <i style={{ width: `${(t.sek / max) * 100}%` }} />
-                  {p > 0 && <b style={{ left: `${(p / max) * 100}%` }} />}
-                </span>
-                <span className="m">{fmtMinSec(t.sek)}</span>
-              </div>
-            );
-          })}
-          <p className="hint left">Der Strich zeigt, was das Geschriebene etwa braucht.</p>
-        </>
-      )}
-    </section>
   );
 }

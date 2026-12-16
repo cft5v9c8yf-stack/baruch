@@ -71,9 +71,9 @@ Bilder: `k1.png` (drei Seiten), `k2.png` (Einstellungen in der App und „2 auf 
 - Der Vortrag bekommt die Ansicht „Blätter“ aus demselben Umbruch: links die Seite, auf der man ist, rechts schon die nächste.
 
 **Schritte, in dieser Reihenfolge**
-1. **Kanzelblatt A5**: gebaut am 16.12.2026. Zeitmarken vorerst geschätzt; aus der Probe kommen sie mit Schritt 2.
-2. **Die Probe zählt**: Zeiten der letzten Probe sichern, daraus Zeitmarken im Kanzelblatt und in der Gliederung. Das Pause-Zeichen im Editor.
-3. **Vortrag**: Ansicht „Blätter“, Fortschritt im Text neben der Zeit, „+1:20“ beim Überziehen, Uhrzeit oder verbleibende Zeit wählbar.
+1. **Kanzelblatt A5**: gebaut am 16.12.2026.
+2. **Die Probe zählt**: gebaut am 16.12.2026, schlichter als hier zuerst gedacht. Andreas: „Diese Zeitangaben bräuchte man jetzt nicht. Beim Proben einfach einen Timer parallel laufen lassen.“ Also keine geplante Dauer, keine Zeitmarken, keine Zeiten je Teil: eine Uhr bei der Probe, am Ende die geprobte Zeit neben der geschätzten, gesichert am Dienst.
+3. **Vortrag**: Ansicht „Blätter“, Fortschritt im Text neben der Zeit.
 4. **Kernaussage und Gliederung**: das Feld „Kernaussage in einem Satz“, ganze Teile verschieben, Teile einklappen.
 5. Später, wenn gewünscht: Vorlagen für Predigt, Andacht und Bibelstunde; ein Register der gepredigten Texte; .ics für den Gerätekalender; Gesetz und Evangelium.
 

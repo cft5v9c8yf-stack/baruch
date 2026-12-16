@@ -7,7 +7,7 @@ import { blockHtml, measurer } from '../kanzel/measure';
 import { dayShort, feast, type Dienst } from '../prediger';
 import { back } from '../router';
 import { Icon } from '../ui/Icons';
-import { Segmented } from '../ui/parts';
+import { Segmented, Switch } from '../ui/parts';
 import { predigerName } from '../ui/prediger';
 import { druckKopf } from './Druck';
 
@@ -17,10 +17,9 @@ interface Prefs {
   size: Size;
   papier: 'a5' | 'a4';
   loch: boolean;
-  zeit: boolean;
   ablauf: boolean;
 }
-const DEFAULT: Prefs = { size: '15', papier: 'a5', loch: true, zeit: true, ablauf: false };
+const DEFAULT: Prefs = { size: '15', papier: 'a5', loch: true, ablauf: false };
 function loadPrefs(): Prefs {
   try {
     return { ...DEFAULT, ...(JSON.parse(localStorage.getItem(PREFS) ?? '{}') as Partial<Prefs>) };
@@ -41,18 +40,6 @@ async function fontsReady(): Promise<void> {
   } catch {
     // measure with what is there
   }
-}
-
-function Switch({ on, label, hint, onChange }: { on: boolean; label: string; hint: string; onChange: (v: boolean) => void }) {
-  return (
-    <button type="button" role="switch" aria-checked={on} className="kz-sw" onClick={() => onChange(!on)}>
-      <span>
-        {label}
-        <small>{hint}</small>
-      </span>
-      <span className="tg" aria-hidden="true" />
-    </button>
-  );
 }
 
 interface Laid {
@@ -126,10 +113,10 @@ export function Kanzel({ id }: { id: string }) {
   const total = (laid?.pages.length ?? 0) + (laid?.ablauf ? 1 : 0);
   const pageEls: JSX.Element[] = [];
   if (laid) {
-    if (laid.ablauf) pageEls.push(<AblaufPage key="ab" d={d} k={k} teile={src.teile} minutes={src.minutes} zeit={prefs.zeit} total={total} next={laid.pages[0]?.blocks[0]} />);
+    if (laid.ablauf) pageEls.push(<AblaufPage key="ab" d={d} k={k} teile={src.teile} total={total} next={laid.pages[0]?.blocks[0]} />);
     laid.pages.forEach((p, i) =>
       pageEls.push(
-        <SheetPage key={i} d={d} page={p} nr={i + 1 + (laid.ablauf ? 1 : 0)} total={total} first={i === 0 && !laid.ablauf} teile={src.teile} fuss={k.fuss} zeit={prefs.zeit} />,
+        <SheetPage key={i} d={d} page={p} nr={i + 1 + (laid.ablauf ? 1 : 0)} total={total} first={i === 0 && !laid.ablauf} teile={src.teile} fuss={k.fuss} />,
       ),
     );
   }
@@ -178,14 +165,13 @@ export function Kanzel({ id }: { id: string }) {
             onChange={(papier) => setPrefs({ ...prefs, papier })}
           />
           <Switch on={prefs.loch} label="Lochrand fürs Ringbuch" hint="links 6 mm mehr Rand" onChange={(loch) => setPrefs({ ...prefs, loch })} />
-          <Switch on={prefs.zeit} label="Zeitmarken am Rand" hint="wann ein Teil beginnt, geschätzt mit 120 Wörtern je Minute" onChange={(zeit) => setPrefs({ ...prefs, zeit })} />
           <Switch on={prefs.ablauf} label="Erste Seite mit Ablauf" hint="Lieder, Absprachen, Gliederung" onChange={(ablauf) => setPrefs({ ...prefs, ablauf })} />
         </div>
       </div>
       <p className="kz-sum">
         {laid ? (
           <>
-            <b>{total} Seiten A5</b> · etwa {src.minutes} Min.
+            <b>{total} Seiten A5</b> · geschätzt {src.minutes} Min.
             {prefs.papier === 'a4' && ` · ${Math.ceil(total / 2)} Blätter A4 quer. Stapel schneiden, den rechten unter den linken legen: die Seiten liegen in Folge.`}
             {prefs.papier === 'a5' && ' · einseitig drucken, Druckfenster auf A5 und 100 % stellen.'}
           </>
@@ -221,7 +207,6 @@ function SheetPage({
   first,
   teile,
   fuss,
-  zeit,
 }: {
   d: Dienst;
   page: KPage;
@@ -230,15 +215,9 @@ function SheetPage({
   first: boolean;
   teile: KTeil[];
   fuss: string;
-  zeit: boolean;
 }) {
-  const head = first ? [feast(d.date), dayShort(d.date), d.ort].filter(Boolean).join(' · ') : (teile[page.teil]?.label ?? '');
-  const html = page.blocks
-    .map((b) => {
-      const h = blockHtml(b);
-      return zeit && b.kind === 'h2' && b.min !== undefined ? h.replace('<h2>', `<h2><span class="kz-tm">≈ ${b.min}′</span>`) : h;
-    })
-    .join('');
+  const head = first ? [feast(d.date), d.date ? dayShort(d.date) : '', d.ort].filter(Boolean).join(' · ') : (teile[page.teil]?.label ?? '');
+  const html = page.blocks.map(blockHtml).join('');
   return (
     <section className="kz-page" aria-label={`Seite ${nr} von ${total}`}>
       <Holes />
@@ -262,20 +241,16 @@ function AblaufPage({
   d,
   k,
   teile,
-  minutes,
-  zeit,
   total,
   next,
 }: {
   d: Dienst;
   k: { titel: string; unter: string; fuss: string };
   teile: KTeil[];
-  minutes: number;
-  zeit: boolean;
   total: number;
   next?: KBlock;
 }) {
-  const when = [feast(d.date), dayShort(d.date), d.time ? `${d.time} Uhr` : '', d.ort].filter(Boolean).join(' · ');
+  const when = [feast(d.date), d.date ? dayShort(d.date) : '', d.time ? `${d.time} Uhr` : '', d.ort].filter(Boolean).join(' · ');
   return (
     <section className="kz-page" aria-label={`Seite 1 von ${total}: Ablauf`}>
       <Holes />
@@ -312,13 +287,11 @@ function AblaufPage({
               <div className="r" key={i}>
                 <span className="l">{i === 0 ? 'Gliederung' : ''}</span>
                 <span className="v">{t.label}</span>
-                {zeit && <span className="t">{t.min}′</span>}
               </div>
             ))}
             <div className="r">
               <span className="l" />
               <span className="v">Amen</span>
-              {zeit && <span className="t">{minutes}′</span>}
             </div>
           </div>
         )}

@@ -90,28 +90,19 @@ export function plainAfterBlock(root: HTMLElement): boolean {
   return true;
 }
 
-/** Puts a note into the text after the block of the given place (or at the end): a quote as a quote, else a paragraph. */
-export function insertNote(root: HTMLElement, text: string, asQuote: boolean, at: Range | null): void {
-  const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-  if (!lines.length) return;
-  const make = (t: string) => {
-    const p = document.createElement('p');
-    p.textContent = t;
-    return p;
-  };
-  let node: HTMLElement;
-  if (asQuote) {
-    node = document.createElement('blockquote');
-    lines.forEach((l) => node.appendChild(make(l.replace(/^[„"“]|[“"”]$/g, ''))));
-  } else {
-    node = document.createElement('div');
-    lines.forEach((l) => node.appendChild(make(l)));
-  }
-  const top = at && root.contains(at.startContainer) ? topBlock(at.startContainer, root) : null;
-  // An empty line the caret is in is filled, not left standing.
+/**
+ * Puts blocks of the notes sheet (already sanitized HTML) into the text: before or after the
+ * given block, or after the block of the place given, or at the end. An empty line there is filled.
+ */
+export function insertBlocks(root: HTMLElement, html: string, at: { range?: Range | null; block?: Element | null; before?: boolean }): void {
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  const nodes = Array.from(t.content.children) as HTMLElement[];
+  if (!nodes.length) return;
+  const top = at.block && at.block.parentElement === root ? (at.block as HTMLElement) : at.range && root.contains(at.range.startContainer) ? topBlock(at.range.startContainer, root) : null;
   const empty = top && top.tagName === 'P' && !top.className && !top.textContent?.replace(/​/g, '').trim();
-  const nodes = node.tagName === 'DIV' ? Array.from(node.children) : [node];
   if (top && empty) top.replaceWith(...nodes);
+  else if (top && at.before) top.before(...nodes);
   else if (top) top.after(...nodes);
   else root.append(...nodes);
   const last = nodes[nodes.length - 1];
@@ -120,5 +111,5 @@ export function insertNote(root: HTMLElement, text: string, asQuote: boolean, at
   r.collapse(false);
   window.getSelection()?.removeAllRanges();
   window.getSelection()?.addRange(r);
-  last.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  last.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
 }

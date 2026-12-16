@@ -1,5 +1,5 @@
 /**
- * Prediger: Dienste (Predigt, Andacht, Bibelstunde), ihre Notizen und das Manuskript.
+ * Prediger: Dienste (Predigt, Andacht, Bibelstunde), ihr Notizblatt, das Manuskript, Predigtreihen.
  * Pure helpers only (no database). The manuscript is HTML with the building blocks of
  * the print layout of „Predigt drucken“: h2 Abschnitt, h3 Unterpunkt, h4 Anwendung,
  * p.leit Leitsatz, p.kern Kernsatz, blockquote Zitat, span.bib Bibelstelle.
@@ -11,14 +11,22 @@ export type DienstArt = 'predigt' | 'andacht' | 'bibelstunde';
 export interface Gehalten {
   /** When the talk began (ISO). */
   at: string;
-  /** Seconds per part of the sermon, in order: the title of the part and how long it took. */
-  teile: { titel: string; sek: number }[];
+  /** How long it took, in seconds (0 when only marked as held). */
+  sek?: number;
+  /** Older entries: seconds per part. Kept, no longer shown. */
+  teile?: { titel: string; sek: number }[];
+}
+
+/** The last rehearsal: when and how long, against the time the words take. */
+export interface Probe {
+  at: string;
+  sek: number;
 }
 
 export interface Dienst {
   id: string;
   art: DienstArt;
-  /** YYYY-MM-DD */
+  /** YYYY-MM-DD, or '' for a sermon of a series not yet given a day. */
   date: string;
   /** HH:MM or '' */
   time: string;
@@ -28,49 +36,58 @@ export interface Dienst {
   text: string;
   /** Title of the sermon. */
   titel: string;
-  /** Planned length in minutes. */
-  minuten: number;
   lieder: string;
   absprache: string;
+  /** The notes sheet: everything that comes to mind about the text (sanitizeSermon). */
+  notizen: string;
   /** The manuscript (sanitizeSermon). */
   html: string;
+  /** The series it belongs to. */
+  reiheId?: string;
+  probe?: Probe;
   gehalten?: Gehalten;
   createdAt: string;
   updatedAt: string;
 }
 
-export type NotizArt = 'gedanke' | 'exegese' | 'erlebt' | 'zitat' | 'frage';
-
-export interface Notiz {
+/** A series of sermons: a book of the Bible, a theme; with notes of its own for all its parts. */
+export interface Reihe {
   id: string;
-  /** '' for an idea not yet tied to a Dienst („Gesammelt für später“). */
-  dienstId: string;
-  art: NotizArt;
+  titel: string;
+  /** What it goes through, e.g. „Philipperbrief“. */
   text: string;
-  /** The Abschnitt it belongs to (its heading), '' while not placed. */
-  teil: string;
-  /** Taken into the sermon. */
-  used: boolean;
-  /** Spoken, then written down by the recognition. */
-  gesprochen?: boolean;
+  /** Notes for the whole series (sanitizeSermon). */
+  notizen: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/** A note card of the first build (16.12.2026, never released): read once to move it into the notes sheet. */
+export interface AlteNotiz {
+  dienstId: string;
+  art: string;
+  text: string;
+  createdAt: string;
+}
+
+/** Old note cards as blocks of the notes sheet: a quote as a quote, the rest as paragraphs. */
+export function alteNotizenHtml(list: AlteNotiz[]): string {
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return [...list]
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .map((n) => {
+      const lines = n.text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) return '';
+      const ps = lines.map((l) => `<p>${esc(l)}</p>`).join('');
+      return n.art === 'zitat' ? `<blockquote>${ps}</blockquote>` : ps;
+    })
+    .join('');
 }
 
 export const ART_LABEL: Record<DienstArt, string> = {
   predigt: 'Predigt',
   andacht: 'Andacht',
   bibelstunde: 'Bibelstunde',
-};
-
-export const ART_MINUTEN: Record<DienstArt, number> = { predigt: 20, andacht: 8, bibelstunde: 45 };
-
-export const NOTIZ_LABEL: Record<NotizArt, string> = {
-  gedanke: 'Gedanke',
-  exegese: 'Exegese',
-  erlebt: 'Erlebt',
-  zitat: 'Zitat',
-  frage: 'Frage',
 };
 
 /* ------------------------------------------------------------------ Tage */
@@ -92,12 +109,14 @@ export function fromIso(day: string): Date {
 
 /** „So 20. Dez.“ */
 export function dayShort(day: string): string {
+  if (!day) return 'ohne Tag';
   const d = fromIso(day);
   return `${WD_SHORT[d.getDay()]} ${d.getDate()}. ${MON_SHORT[d.getMonth()]}`;
 }
 
 /** „Sonntag, 20. Dezember“ (with the year when it is not this year). */
 export function dayLong(day: string, now = new Date()): string {
+  if (!day) return 'Noch ohne Tag';
   const d = fromIso(day);
   const y = d.getFullYear() !== now.getFullYear() ? ` ${d.getFullYear()}` : '';
   return `${WD_LONG[d.getDay()]}, ${d.getDate()}. ${MONTHS[d.getMonth()]}${y}`;
@@ -115,6 +134,7 @@ export function daysUntil(day: string, now = new Date()): number {
 
 /** „heute“, „morgen“, „in 4 Tagen“, else the short day. */
 export function whenLabel(day: string, now = new Date()): string {
+  if (!day) return 'ohne Tag';
   const n = daysUntil(day, now);
   if (n === 0) return 'heute';
   if (n === 1) return 'morgen';
@@ -126,9 +146,16 @@ export function whenLabel(day: string, now = new Date()): string {
 export function splitDienste(list: Dienst[], now = new Date()): { vor: Dienst[]; gehalten: Dienst[] } {
   const today = isoDay(now);
   const key = (d: Dienst) => `${d.date} ${d.time || '99:99'}`;
+  // A sermon of a series without a day yet stands only in its series.
+  list = list.filter((d) => d.date);
   const vor = list.filter((d) => d.date >= today && !d.gehalten).sort((a, b) => key(a).localeCompare(key(b)));
   const gehalten = list.filter((d) => d.date < today || d.gehalten).sort((a, b) => key(b).localeCompare(key(a)));
   return { vor, gehalten };
+}
+
+/** The sermons of a series in order: by day, those without a day after them in the order entered. */
+export function reihenfolge(list: Dienst[]): Dienst[] {
+  return [...list].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.createdAt.localeCompare(b.createdAt));
 }
 
 /** Groups by month in the order given: „Januar“, with the year when it is not this year. */
@@ -223,6 +250,7 @@ function feasts(y: number): Map<string, string> {
 
 /** The name of the feast or Sunday of the church year on that day, if any. */
 export function feast(day: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
   return feasts(Number(day.slice(0, 4))).get(day) ?? null;
 }
 
@@ -449,6 +477,40 @@ export function outline(html: string): Teil[] {
 
 export function sermonWords(html: string): number {
   return wordCount(parse(html).textContent ?? '');
+}
+
+/** A piece of the notes sheet, to be taken into the sermon whole. */
+export interface Passage {
+  /** The block as HTML (sanitized with the sheet). */
+  html: string;
+  /** Its text, for the card and to see whether it is in the sermon already. */
+  text: string;
+  /** A heading of the sheet: shown as a label, taken like any passage. */
+  heading: boolean;
+}
+
+const flat = (t: string) => t.replace(/\s+/g, ' ').trim();
+
+/** The notes sheet in pieces: every block at the top (paragraph, list, quote, heading) is a passage. */
+export function passages(html: string): Passage[] {
+  const out: Passage[] = [];
+  for (const el of Array.from(parse(html).children)) {
+    const text = flat(el.textContent ?? '');
+    if (!text) continue;
+    out.push({ html: el.outerHTML, text, heading: /^H[2-4]$/.test(el.tagName) });
+  }
+  return out;
+}
+
+/** Whether a passage stands in the sermon already (its text, spaces aside). */
+export function passageUsed(p: Passage, sermonText: string): boolean {
+  const t = flat(p.text);
+  return t.length > 0 && flat(sermonText).includes(t);
+}
+
+/** The plain text of a sermon, for passageUsed. */
+export function sermonPlain(html: string): string {
+  return flat(parse(html).textContent ?? '');
 }
 
 /** A block of the sermon as shown in the talk: one paragraph, heading or list each. */

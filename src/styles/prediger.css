@@ -431,185 +431,285 @@
   color: var(--done);
   font: 600 0.85rem var(--sans);
 }
-.held-sum {
-  font: 400 0.95rem var(--sans);
-  margin: 12px 0 8px;
-}
-.segbar {
-  display: grid;
-  grid-template-columns: minmax(0, 9em) 1fr auto;
-  align-items: center;
-  gap: 10px;
-  margin-top: 6px;
-  font: 400 0.88rem var(--sans);
-}
-.segbar .t {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.segbar .bb {
-  position: relative;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--warm-soft);
-}
-.segbar .bb i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 4px;
-  background: var(--done);
-}
-.segbar .bb b,
-.dur-bar b {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--ink);
-}
-.segbar .m {
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
 .hint.left {
   text-align: left;
 }
 
-/* ------------------------------------------------ notes */
-.nadd {
-  margin-top: 8px;
-  padding: 12px;
-  background: var(--sheet);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-card);
-}
-.nadd-arts {
+/* ------------------------------------------------ the notes sheet as a card, a series */
+.seg.s4 {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-.nk {
-  appearance: none;
-  border: 1.5px solid var(--rule);
-  background: var(--paper);
-  color: var(--ink);
-  font: 600 0.82rem var(--sans);
-  padding: 6px 11px;
-  border-radius: 999px;
-  cursor: pointer;
-}
-.nk[aria-pressed='true'] {
-  border-color: var(--nk);
-  background: var(--nk-soft);
-  color: var(--nk);
-}
-.nadd .in.ta {
   width: 100%;
-  background: var(--paper);
 }
-.nadd-row {
-  display: flex;
-  gap: 10px;
-  margin-top: 10px;
-}
-.nadd-row .btn {
+.seg.s4 button {
   flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  padding: 6px 2px;
+  white-space: nowrap;
+  font-size: 0.86rem;
 }
-.btn.mic.on {
-  background: var(--accent-soft);
-  border-color: var(--sky);
-  color: var(--sky);
-}
-/* The kinds of note: a quiet colour each, never red. */
-.gedanke {
-  --nk: var(--accent);
-  --nk-soft: var(--accent-soft);
-}
-.exegese {
-  --nk: var(--sky);
-  --nk-soft: var(--accent-soft);
-}
-.erlebt {
-  --nk: var(--done);
-  --nk-soft: var(--done-soft);
-}
-.zitat {
-  --nk: var(--gold);
-  --nk-soft: var(--gold-soft);
-}
-.frage {
-  --nk: var(--half);
-  --nk-soft: var(--half-soft);
-}
-.ngrp {
-  font: 600 0.85rem var(--sans);
-  color: var(--link);
-  margin: 18px 0 8px;
-}
-.nt {
-  position: relative;
-  background: var(--sheet);
-  border: 1px solid var(--rule);
+.held-box.badge-done {
+  display: flex;
+  padding: 10px 14px;
   border-radius: 12px;
-  margin-top: 8px;
+  background: var(--done-soft);
+  border: 0;
 }
-.nt.used {
-  opacity: 0.6;
-}
-.nt-main {
+.dh-reihe {
   appearance: none;
   border: 0;
   background: none;
+  padding: 4px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 0.88rem var(--sans);
+  color: var(--link);
+  cursor: pointer;
+  text-align: left;
+}
+.nb {
+  appearance: none;
+  display: block;
   width: 100%;
   text-align: left;
   font: inherit;
-  color: inherit;
-  padding: 10px 12px 12px;
+  color: var(--ink);
+  padding: 14px 16px 16px;
+  margin-top: 18px;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }
-.nt-k {
+.nb-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--icon-gold);
+}
+.nb-head b {
+  flex: 1;
+  font: 600 1.05rem var(--sans);
+  color: var(--ink);
+}
+.nb-head .chev {
+  color: var(--muted);
+}
+.nb-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 8px;
+  font: 400 0.98rem/1.5 var(--serif);
+  color: var(--ink-soft, var(--ink));
+}
+.nb-text span + span::before {
+  content: ' · ';
+  color: var(--muted);
+}
+.nb-text .nb-h {
+  font-weight: 600;
+  color: var(--accent);
+}
+.nb-empty {
+  display: block;
+  margin-top: 6px;
+  font: 400 0.92rem/1.45 var(--sans);
+  color: var(--muted);
+}
+.dh-size {
+  margin: 8px 2px 0;
+  text-align: center;
+  font: 400 0.85rem var(--sans);
+  color: var(--muted);
+}
+.btnrow.three .btn {
+  padding-left: 6px;
+  padding-right: 6px;
+  gap: 6px;
+}
+.dr-nr small {
+  text-transform: none;
+}
+.rh .br-tx small {
+  white-space: normal;
+}
+
+/* ------------------------------------------------ passages of the notes beside the sermon */
+.pg-head {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: 8px;
-  font: 400 0.78rem var(--sans);
-  color: var(--muted);
-  padding-right: 80px;
 }
-.nk-l {
-  font: 600 0.72rem var(--sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--nk);
+.pg-head .lbl {
+  margin: 6px 0 0;
 }
-.nt-k i {
-  font-style: normal;
+.sheet-notes .pg-head .lbl {
+  visibility: hidden;
 }
-.nt-t {
-  font: 400 1rem/1.5 var(--serif);
-  white-space: pre-line;
+.pg-open {
+  font: 600 0.88rem var(--sans);
+  white-space: nowrap;
 }
-.nt-ins {
+.ed-go {
+  appearance: none;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+  border-radius: 999px;
+  padding: 6px 12px;
+  margin-right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 0.85rem var(--sans);
+  color: var(--link);
+  cursor: pointer;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .ed-go {
+    border: 0;
+    background: none;
+    padding: 6px;
+    margin: 0;
+  }
+  .ed-go span {
+    display: none;
+  }
+}
+.pg-seg {
+  margin-top: 10px;
+}
+.pg-hint {
+  margin: 10px 0 4px;
+}
+.pg-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pg-item {
+  position: relative;
+  color: var(--ink);
+  margin-top: 8px;
+  padding: 8px 10px 6px 26px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  cursor: grab;
+  -webkit-user-drag: element;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pg-item:active {
+  cursor: grabbing;
+}
+.pg-item.used {
+  background: transparent;
+}
+.pg-item.used .pg-body {
+  opacity: 0.55;
+}
+.pg-grip {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  left: 6px;
+  top: 10px;
+  color: var(--muted);
+  opacity: 0.6;
+}
+.pg-body {
+  font: 400 0.95rem/1.45 var(--serif);
+  overflow-wrap: break-word;
+}
+.pg-body > * {
+  margin: 0;
+}
+.pg-body ul,
+.pg-body ol {
+  padding-left: 1.2em;
+}
+.pg-body blockquote {
+  border-left: 3px solid var(--rose-gold);
+  padding-left: 10px;
+  font-style: italic;
+}
+.pg-body h2,
+.pg-body h3,
+.pg-body h4 {
+  font: 600 1rem/1.3 var(--serif);
+  color: var(--accent);
+}
+.pg-h {
+  background: transparent;
+  border-style: dashed;
+}
+.pg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 28px;
+}
+.pg-used {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 0.78rem var(--sans);
+  color: var(--done);
+}
+.pg-ins {
   appearance: none;
   border: 0;
   background: none;
-  padding: 6px 10px;
-  min-height: 32px;
+  padding: 4px 2px 4px 10px;
   font: 600 0.82rem var(--sans);
   color: var(--link);
   cursor: pointer;
+}
+
+/* Where a dragged passage will go. */
+.sermon-page {
+  position: relative;
+}
+.drop-line {
+  position: absolute;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: var(--sky);
+  pointer-events: none;
+}
+.ed-body.dropping {
+  caret-color: transparent;
+}
+.umfang {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+/* The notes sheet: a big page to write on, on the iPad with larger type. */
+.notes-title {
+  font: 600 1.7rem/1.22 var(--serif);
+}
+@media (min-width: 700px) {
+  .notes-wr .ed-body {
+    font-size: 1.22rem;
+    line-height: 1.66;
+    min-height: 65vh;
+  }
+}
+@media (min-width: 1000px) {
+  .wr.sermon-wr.roomy {
+    max-width: 900px;
+  }
+  .sermon-wr.roomy .sermon-page {
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+    margin-top: 14px;
+    padding-left: 48px;
+    padding-right: 48px;
+  }
 }
 
 /* ------------------------------------------------ the sermon in the editor */
@@ -796,7 +896,8 @@
   --vt-now: rgba(63, 182, 230, 0.1);
   position: fixed;
   inset: 0;
-  z-index: 50;
+  /* Over the bar at the bottom, under the sheets (40): the end of the talk is asked in one. */
+  z-index: 39;
   background: var(--vt-bg);
   color: var(--vt-ink);
   display: flex;
@@ -909,30 +1010,69 @@
   gap: 12px;
   font-variant-numeric: tabular-nums;
 }
-.vt-line {
-  width: 110px;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--vt-rule);
-  overflow: hidden;
-}
-.vt-line i {
-  display: block;
-  height: 100%;
-  background: var(--vt-mid);
-}
-.vt-time.late .vt-line i {
-  background: var(--vt-sky);
-}
-.vt-time.late .vt-el {
-  color: var(--vt-sky);
-}
 .vt-el {
-  font: 600 1rem var(--sans);
+  appearance: none;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: 600 1.35rem var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--vt-ink);
+  cursor: pointer;
+}
+.vt-el:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.vt-el:not(:disabled) {
+  border-color: var(--vt-rule);
+}
+.vt-el.paused {
+  color: var(--vt-gold);
+  border-color: var(--vt-gold);
+}
+.vt-est {
+  font: 400 0.85rem var(--sans);
   color: var(--vt-mid);
 }
+.vt-probe {
+  display: inline-block;
+  font: 600 0.72rem var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vt-gold);
+  border: 1px solid var(--vt-gold);
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-right: 10px;
+  vertical-align: 1px;
+}
+.vt-go {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.vt-go .btn:not(.primary) {
+  background: transparent;
+  color: var(--vt-ink);
+  border-color: var(--vt-rule);
+}
+.vt-go + .vt-hint {
+  margin-top: 14px;
+}
+.vt-result {
+  font: 400 1rem var(--sans);
+  margin: 0 0 12px;
+}
+.vt-result b {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  margin-right: 4px;
+}
 .vt-clock {
-  font: 600 1.35rem var(--sans);
+  font: 400 1rem var(--sans);
+  color: var(--vt-mid);
 }
 .vt-sub {
   display: flex;
@@ -1047,8 +1187,8 @@ h3.vb {
   .vt-pane {
     padding: 16px 54px 0 14px;
   }
-  .vt-line {
-    width: 54px;
+  .vt-est {
+    display: none;
   }
   .vt-title {
     display: none;
@@ -1109,4 +1249,55 @@ h3.vb {
   background: var(--vt-now);
   color: var(--vt-ink);
   box-shadow: inset 0 0 0 1.5px var(--vt-sky);
+}
+
+/* A switch, as in the settings of iOS: Kanzelblatt and Mehr. */
+.sw {
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  text-align: left;
+  font: 400 1rem var(--sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+.sw small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-top: 1px;
+}
+.sw .tg {
+  flex: none;
+  width: 46px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--rule);
+  position: relative;
+  transition: background 0.2s;
+}
+.sw .tg::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: left 0.2s;
+}
+.sw[aria-checked='true'] .tg {
+  background: var(--done);
+}
+.sw[aria-checked='true'] .tg::after {
+  left: 21px;
 }

@@ -5,6 +5,7 @@ import { go, type Route } from '../router';
 import { BookForm, BookRow } from '../ui/cards';
 import { Icon } from '../ui/Icons';
 import { Head, SearchAction, Segmented } from '../ui/parts';
+import { usePrediger } from '../predigerFlag';
 
 /** The three states of a book, as the switch on a book's own page shows them. */
 export const STATUS_OPTIONS: { value: BookStatus; label: string }[] = [
@@ -13,17 +14,22 @@ export const STATUS_OPTIONS: { value: BookStatus; label: string }[] = [
   { value: 'read', label: 'Gelesen' },
 ];
 
-/** Since the Prediger (16.12.2026) the Merkliste stands here; its place in the bar went to Dienste. */
-const SHELF: { value: BookStatus; label: string }[] = [
+/** With the Prediger on, the Merkliste stands here: its place in the bar goes to Dienste. */
+const SHELF3: { value: BookStatus; label: string }[] = [
   { value: 'reading', label: 'Ich lese gerade' },
   { value: 'wish', label: 'Merkliste' },
+  { value: 'read', label: 'Gelesen' },
+];
+const SHELF2: { value: BookStatus; label: string }[] = [
+  { value: 'reading', label: 'Ich lese gerade' },
   { value: 'read', label: 'Gelesen' },
 ];
 
 /** Your books: what you are reading, what you want to read, what you have read. */
 export function Buecher({ route, wish = false }: { route: Route; wish?: boolean }) {
+  const prediger = usePrediger();
   const q = route.query.get('s');
-  const status: BookStatus = wish || q === 'wish' ? 'wish' : q === 'read' ? 'read' : 'reading';
+  const status: BookStatus = prediger && (wish || q === 'wish') ? 'wish' : q === 'read' ? 'read' : 'reading';
   const books = useLive(() => db.books.toArray());
   const [adding, setAdding] = useState(false);
   if (!books) return null;
@@ -35,10 +41,10 @@ export function Buecher({ route, wish = false }: { route: Route; wish?: boolean 
       <Head title="Bücher" line={formatLong(new Date())} actions={<SearchAction />} />
       <Segmented
         label="Stand"
-        options={SHELF}
+        options={prediger ? SHELF3 : SHELF2}
         value={status}
         onChange={(v) => go(v === 'reading' ? '/buecher' : `/buecher?s=${v}`, true)}
-        className="s3"
+        className={prediger ? 's3' : 's2'}
       />
       {status === 'wish' ? (
         <MerklisteBody books={books} />
@@ -79,6 +85,18 @@ export function Buecher({ route, wish = false }: { route: Route; wish?: boolean 
         </>
       )}
       {adding && <BookForm initialStatus="reading" onClose={() => setAdding(false)} />}
+    </>
+  );
+}
+
+/** The Merkliste in its own place in the bar, as long as the Prediger is off. */
+export function Merkliste() {
+  const books = useLive(() => db.books.toArray());
+  if (!books) return null;
+  return (
+    <>
+      <Head title="Merkliste" line={formatLong(new Date())} actions={<SearchAction />} />
+      <MerklisteBody books={books} />
     </>
   );
 }

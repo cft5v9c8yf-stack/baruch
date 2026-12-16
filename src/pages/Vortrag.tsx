@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { db, setGehalten, useLive } from '../db';
-import { dienstName, fmtMinSec, talkBlocks } from '../prediger';
+import { db, setGehalten, setProbe, useLive } from '../db';
+import { dienstName, fmtMinSec, minutesFor, sermonWords, talkBlocks } from '../prediger';
 import { back, go } from '../router';
 import { Icon } from '../ui/Icons';
 import { Segmented, Sheet } from '../ui/parts';
@@ -64,21 +64,24 @@ function useWakeLock(on: boolean): boolean {
 const clock = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 /**
- * Preaching from the tablet: the whole sermon in large type, the paragraph you are at bright,
- * what is said dim. A tap on the right (or a pedal, an arrow key) goes on, on the left back.
- * At the top the clock and the time against the plan; at the side the parts to jump to.
+ * Preaching from the tablet, or rehearsing: the whole sermon in large type, the paragraph you
+ * are at bright, what is said dim. A tap on the right (or a pedal, an arrow key) goes on, on the
+ * left back. At the top a timer runs, the time the words take beside it; no plan to keep to.
+ * A rehearsal can be paused (a tap on the timer) and its time is kept on the service.
  */
 export function Vortrag({ id }: { id: string }) {
   const d = useLive(() => db.dienste.get(id), [id]);
   const [prefs, setPrefsState] = useState(loadPrefs);
   const [phase, setPhase] = useState<'start' | 'talk'>('start');
+  const [probe, setProbeMode] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [cur, setCur] = useState(0);
   const [now, setNow] = useState(() => new Date());
   const [ending, setEnding] = useState(false);
   const started = useRef(0);
-  const teilSek = useRef<number[]>([]);
-  const teilStart = useRef(0);
-  const curTeil = useRef(0);
+  /** Seconds before the last pause; since when it runs again (0 while paused). */
+  const acc = useRef(0);
+  const since = useRef(0);
   const blockEls = useRef<(HTMLElement | null)[]>([]);
   const pane = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
@@ -97,21 +100,12 @@ export function Vortrag({ id }: { id: string }) {
     return () => window.clearInterval(t);
   }, []);
 
-  /** Time spent in the part left is added to it. */
-  const switchTeil = useCallback((next: number) => {
-    const t = Date.now();
-    teilSek.current[curTeil.current] = (teilSek.current[curTeil.current] ?? 0) + (t - teilStart.current) / 1000;
-    curTeil.current = next;
-    teilStart.current = t;
-  }, []);
-
   const goTo = useCallback(
     (k: number) => {
       const n = Math.max(0, Math.min(blocks.length - 1, k));
       setCur(n);
-      if (blocks[n] && blocks[n].teil !== curTeil.current) switchTeil(blocks[n].teil);
     },
-    [blocks, switchTeil],
+    [blocks],
   );
 
   // The paragraph you are at stands in the upper third.
@@ -120,7 +114,7 @@ export function Vortrag({ id }: { id: string }) {
     const el = blockEls.current[cur];
     const box = pane.current;
     if (!el || !box) return;
-    box.scrollTo({ top: el.offsetTop - box.clientHeight * 0.28, behavior: 'smooth' });
+    box.scrollTo?.({ top: el.offsetTop - box.clientHeight * 0.28, behavior: 'smooth' });
   }, [cur, phase, prefs.size]);
 
   useEffect(() => {
@@ -140,28 +134,40 @@ export function Vortrag({ id }: { id: string }) {
 
   if (!d) return null;
 
-  const begin = () => {
+  const words = sermonWords(d.html);
+  const est = minutesFor(words);
+  const elapsed = () => acc.current + (since.current ? (Date.now() - since.current) / 1000 : 0);
+
+  const begin = (asProbe: boolean) => {
     started.current = Date.now();
-    teilStart.current = started.current;
-    teilSek.current = [];
-    curTeil.current = blocks[0]?.teil ?? 0;
+    since.current = started.current;
+    acc.current = 0;
+    setProbeMode(asProbe);
+    setPaused(false);
     setCur(0);
     setPhase('talk');
   };
 
+  const pause = () => {
+    if (!probe) return;
+    if (since.current) {
+      acc.current = elapsed();
+      since.current = 0;
+      setPaused(true);
+    } else {
+      since.current = Date.now();
+      setPaused(false);
+    }
+  };
+
   const finish = async (keep: boolean) => {
+    const sek = Math.round(elapsed());
     if (keep && started.current) {
-      switchTeil(curTeil.current);
-      await setGehalten(d.id, {
-        at: new Date(started.current).toISOString(),
-        teile: teile.map((titel, k) => ({ titel, sek: Math.round(teilSek.current[k] ?? 0) })),
-      });
+      if (probe) await setProbe(d.id, { at: new Date(started.current).toISOString(), sek });
+      else await setGehalten(d.id, { at: new Date(started.current).toISOString(), sek });
     }
     go(`/dienst/${d.id}`, true);
   };
-
-  const plan = d.minuten * 60;
-  const endPlan = new Date((started.current || now.getTime()) + plan * 1000);
 
   if (phase === 'start') {
     return (
@@ -170,11 +176,12 @@ export function Vortrag({ id }: { id: string }) {
           <Icon name="x" />
         </button>
         <div className="vt-card">
-          <p className="vt-kicker">Vortrag</p>
+          <p className="vt-kicker">Vortragen</p>
           <h1>{dienstName(d)}</h1>
           {d.text && <p className="bible-ref">{d.text}</p>}
           <p className="vt-plan">
-            {d.minuten} Min. geplant · Ende etwa {clock(endPlan)}
+            {words.toLocaleString('de')} Wörter · geschätzt {est} Min.
+            {d.probe && <> · zuletzt geprobt {fmtMinSec(d.probe.sek)}</>}
           </p>
           <p className="fl">Schrift</p>
           <div className="vt-size">
@@ -197,17 +204,21 @@ export function Vortrag({ id }: { id: string }) {
             className="s2"
           />
           <p className="vt-hint">Tipp: Schalte vorher den Fokus „Nicht stören“ ein. Weiter geht es mit einem Tipp rechts, zurück links, oder mit einem Pedal.</p>
-          <button type="button" className="btn primary wide" onClick={begin} disabled={!blocks.length}>
-            <Icon name="play" size={20} /> Beginnen
-          </button>
+          <div className="vt-go">
+            <button type="button" className="btn" onClick={() => begin(true)} disabled={!blocks.length}>
+              <Icon name="timer" size={20} /> Probe
+            </button>
+            <button type="button" className="btn primary" onClick={() => begin(false)} disabled={!blocks.length}>
+              <Icon name="play" size={20} /> Predigen
+            </button>
+          </div>
+          <p className="vt-hint">Bei der Probe läuft eine Uhr mit; ein Tipp auf die Uhr hält sie an. Am Ende steht die geprobte Zeit neben der geschätzten.</p>
         </div>
       </div>
     );
   }
 
-  const el = (Date.now() - started.current) / 1000;
-  const left = plan - el;
-  const frac = Math.min(1, el / Math.max(1, plan));
+  const el = elapsed();
   const curT = blocks[cur]?.teil ?? 0;
 
   return (
@@ -216,12 +227,22 @@ export function Vortrag({ id }: { id: string }) {
         <button type="button" className="vt-end" onClick={() => setEnding(true)}>
           Beenden
         </button>
-        <span className="vt-title">{dienstName(d)}</span>
-        <span className={`vt-time${left < 120 ? ' late' : ''}`}>
-          <span className="vt-line">
-            <i style={{ width: `${frac * 100}%` }} />
-          </span>
-          <span className="vt-el">{fmtMinSec(el)}</span>
+        <span className="vt-title">
+          {probe && <span className="vt-probe">Probe</span>}
+          {dienstName(d)}
+        </span>
+        <span className="vt-time">
+          <button
+            type="button"
+            className={`vt-el${paused ? ' paused' : ''}`}
+            aria-label={probe ? (paused ? 'Uhr weiterlaufen lassen' : 'Uhr anhalten') : 'Vergangene Zeit'}
+            onClick={pause}
+            disabled={!probe}
+          >
+            {paused ? 'Pause ' : ''}
+            {fmtMinSec(el)}
+          </button>
+          <span className="vt-est">geschätzt {est} Min.</span>
           <b className="vt-clock">{clock(now)}</b>
         </span>
       </header>
@@ -229,10 +250,7 @@ export function Vortrag({ id }: { id: string }) {
         <span>
           {teile[curT]} · Teil {curT + 1} von {teile.length}
         </span>
-        <span>
-          Ende geplant {clock(endPlan)}
-          {!awake && ' · Bildschirm kann ausgehen'}
-        </span>
+        <span>{!awake && 'Bildschirm kann ausgehen'}</span>
       </p>
       <div
         ref={pane}
@@ -297,19 +315,22 @@ export function Vortrag({ id }: { id: string }) {
         ))}
       </nav>
       {ending && (
-        <Sheet title="Predigt beenden?" onClose={() => setEnding(false)}>
+        <Sheet title={probe ? 'Probe beenden?' : 'Predigt beenden?'} onClose={() => setEnding(false)}>
+          <p className="vt-result">
+            <b>{fmtMinSec(el)}</b> {probe ? 'geprobt' : 'gepredigt'} · geschätzt {est} Min.
+          </p>
           <div className="acts-list">
             <button type="button" className="act-row" onClick={() => void finish(true)}>
               <Icon name="tick" size={22} />
-              Beenden und als gehalten sichern
+              {probe ? 'Probe sichern' : 'Beenden und als gehalten sichern'}
             </button>
             <button type="button" className="act-row" onClick={() => void finish(false)}>
               <Icon name="x" size={22} />
-              Nur eine Probe: nichts sichern
+              {probe ? 'Beenden, nichts sichern' : 'Beenden, nicht als gehalten sichern'}
             </button>
             <button type="button" className="act-row" onClick={() => setEnding(false)}>
               <Icon name="play" size={22} />
-              Weiter predigen
+              {probe ? 'Weiter proben' : 'Weiter predigen'}
             </button>
           </div>
         </Sheet>
