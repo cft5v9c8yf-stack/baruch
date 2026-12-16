@@ -344,6 +344,61 @@ export function bookMarkdown(book: Book, insights: Insight[]): string {
   return `${head}\n${body}`;
 }
 
+/* ------------------------------------------------------------------ Notizen */
+
+/** "Mittwoch, 16. Dezember 2026" */
+function longWithYear(iso: string): string {
+  const d = new Date(iso);
+  return `${formatLong(d)} ${d.getFullYear()}`;
+}
+
+/** The body as lines for a note: quotes in „“ with their page, lists with bullets. */
+function noteBody(html: string): string[] {
+  const root = parse(html);
+  const out: string[] = [];
+  for (const c of Array.from(root.children)) {
+    const t = (c.textContent ?? '').trim();
+    if (c.tagName === 'BLOCKQUOTE') {
+      const p = c.getAttribute('data-page');
+      out.push('', `„${t}“${p ? ` (S. ${p})` : ''}`, '');
+    } else if (c.tagName === 'UL' || c.tagName === 'OL') {
+      Array.from(c.children).forEach((li, k) => out.push(`${c.tagName === 'OL' ? `${k + 1}.` : '•'} ${(li.textContent ?? '').trim()}`));
+    } else if (c.tagName === 'H3') out.push('', t);
+    else if (t) out.push(t);
+  }
+  if (!root.children.length && root.textContent?.trim()) out.push(root.textContent.trim());
+  return out;
+}
+
+function tidy(lines: string[]): string {
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+}
+
+function handNote(i: Insight): string[] {
+  const n = i.ink?.sheets.length ?? 0;
+  return n ? ['', n === 1 ? '(Mit der Hand geschrieben: im Bild)' : `(Mit der Hand geschrieben: ${n} Blätter, in den Bildern)`] : [];
+}
+
+/**
+ * One insight as a note for Apple Notizen. The first line becomes the title of the note there,
+ * so it is the insight's title (or the book's), then the source and the day.
+ */
+export function insightNote(i: Insight, book?: Book): string {
+  const head = i.title.trim() || book?.title || 'Erkenntnis';
+  const src = [i.title.trim() ? book?.title : '', book?.author].filter(Boolean).join(' · ');
+  return tidy([head, [src, longWithYear(i.createdAt)].filter(Boolean).join(' · '), '', ...noteBody(i.html), ...handNote(i)]);
+}
+
+/** All insights of a book as one note: the book as the title, then oldest first. */
+export function bookNote(book: Book, insights: Insight[]): string {
+  const parts = [...insights]
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .map((i) => [i.title.trim() || formatDay(i.createdAt), i.title.trim() ? formatDay(i.createdAt) : '', '', ...noteBody(i.html), ...handNote(i)].filter((l, k) => k !== 1 || l));
+  const lines = [book.title, book.author, ''];
+  parts.forEach((p, k) => lines.push(...(k ? ['', '———', ''] : []), ...p));
+  return tidy(lines);
+}
+
 /** Kept from the working title „Henoch Lesen“: backups already made must still load. Never rename. */
 export const BACKUP_FORMAT = 'henoch-lesen';
 

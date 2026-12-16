@@ -30,6 +30,7 @@ const P: Record<string, string> = {
   edit: '<path d="M5 19l1-4L16 5l3 3L9 18z"/><path d="M14 7l3 3"/>',
   text: '<path d="M6 6h12M12 6v13"/>',
   page: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>',
+  note: '<rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M4.5 8h15M8 12h8M8 15.5h5.5"/>',
   pen: '<path d="M16.5 3.5l4 4L9 19l-5 1.2L5.2 15z"/><path d="M14 6l4 4"/>',
   eraser: '<path d="M8.5 20.5l-4.6-4.6a1.5 1.5 0 010-2.1L13.8 3.9a1.5 1.5 0 012.1 0l4.2 4.2a1.5 1.5 0 010 2.1L10.6 20.5zM8.5 20.5H20M8.8 8.9l6.3 6.3"/>',
   undo: '<path d="M9 7L5 11l4 4"/><path d="M5 11h9.5a4.5 4.5 0 010 9H12"/>',

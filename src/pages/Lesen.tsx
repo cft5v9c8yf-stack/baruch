@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { db, deleteInsight, setPinned, useLive } from '../db';
-import { bibleRefs, formatLong, insightMarkdown } from '../model';
+import { bibleRefs, formatLong, insightMarkdown, insightNote } from '../model';
 import { back, go } from '../router';
 import { Icon } from '../ui/Icons';
 import { InkView } from '../ui/Ink';
+import { makeNote, useNotePack } from '../ui/notes';
 import { ActionSheet, fileName, saveFile, toast } from '../ui/parts';
 
 /** One insight, set quietly like a page. A tap on the text opens it for writing. */
@@ -11,6 +12,10 @@ export function Lesen({ id }: { id: string }) {
   const insight = useLive(() => db.insights.get(id).then((x) => x ?? null), [id]);
   const book = useLive(async () => (insight ? db.books.get(insight.bookId) : undefined), [insight?.bookId]);
   const [menu, setMenu] = useState(false);
+  const [exp, setExp] = useState(false);
+  const notes = useNotePack(exp, () =>
+    makeNote(insight?.title || book?.title || 'Erkenntnis', insight ? insightNote(insight, book ?? undefined) : '', [insight?.ink], fileName(insight?.title || book?.title || 'erkenntnis', '').slice(0, -1)),
+  );
   if (insight === undefined) return null;
   if (!insight) {
     return (
@@ -53,7 +58,7 @@ export function Lesen({ id }: { id: string }) {
             type="button"
             className="ibtn gold-i"
             aria-label="Exportieren"
-            onClick={() => saveFile(fileName(insight.title || book?.title || 'erkenntnis', 'md'), insightMarkdown(insight, book))}
+            onClick={() => setExp(true)}
           >
             <Icon name="exp" />
           </button>
@@ -80,6 +85,20 @@ export function Lesen({ id }: { id: string }) {
           </p>
         )}
       </article>
+      {exp && (
+        <ActionSheet
+          title="Exportieren"
+          onClose={() => setExp(false)}
+          actions={[
+            { label: 'In Notizen sichern', icon: 'note', run: notes },
+            {
+              label: 'Als Textdatei',
+              icon: 'page',
+              run: () => void saveFile(fileName(insight.title || book?.title || 'erkenntnis', 'md'), insightMarkdown(insight, book)),
+            },
+          ]}
+        />
+      )}
       {menu && (
         <ActionSheet
           title={insight.title || 'Erkenntnis'}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { db, deleteBook, setStatus, useLive } from '../db';
-import { bookMarkdown } from '../model';
+import { bookMarkdown, bookNote } from '../model';
+import { makeNote, useNotePack } from '../ui/notes';
 import { back, go } from '../router';
 import { BookForm, InsightCard } from '../ui/cards';
 import { Icon } from '../ui/Icons';
@@ -13,6 +14,11 @@ export function Buch({ id }: { id: string }) {
   const insights = useLive(() => db.insights.where('bookId').equals(id).toArray(), [id]);
   const [menu, setMenu] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [exp, setExp] = useState(false);
+  const notes = useNotePack(exp, () => {
+    const list = [...(insights ?? [])].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    return makeNote(book?.title ?? 'Buch', book ? bookNote(book, list) : '', list.map((i) => i.ink), fileName(book?.title ?? 'buch', '').slice(0, -1));
+  });
   if (book === undefined || insights === undefined) return null;
   if (!book) {
     return (
@@ -42,7 +48,7 @@ export function Buch({ id }: { id: string }) {
               className="ibtn gold-i"
               aria-label="Exportieren"
               disabled={!sorted.length}
-              onClick={() => saveFile(fileName(book.title, 'md'), bookMarkdown(book, sorted))}
+              onClick={() => setExp(true)}
             >
               <Icon name="exp" />
             </button>
@@ -83,6 +89,16 @@ export function Buch({ id }: { id: string }) {
           Erkenntnis zu diesem Buch
         </button>
       </div>
+      {exp && (
+        <ActionSheet
+          title="Exportieren"
+          onClose={() => setExp(false)}
+          actions={[
+            { label: 'In Notizen sichern', icon: 'note', run: notes },
+            { label: 'Als Textdatei', icon: 'page', run: () => void saveFile(fileName(book.title, 'md'), bookMarkdown(book, sorted)) },
+          ]}
+        />
+      )}
       {menu && (
         <ActionSheet
           title={book.title}
