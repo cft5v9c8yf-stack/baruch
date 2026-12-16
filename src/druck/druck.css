@@ -4,13 +4,7 @@
  * EB Garamond (Text), Merriweather fett (Titel, Überschriften), Montserrat (Bibelstellen, Kopf, Fuß).
  * Fließtext ist immer schwarz.
  */
-@import '@fontsource/eb-garamond/latin-400.css';
-@import '@fontsource/eb-garamond/latin-400-italic.css';
-@import '@fontsource/eb-garamond/latin-700.css';
-@import '@fontsource/eb-garamond/latin-700-italic.css';
-@import '@fontsource/merriweather/latin-700.css';
-@import '@fontsource/montserrat/latin-400.css';
-@import '@fontsource/montserrat/latin-500.css';
+@import './fonts.css';
 
 .pd {
   --red: #b3242b;
@@ -218,10 +212,7 @@
 }
 
 @media print {
-  @page {
-    size: A4 landscape;
-    margin: 12mm 14mm 13mm 14mm;
-  }
+  /* @page is set by the page while it is open (usePageRule in src/druck/page.ts). */
   html,
   body {
     background: #fff !important;

@@ -71,7 +71,7 @@ Bilder: `k1.png` (drei Seiten), `k2.png` (Einstellungen in der App und „2 auf 
 - Der Vortrag bekommt die Ansicht „Blätter“ aus demselben Umbruch: links die Seite, auf der man ist, rechts schon die nächste.
 
 **Schritte, in dieser Reihenfolge**
-1. **Kanzelblatt A5**: Umbruch, Seite in der App, Drucken als A5 und 2 auf A4, Ablaufseite, Lochrand, Tests.
+1. **Kanzelblatt A5**: gebaut am 16.12.2026. Zeitmarken vorerst geschätzt; aus der Probe kommen sie mit Schritt 2.
 2. **Die Probe zählt**: Zeiten der letzten Probe sichern, daraus Zeitmarken im Kanzelblatt und in der Gliederung. Das Pause-Zeichen im Editor.
 3. **Vortrag**: Ansicht „Blätter“, Fortschritt im Text neben der Zeit, „+1:20“ beim Überziehen, Uhrzeit oder verbleibende Zeit wählbar.
 4. **Kernaussage und Gliederung**: das Feld „Kernaussage in einem Satz“, ganze Teile verschieben, Teile einklappen.

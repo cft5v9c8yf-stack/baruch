@@ -1,0 +1,374 @@
+/*
+ * Das Kanzelblatt: A5 hoch, einseitig, für das Ringbuch. Schriften und Farben des Skills
+ * „Predigt drucken“; Flattersatz ohne Silbentrennung, damit beim Vorlesen nichts stolpert.
+ */
+@import '../druck/fonts.css';
+
+.kz {
+  --red: #b3242b;
+  --blue: #2f5e9e;
+  --green: #3f7a3a;
+  --gold: #b8912f;
+  --goldl: #dcc88f;
+  --kz-size: 15pt;
+  --kz-left: 13mm;
+}
+.kz.hole {
+  --kz-left: 19mm;
+}
+.kz-page {
+  width: 148mm;
+  height: 210mm;
+  padding: 11mm 12mm 12mm var(--kz-left);
+  background: #fff;
+  color: #111;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: var(--kz-size);
+  line-height: 1.42;
+  text-align: left;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  box-sizing: border-box;
+}
+.kz-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4mm;
+  border-bottom: 0.8pt solid var(--goldl);
+  padding-bottom: 1.6mm;
+  margin-bottom: 4mm;
+  font: 400 8pt/1.2 'Montserrat', sans-serif;
+  color: var(--blue);
+}
+.kz-head span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kz-head b {
+  font: 700 15pt/1 'Merriweather', serif;
+  color: var(--red);
+  white-space: nowrap;
+}
+.kz-head b small {
+  font: 500 9pt 'Montserrat', sans-serif;
+  color: #999;
+}
+.kz-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.kz-body p {
+  margin: 0 0 2.4mm;
+}
+.kz-body h2 {
+  position: relative;
+  font: 700 13pt/1.25 'Merriweather', serif;
+  color: var(--red);
+  margin: 4mm 0 2mm;
+}
+.kz-body h3 {
+  font: 700 11pt/1.3 'Merriweather', serif;
+  color: var(--blue);
+  margin: 3mm 0 1.2mm;
+}
+.kz-body h4 {
+  font: 700 10.5pt/1.3 'Merriweather', serif;
+  color: var(--green);
+  margin: 3mm 0 1mm;
+}
+.kz-body > :first-child,
+.kz-body > div:first-child > :first-child {
+  margin-top: 0;
+}
+.kz-body p.fn {
+  font-style: italic;
+  color: var(--blue);
+}
+.kz-body p.kern {
+  font-weight: 700;
+  border-left: 2pt solid var(--gold);
+  padding-left: 3mm;
+}
+.kz-body p.amen {
+  font-weight: 700;
+}
+.kz-body .ref {
+  font: 400 0.8em 'Montserrat', sans-serif;
+  color: var(--green);
+  white-space: nowrap;
+}
+.kz-body u {
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 1.2pt;
+  text-underline-offset: 2pt;
+}
+.kz-body mark {
+  background: #f6ebc6;
+  color: inherit;
+}
+.kz-body ul,
+.kz-body ol {
+  margin: 0 0 2.4mm;
+  padding-left: 5mm;
+}
+.kz-body li::marker {
+  color: var(--red);
+}
+.kz-body h2 {
+  padding-right: 11mm;
+}
+/* The time mark at the right end of the heading, away from the holes of the binder. */
+.kz-tm {
+  position: absolute;
+  right: 0;
+  top: 0.25em;
+  white-space: nowrap;
+  font: 500 9pt 'Montserrat', sans-serif;
+  color: var(--gold);
+}
+.kz-title {
+  margin: 1mm 0 5mm;
+}
+.kz-title h1 {
+  font: 700 19pt/1.2 'Merriweather', serif;
+  color: var(--red);
+  margin: 0;
+}
+.kz-title p {
+  font: 500 9pt/1.3 'Montserrat', sans-serif;
+  color: var(--blue);
+  margin: 2mm 0 0;
+}
+.kz-ov {
+  border: 0.6pt solid var(--goldl);
+  border-radius: 2mm;
+  padding: 3mm 4mm;
+  margin-bottom: 5mm;
+  font-size: 12pt;
+  line-height: 1.35;
+}
+.kz-ov .r {
+  display: flex;
+  gap: 3mm;
+  margin: 0.8mm 0;
+}
+.kz-ov .l {
+  flex: 0 0 24mm;
+  font: 700 8pt 'Merriweather', serif;
+  color: var(--blue);
+  padding-top: 1mm;
+}
+.kz-ov .v {
+  flex: 1;
+  white-space: pre-line;
+}
+.kz-ov .t {
+  font: 400 8pt 'Montserrat', sans-serif;
+  color: var(--gold);
+  padding-top: 1mm;
+}
+.kz-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4mm;
+  margin-top: 2mm;
+  font: 400 7pt 'Montserrat', sans-serif;
+  color: var(--gold);
+}
+.kz-foot span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kz-foot i {
+  font: italic 11pt 'EB Garamond', serif;
+  color: #888;
+  white-space: nowrap;
+}
+.kz-hole {
+  position: absolute;
+  left: 6.5mm;
+  width: 4.5mm;
+  height: 4.5mm;
+  border-radius: 50%;
+  border: 0.4pt solid #ddd;
+}
+.kz-sheet {
+  width: 297mm;
+  height: 210mm;
+  display: flex;
+  position: relative;
+  background: #fff;
+}
+.kz-sheet::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 0.5pt dashed #bbb;
+}
+
+/* On the screen: the settings, then the pages as a preview. */
+.kz-screen {
+  min-height: 100vh;
+  background: #5b5f66;
+  padding-bottom: 60px;
+}
+.kz-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--sans);
+}
+.kz-bar h1 {
+  font: 600 1.05rem var(--sans);
+  margin: 0;
+}
+.kz-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.kz-opts {
+  background: var(--paper);
+  padding: 4px 18px 14px;
+  font-family: var(--sans);
+}
+.kz-opts-in {
+  max-width: 640px;
+  margin: 0 auto;
+}
+.kz-opts .lbl {
+  margin: 14px 0 6px;
+}
+.kz-opts .seg {
+  display: flex;
+  margin: 0;
+}
+.kz-opts .seg button {
+  flex: 1;
+}
+.kz-sw {
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  text-align: left;
+  font: 400 1rem var(--sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+.kz-sw small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-top: 1px;
+}
+.kz-sw .tg {
+  flex: none;
+  width: 46px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--rule);
+  position: relative;
+  transition: background 0.2s;
+}
+.kz-sw .tg::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: left 0.2s;
+}
+.kz-sw[aria-checked='true'] .tg {
+  background: var(--done);
+}
+.kz-sw[aria-checked='true'] .tg::after {
+  left: 21px;
+}
+.kz-sum {
+  max-width: 640px;
+  margin: 12px auto 0;
+  padding: 0 18px;
+  font: 400 0.9rem/1.45 var(--sans);
+  color: #e8e3d8;
+}
+.kz-out {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  padding: 18px 12px 0;
+  zoom: var(--kz-zoom, 1);
+}
+.kz-out .kz-page,
+.kz-out .kz-sheet {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.kz-out .kz-sheet .kz-page {
+  box-shadow: none;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  .kz-screen {
+    background: #fff;
+    padding: 0;
+    min-height: 0;
+  }
+  .kz-bar,
+  .kz-opts,
+  .kz-sum,
+  .toast,
+  nav.tabs {
+    display: none !important;
+  }
+  .kz-out {
+    display: block;
+    padding: 0;
+    zoom: 1;
+  }
+  .kz-out > .kz-page,
+  .kz-out > .kz-sheet {
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+  .kz-out > :last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .kz-hole {
+    display: none;
+  }
+}

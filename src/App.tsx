@@ -4,6 +4,7 @@ import { Buecher } from './pages/Buecher';
 import { Dienst } from './pages/Dienst';
 import { Dienste } from './pages/Dienste';
 import { Druck } from './pages/Druck';
+import { Kanzel } from './pages/Kanzel';
 import { Predigt } from './pages/Predigt';
 import { Vortrag } from './pages/Vortrag';
 import { Erkenntnisse } from './pages/Erkenntnisse';
@@ -69,6 +70,7 @@ export function App() {
   if (route.parts[0] === 'predigt') return <Predigt key={route.parts[1]} id={route.parts[1]} />;
   if (route.parts[0] === 'vortrag') return <Vortrag key={route.parts[1]} id={route.parts[1]} />;
   if (route.parts[0] === 'druck') return <Druck key={route.parts[1]} id={route.parts[1]} />;
+  if (route.parts[0] === 'kanzel') return <Kanzel key={route.parts[1]} id={route.parts[1]} />;
   const reading = route.parts[0] === 'e';
 
   return (

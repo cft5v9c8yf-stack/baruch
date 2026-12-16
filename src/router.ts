@@ -9,6 +9,7 @@
  *   #/predigt/:id Die Predigt schreiben
  *   #/vortrag/:id Vortragen
  *   #/druck/:id   Druckfassung
+ *   #/kanzel/:id  Kanzelblatt A5
  *   #/buch/:id    Ein Buch (?von=merkliste)
  *   #/erkenntnisse  (?q=…)
  *   #/e/:id       Eine Erkenntnis lesen

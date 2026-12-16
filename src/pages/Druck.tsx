@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import '../druck/druck.css';
+import { usePageRule } from '../druck/page';
 import { db, useLive } from '../db';
 import { dayLong, outline, type Dienst } from '../prediger';
 import { back } from '../router';
@@ -49,6 +50,7 @@ export function Druck({ id }: { id: string }) {
   const d = useLive(() => db.dienste.get(id), [id]);
   const [over, setOver] = useState(true);
   const [zoom, setZoom] = useState(1);
+  usePageRule('size: A4 landscape; margin: 12mm 14mm 13mm 14mm;');
 
   useEffect(() => {
     const fit = () => setZoom(Math.min(1, (window.innerWidth - 24) / SHEET_PX));

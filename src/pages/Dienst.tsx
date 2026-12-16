@@ -120,8 +120,8 @@ export function Dienst({ id }: { id: string }) {
           <button type="button" className="btn" onClick={() => setExp(true)} disabled={!words}>
             <Icon name="exp" size={20} /> Exportieren
           </button>
-          <button type="button" className="btn" onClick={() => setEdit(true)}>
-            <Icon name="edit" size={20} /> Bearbeiten
+          <button type="button" className="btn" onClick={() => go(`/kanzel/${d.id}`)} disabled={!words}>
+            <Icon name="print" size={20} /> Kanzelblatt
           </button>
         </div>
       </div>
@@ -183,6 +183,7 @@ export function Dienst({ id }: { id: string }) {
           title="Exportieren"
           onClose={() => setExp(false)}
           actions={[
+            { label: 'Kanzelblatt (A5, fürs Ringbuch)', icon: 'print', run: () => go(`/kanzel/${d.id}`) },
             { label: 'Druckfassung (A4 quer, zwei Spalten)', icon: 'print', run: () => go(`/druck/${d.id}`) },
             { label: 'Markdown für „Predigt drucken“', icon: 'exp', run: () => void exportMarkdown(d) },
             {

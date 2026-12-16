@@ -186,4 +186,17 @@ describe('the preacher', () => {
     expect(await screen.findByText('Deine nächsten Dienste')).toBeTruthy();
     expect(screen.getByText('Euch ist heute')).toBeTruthy();
   });
+
+  it('opens the pulpit sheet from a service, with its pages numbered', async () => {
+    const d = await addDienst({ ...emptyDienst('predigt', '2026-12-20'), text: 'Lukas 1,46–55', titel: 'Meine Seele erhebt den Herrn' });
+    await saveSermon(d.id, '<p>Maria singt.</p><h2>Er hat angesehen</h2><p>Text.</p><p>Amen.</p>');
+    location.hash = `#/dienst/${d.id}`;
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Kanzelblatt' }));
+    await waitFor(() => expect(location.hash).toBe(`#/kanzel/${d.id}`));
+    expect(await screen.findByLabelText('Seite 1 von 1')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Meine Seele erhebt den Herrn' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('switch', { name: /Erste Seite mit Ablauf/ }));
+    expect(await screen.findByLabelText('Seite 1 von 2: Ablauf')).toBeTruthy();
+  });
 });
