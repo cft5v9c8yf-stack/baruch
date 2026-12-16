@@ -1589,7 +1589,8 @@ i.gl {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: var(--paper);
+  /* The iPad is the sheet: paper from edge to edge, nothing lying on a table. */
+  background: var(--ink-sheet);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -1598,7 +1599,7 @@ i.gl {
   position: sticky;
   top: 0;
   z-index: 3;
-  background: var(--paper);
+  background: var(--ink-sheet);
   padding: calc(var(--safe-top) + 10px) 12px 10px;
   border-bottom: 1px solid var(--rule);
 }
@@ -1632,9 +1633,10 @@ i.gl {
   cursor: pointer;
 }
 .ink-full-page {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 0 24px calc(60px + var(--safe-bottom));
+  padding: 0 0 calc(60px + var(--safe-bottom));
+}
+.ink-full .ink-sheets {
+  margin: 0;
 }
 .ink-tools {
   position: relative;
