@@ -42,8 +42,11 @@ Stand: 16. Dezember 2026, Entwurf 2. Zusatzmodul in **Schreiber** (entschieden).
 - Ideen kommen unterwegs: Notiz in zwei Tippern oder gesprochen, auch ohne Dienst („Gesammelt für später“).
 - Nach dem Gottesdienst festhalten, was angekommen ist; daraus werden Bibelstunden und spätere Predigten.
 
+## Entschieden am 16. Dezember 2026
+
+1. **Leiste:** Bücher · Erkenntnisse · [ Heute ] · **Dienste** · Mehr. Die Merkliste wandert unter *Bücher*; der Umschalter dort heißt dann *Ich lese gerade · Merkliste · Gelesen*.
+2. **Gesprochene Notizen** bleiben als Aufnahme und stehen zugleich als Text da. Der Text ist durchsuchbar, lässt sich bearbeiten und wie jede Notiz in die Predigt ziehen. Technisch: Erkennung im Browser (Web Speech API), sonst die Diktierfunktion der Tastatur; die Aufnahme bleibt auf dem Gerät.
+
 ## Offen
 
-- Platz in der Leiste: „Dienste“ statt „Merkliste“ (Merkliste dann unter Bücher)?
-- Gesprochene Notizen: nur Aufnahme oder auch als Text?
 - Kalender auch in den Gerätekalender (.ics)?
