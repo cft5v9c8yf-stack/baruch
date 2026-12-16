@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Kanzelblatt A5 – Entwurf</title>
+<!-- Entwurf, keine App. Bilder: node scripts/prediger-bilder.cjs kanzelblatt -->
+<style>
+@font-face{font-family:'EB Garamond';font-weight:400;src:url('../../node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2')}
+@font-face{font-family:'EB Garamond';font-weight:400;font-style:italic;src:url('../../node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-400-italic.woff2')}
+@font-face{font-family:'EB Garamond';font-weight:700;src:url('../../node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-700-normal.woff2')}
+@font-face{font-family:'Merriweather';font-weight:700;src:url('../../node_modules/@fontsource/merriweather/files/merriweather-latin-700-normal.woff2')}
+@font-face{font-family:'Montserrat';font-weight:400;src:url('../../node_modules/@fontsource/montserrat/files/montserrat-latin-400-normal.woff2')}
+@font-face{font-family:'Montserrat';font-weight:500;src:url('../../node_modules/@fontsource/montserrat/files/montserrat-latin-500-normal.woff2')}
+@font-face{font-family:'Literata';font-weight:400;src:url('../../node_modules/@fontsource/literata/files/literata-latin-400-normal.woff2')}
+@font-face{font-family:'Literata';font-weight:600;src:url('../../node_modules/@fontsource/literata/files/literata-latin-600-normal.woff2')}
+@font-face{font-family:'Source Sans 3';font-weight:400;src:url('../../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2')}
+@font-face{font-family:'Source Sans 3';font-weight:600;src:url('../../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2')}
+:root{--red:#b3242b;--blue:#2f5e9e;--green:#3f7a3a;--gold:#b8912f;--goldl:#dcc88f;
+  --paper:#f6f4ef;--sheet:#fff;--ink:#1d2330;--muted:#636a76;--rule:#ddd8ce;--accent:#2e4057;--gold-ui:#7f6200;--gold-soft:#f7efd6;--sky:#0a7fae;--done:#4f7a17;
+  --serif:'Literata',Georgia,serif;--sans:'Source Sans 3',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#d9d5cc;padding:40px;display:flex;flex-direction:column;gap:60px;align-items:flex-start;color:#111}
+.screen{position:relative;background:#5b5f66;padding:34px;display:flex;gap:30px;align-items:flex-start;border-radius:18px}
+.cap{position:absolute;left:34px;bottom:8px;font:500 13px 'Montserrat';color:#e8e3d8}
+
+/* A5 page at 96 dpi: 148 x 210 mm */
+.a5{width:148mm;height:210mm;background:#fff;color:#111;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35);position:relative;
+  padding:11mm 12mm 12mm 19mm;font-family:'EB Garamond';font-size:15pt;line-height:1.42;display:flex;flex-direction:column}
+.a5.nohole{padding-left:13mm}
+.hole{position:absolute;left:6.5mm;width:4.5mm;height:4.5mm;border-radius:50%;border:0.4pt solid #ccc}
+.k-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:0.8pt solid var(--goldl);padding-bottom:1.6mm;margin-bottom:4mm;font-family:'Montserrat';font-size:8pt;color:var(--blue)}
+.k-head b{font:700 15pt 'Merriweather';color:var(--red)}
+.k-head b small{font:500 9pt 'Montserrat';color:#999}
+.k-body{flex:1;position:relative}
+.k-body p{margin:0 0 2.4mm}
+.k-body h2{font:700 13pt/1.25 'Merriweather';color:var(--red);margin:4mm 0 2mm}
+.k-body h3{font:700 11pt/1.3 'Merriweather';color:var(--blue);margin:3mm 0 1.2mm}
+.k-body h4{font:700 10.5pt/1.3 'Merriweather';color:var(--green);margin:3mm 0 1mm}
+.k-body .fn{font-style:italic;color:var(--blue)}
+.k-body .kern{font-weight:700;border-left:2pt solid var(--gold);padding-left:3mm}
+.k-body .ref{font:400 12pt 'Montserrat';color:var(--green);white-space:nowrap}
+.k-body .pause{color:var(--gold);font-weight:700;padding:0 1mm}
+.k-body u{text-decoration-color:var(--gold);text-decoration-thickness:1.2pt;text-underline-offset:2pt}
+.tm{position:absolute;left:-15mm;width:11mm;text-align:right;font:500 7.5pt 'Montserrat';color:var(--gold)}
+.k-foot{display:flex;justify-content:space-between;align-items:baseline;font:400 7pt 'Montserrat';color:var(--gold);margin-top:2mm}
+.k-foot i{font:italic 11pt 'EB Garamond';color:#888}
+.title{margin:2mm 0 5mm}
+.title h1{font:700 19pt/1.2 'Merriweather';color:var(--red);margin:0}
+.title p{font:500 9pt 'Montserrat';color:var(--blue);margin:2mm 0 0}
+.ov{border:0.6pt solid var(--goldl);border-radius:2mm;padding:3mm 4mm;margin-bottom:5mm;font-size:12pt;line-height:1.35}
+.ov .r{display:flex;gap:3mm;margin:0.8mm 0}
+.ov .l{flex:0 0 24mm;font:700 8pt 'Merriweather';color:var(--blue);padding-top:1mm}
+.ov .t{font:400 8pt 'Montserrat';color:var(--gold);margin-left:auto;padding-top:1mm}
+
+/* A4 landscape with two A5 */
+.a4q{width:297mm;height:210mm;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;position:relative}
+.a4q .a5{box-shadow:none}
+.a4q .cut{position:absolute;left:50%;top:0;bottom:0;border-left:0.6pt dashed #bbb}
+.a4q .cut::before{content:'✂';position:absolute;top:2mm;left:-2.4mm;color:#999;font-size:10pt}
+.mini{zoom:.62}
+
+/* app screens */
+.phone{width:393px;height:852px;border-radius:48px;background:var(--paper);overflow:hidden;font-family:var(--sans);color:var(--ink);position:relative;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.status{height:50px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 34px 6px;font:600 16px var(--sans)}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;border-bottom:1px solid var(--rule)}
+.bar .x{color:var(--gold-ui);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;border:1.5px solid #8a8578;font:600 15px var(--sans);background:#fff;color:var(--ink)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.opts{padding:6px 18px}
+.lbl{font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.seg{display:flex;padding:3px;border:1px solid var(--rule);border-radius:999px;background:#fff}
+.seg span{flex:1;text-align:center;padding:7px 4px;border-radius:999px;font:600 13px var(--sans);color:var(--muted)}
+.seg span.on{background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--gold-ui)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--rule);font:400 15px var(--sans)}
+.row small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.tg{width:46px;height:28px;border-radius:14px;background:#ddd8ce;position:relative;flex:none}
+.tg::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tg.on{background:var(--done)}.tg.on::after{left:21px}
+.prev{display:flex;gap:10px;padding:14px 18px 0;overflow:hidden}
+.prev .a5{transform:scale(.36);transform-origin:top left;margin-right:calc(-148mm * .64);margin-bottom:calc(-210mm * .64)}
+.sum{font:400 13.5px/1.4 var(--sans);color:var(--muted);padding:10px 18px 0}
+
+/* iPad: the same pages */
+.ipad{width:1180px;height:820px;border-radius:28px;overflow:hidden;background:#12161d;position:relative;font-family:var(--sans);color:#f1ede4}
+.vbar{display:flex;align-items:center;gap:14px;padding:12px 18px 8px;font:600 14px var(--sans)}
+.vbar .end{border:1px solid rgba(241,237,228,.2);border-radius:999px;padding:7px 14px}
+.vbar .t{flex:1;color:rgba(241,237,228,.6)}
+.vbar .line{width:110px;height:5px;border-radius:3px;background:rgba(241,237,228,.15);overflow:hidden}
+.vbar .line i{display:block;height:100%;width:38%;background:rgba(241,237,228,.6)}
+.vbar .clk{font-size:20px}
+.vmode{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;border:1px solid rgba(241,237,228,.2);border-radius:999px;padding:3px}
+.vmode span{padding:5px 14px;border-radius:999px;font-size:13px;color:rgba(241,237,228,.6)}
+.vmode span.on{background:#3fb6e6;color:#fff}
+.spread{display:flex;gap:18px;justify-content:center;padding:6px 0 0}
+.spread .a5{transform:scale(.88);transform-origin:top center;margin:0 -9mm -25mm}
+.spread .a5.dim .k-body,.spread .a5.dim .k-head{opacity:.5}
+.pg{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:13px;color:rgba(241,237,228,.6)}
+</style>
+</head>
+<body>
+
+<!-- k1: three pages of the pulpit sheet -->
+<section class="screen" id="k1">
+  <div class="a5">
+    <span class="hole" style="top:40mm"></span><span class="hole" style="top:160mm"></span>
+    <div class="k-head"><span>4. Advent · 20. Dezember · Bethel</span><b>1<small> / 14</small></b></div>
+    <div class="title"><h1>Meine Seele erhebt den Herrn</h1><p>Predigt zu Lukas 1,46–55 · Andreas</p></div>
+    <div class="k-body">
+      <span class="tm" style="top:1mm">0′</span>
+      <p>Maria singt, bevor sich irgendetwas geändert hat. <span class="pause">/</span> Sie ist schwanger, unverheiratet, arm. Die Leute in Nazareth reden. Und doch: <b>Meine Seele erhebt den Herrn.</b></p>
+      <p class="fn">Gott fängt klein an, und er fängt bei denen an, die nichts vorzuweisen haben.</p>
+      <p>Liebe Gemeinde, wir feiern in vier Tagen Weihnachten. Vieles ist noch nicht fertig. <u>Maria hatte auch nichts fertig.</u></p>
+      <p>Kein Zimmer, kein Mann an ihrer Seite, keine Antwort für die Nachbarn. Sie hatte nur ein Wort: das Wort, das der Engel ihr gesagt hatte. Und dieses Wort genügte ihr zum Singen.</p>
+    </div>
+    <div class="k-foot"><span>Meine Seele erhebt den Herrn · Lukas 1,46–55</span><i>→ Er hat angesehen</i></div>
+  </div>
+  <div class="a5">
+    <span class="hole" style="top:40mm"></span><span class="hole" style="top:160mm"></span>
+    <div class="k-head"><span>1 · Er hat angesehen</span><b>3<small> / 14</small></b></div>
+    <div class="k-body">
+      <p>Wir meinen oft, wir müssten erst etwas werden, damit Gott uns sieht: frömmer, ruhiger, ordentlicher. Maria weiß es anders. Sie hat nichts vorzuweisen, und gerade darauf fällt sein Blick.</p>
+      <p class="kern">Gottes Blick geht nach unten, nicht nach oben.</p>
+      <h4>Für uns heute</h4>
+      <p>Wo meinst du, zu klein zu sein? <span class="pause">/</span> Gerade dort will Gott anfangen.</p>
+      <h2><span class="tm" style="top:auto;margin-top:1mm">≈ 7′</span>2 · Er hat Großes getan</h2>
+      <p>Maria spricht in der Vergangenheit von Dingen, die noch kommen: Er hat die Gewaltigen vom Thron gestoßen <span class="ref">(Lk 1,52)</span>. So gewiss ist ihr Gottes Zusage, dass sie davon singt wie von Geschehenem.</p>
+      <p>Für Maria ist das keine Vertröstung. Wer Gottes Wort hat, hat die Sache schon.</p>
+    </div>
+    <div class="k-foot"><span>Meine Seele erhebt den Herrn · Lukas 1,46–55</span><i>→ Luther hat das …</i></div>
+  </div>
+  <div class="a5">
+    <span class="hole" style="top:40mm"></span><span class="hole" style="top:160mm"></span>
+    <div class="k-head"><span>3 · Er hat gedacht</span><b>14<small> / 14</small></b></div>
+    <div class="k-body">
+      <p>„Er gedenkt der Barmherzigkeit“ <span class="ref">(Lk 1,54)</span>. Gott vergisst seine Verheißung nicht. Was er Abraham gesagt hat, gilt. Was er dir in der Taufe zugesagt hat, gilt auch.</p>
+      <p class="kern">Nicht deine Größe trägt dich, sondern sein Gedenken.</p>
+      <p>Darum dürfen wir mit Maria singen, auch wenn noch nichts fertig ist. Nicht weil wir es geschafft hätten, sondern weil er angesehen, getan und gedacht hat.</p>
+      <p>Geh in diese Weihnacht nicht als einer, der erst fertig werden muss. Geh als einer, den Gott angesehen hat.</p>
+      <p><b>Amen.</b></p>
+    </div>
+    <div class="k-foot"><span>Meine Seele erhebt den Herrn · Lukas 1,46–55</span><i>Lied: Tochter Zion</i></div>
+  </div>
+  <span class="cap">Kanzelblatt A5 hoch · Seiten 1, 3 und 14 · Lochrand fürs Ringbuch · Zeitmarken am Rand · unten die ersten Worte der nächsten Seite</span>
+</section>
+
+<!-- k2: the options in the app -->
+<section class="screen" id="k2">
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>􀙇 100 %</span></div>
+    <div class="bar"><span class="x">← Zurück</span><b>Kanzelblatt</b><span class="btn p" style="padding:7px 12px;font-size:14px">Drucken</span></div>
+    <div class="prev">
+      <div class="a5" style="padding:11mm 12mm 12mm 19mm"><div class="k-head"><span>4. Advent · Bethel</span><b>1<small> / 14</small></b></div><div class="title"><h1>Meine Seele erhebt den Herrn</h1><p>Predigt zu Lukas 1,46–55</p></div><div class="k-body"><p>Maria singt, bevor sich irgendetwas geändert hat. Sie ist schwanger, unverheiratet, arm.</p><p class="fn">Gott fängt klein an …</p></div></div>
+      <div class="a5"><div class="k-head"><span>1 · Er hat angesehen</span><b>2<small> / 14</small></b></div><div class="k-body"><p>„Er hat die Niedrigkeit seiner Magd angesehen“ <span class="ref">(Lk 1,48)</span>. Das ist der Grund ihres Liedes.</p><p class="kern">Gottes Blick geht nach unten.</p></div></div>
+    </div>
+    <p class="sum">14 Seiten A5 · etwa 19 Min. · Seitenwechsel nur zwischen Absätzen</p>
+    <div class="opts">
+      <p class="lbl">Schrift</p>
+      <div class="seg"><span>13 pt</span><span class="on">15 pt</span><span>17 pt</span></div>
+      <p class="lbl">Papier</p>
+      <div class="seg"><span class="on">A5 einzeln</span><span>2 auf A4 quer</span></div>
+      <div class="row"><span>Lochrand fürs Ringbuch<small>links 7 mm mehr Rand</small></span><span class="tg on"></span></div>
+      <div class="row"><span>Zeitmarken am Rand<small>wann ein Teil beginnt, nach der letzten Probe</small></span><span class="tg on"></span></div>
+      <div class="row"><span>Erste Seite mit Ablauf<small>Lieder, Absprachen, Gliederung</small></span><span class="tg"></span></div>
+    </div>
+  </div>
+  <div style="width:700px">
+    <div class="a4q mini">
+      <div class="a5 nohole"><div class="k-head"><span>Ablauf · 4. Advent</span><b>1<small> / 15</small></b></div>
+        <div class="title"><h1>Meine Seele erhebt den Herrn</h1><p>Predigt zu Lukas 1,46–55 · Gemeinde Bethel, 10:00</p></div>
+        <div class="ov"><div class="r"><span class="l">Lieder</span><span>Tochter Zion (EG 13)<br>Macht hoch die Tür (EG 1)</span></div>
+        <div class="r"><span class="l">Absprachen</span><span>Lesung: Thomas · Abkündigungen nach der Predigt</span></div></div>
+        <div class="ov"><div class="r"><span class="l">Gliederung</span><span>Einstieg</span><span class="t">0′</span></div>
+        <div class="r"><span class="l"></span><span>1 · Er hat angesehen</span><span class="t">3′</span></div>
+        <div class="r"><span class="l"></span><span>2 · Er hat Großes getan</span><span class="t">7′</span></div>
+        <div class="r"><span class="l"></span><span>3 · Er hat gedacht</span><span class="t">13′</span></div>
+        <div class="r"><span class="l"></span><span>Amen</span><span class="t">19′</span></div></div>
+        <div class="k-foot" style="margin-top:auto"><span></span><i>→ Maria singt, bevor …</i></div>
+      </div>
+      <span class="cut"></span>
+      <div class="a5 nohole"><div class="k-head"><span>3 · Er hat gedacht</span><b>9<small> / 15</small></b></div><div class="k-body"><p>„Er gedenkt der Barmherzigkeit“ <span class="ref">(Lk 1,54)</span>. Gott vergisst seine Verheißung nicht.</p></div></div>
+    </div>
+    <p style="font:500 13px Montserrat;color:#e8e3d8;margin:-70px 0 0;line-height:1.5">2 auf A4 quer: links Seite 1, rechts Seite 9. Stapel schneiden, den rechten unter den linken legen: 1 bis 15 in Folge.</p>
+  </div>
+  <span class="cap">Kanzelblatt in der App: Vorschau, Schrift, Papier, Lochrand, Zeitmarken, Ablaufseite</span>
+</section>
+
+<!-- k3: the same pages on the iPad -->
+<section class="screen" id="k3">
+  <div class="ipad">
+    <div class="vbar"><span class="end">Beenden</span><span class="t">Meine Seele erhebt den Herrn</span><span class="line"><i></i></span><span style="color:rgba(241,237,228,.6)">7:12</span><span class="clk">10:31</span></div>
+    <div class="vmode"><span>Fließtext</span><span class="on">Blätter</span></div>
+    <div class="spread">
+      <div class="a5"><div class="k-head"><span>1 · Er hat angesehen</span><b>3<small> / 14</small></b></div><div class="k-body"><p>Wir meinen oft, wir müssten erst etwas werden, damit Gott uns sieht: frömmer, ruhiger, ordentlicher. Maria weiß es anders.</p><p class="kern">Gottes Blick geht nach unten, nicht nach oben.</p><h4>Für uns heute</h4><p>Wo meinst du, zu klein zu sein? Gerade dort will Gott anfangen.</p></div></div>
+      <div class="a5 dim"><div class="k-head"><span>2 · Er hat Großes getan</span><b>4<small> / 14</small></b></div><div class="k-body"><p>Luther hat das in seiner Auslegung des Magnificat so gesagt: Gott sieht in die Tiefe, die Menschen sehen in die Höhe.</p><p>Das stellt unsere Maßstäbe auf den Kopf. Wir schauen auf die, die oben sind. Gott schaut auf die, die unten sind.</p><p class="kern">Was Gott zusagt, ist so gut wie geschehen.</p></div><div class="k-foot"><span></span><i>→ Und darum …</i></div></div>
+    </div>
+    <p class="pg">Links die Seite, auf der du bist, rechts schon die nächste · Tipp rechts: weiter · links: zurück · dieselben Seiten wie auf dem Papier</p>
+  </div>
+  <span class="cap">Vortrag auf dem iPad, Ansicht „Blätter“: dieselben Seiten wie im Ringbuch, falls das Papier fehlt oder das Licht schlecht ist</span>
+</section>
+
+</body>
+</html>

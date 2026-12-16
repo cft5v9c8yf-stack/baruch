@@ -52,7 +52,6 @@ Stand: 16. Dezember 2026, Entwurf 2. Zusatzmodul in **Schreiber** (entschieden).
 Der Plan kommt auf Papier. Darum: **Plan fotografieren, Text erkennen, eigene Dienste übernehmen.**
 
 - Weg 1 (sofort, ohne Zusatz): Die Texterkennung des iPhones (Live Text) kopiert den Text vom Foto; in Schreiber „Plan einfügen“. Schreiber liest daraus Datum, Uhrzeit, Ort und Bibelstelle.
-- Weg 2 (später): Foto direkt in Schreiber, Erkennung auf dem Gerät (z. B. Tesseract, erst beim ersten Gebrauch geladen).
 - Nur Zeilen mit dem eigenen Namen sind vorausgewählt; Termine, die schon im Kalender stehen, nicht. Unsichere Zeilen („Uhrzeit unleserlich“) zum Antippen und Korrigieren.
 - Danach auf Wunsch als .ics in den Kalender des iPhones (ein Weg, kein Abgleich).
 
@@ -68,7 +67,7 @@ Der Plan kommt auf Papier. Darum: **Plan fotografieren, Text erkennen, eigene Di
 - **Export** (`src/pages/Druck.tsx`, `src/druck/druck.css`): die Druckfassung im Layout von „Predigt drucken“ (A4 quer, zwei Spalten, EB Garamond, Merriweather, Montserrat, Farben der Lutherrose, Überblick oben wählbar), dann Drucken → „Als PDF sichern“. Dazu Markdown in den Regeln des Skills und Text kopieren.
 - Dienste und Notizen stehen in der Sicherung (`dienste`, `notizen`; Datenbank Version 2).
 
-Noch nicht gebaut: die Aufnahme selbst bei gesprochenen Notizen (jetzt nur der erkannte Text), Gesetz und Evangelium, Kanzelblatt A5, .ics für den Gerätekalender, Weg 2 (Foto direkt erkennen).
+Als Nächstes: das Kanzelblatt in A5, danach Probe, Vortrag „Blätter“, Kernaussage (Plan in `PREDIGER-ANALYSE.md`). Gestrichen am 16.12.2026, auch nicht im Backlog: Plan per Foto in der App erkennen (Weg 2) und die Aufnahme gesprochener Notizen.
 
 Nicht geprüft: ob iOS in der Home-Bildschirm-App den Bildschirm wach hält (Wake Lock) und ob `window.print` dort das Druckfenster öffnet. Safari druckt keine Seitenzahlen; der Fuß steht auf jeder Seite.
 
