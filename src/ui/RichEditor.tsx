@@ -275,13 +275,11 @@ export function RichEditor({
   return (
     <div className={cls.filter(Boolean).join(' ')}>
       <div className="ed-top">
-        <button type="button" className="ibtn ed-x" aria-label="Schließen" onClick={() => void leave()}>
-          <Icon name="x" />
-        </button>
-        <button type="button" className="ed-book" onClick={() => void leave()}>
-          <span className="ed-book-t">{top}</span>
-        </button>
-        <span className="ed-acts">
+        {/* Links: Schließen und die Symbole, wie in allen Apps; Mitte: der Dienst; rechts: Fertig. */}
+        <span className="ed-left">
+          <button type="button" className="ibtn ed-x" aria-label="Schließen" onClick={() => void leave()}>
+            <Icon name="x" />
+          </button>
           {hasSide && !wide && (
             <button type="button" className="ibtn gold-i" aria-label={sideLabel} onClick={() => setSideOpen(true)}>
               <Icon name="notes" />
@@ -291,6 +289,11 @@ export function RichEditor({
           <button type="button" className={`ibtn gold-i${justSaved ? ' on' : ''}`} aria-label="Zwischenspeichern" onClick={() => void saveNow()}>
             <Icon name="save" />
           </button>
+        </span>
+        <button type="button" className="ed-book" onClick={() => void leave()}>
+          <span className="ed-book-t">{top}</span>
+        </button>
+        <span className="ed-acts">
           <button type="button" className="ibtn ed-ok" aria-label="Fertig" onClick={() => void leave()}>
             <Icon name="check" size={32} />
           </button>

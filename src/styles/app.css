@@ -1778,3 +1778,23 @@ i.gl {
 .ink-tools .ink-bar {
   box-shadow: 0 1px 6px rgba(20, 25, 35, 0.08);
 }
+
+/* Editors: close and the symbols on the left (as in all the apps), the pill in the middle, done on the right */
+.ed-left {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.ed-top .ed-acts {
+  flex: none;
+}
+@media (min-width: 700px) {
+  /* With room enough the pill stands in the true middle. */
+  .ed-top {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .ed-top .ed-acts {
+    justify-self: end;
+  }
+}

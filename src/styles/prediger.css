@@ -1400,16 +1400,13 @@ h3.vb {
 .sermon-wr .ed-acts {
   flex: none;
 }
-.sermon-wr .ed-x {
-  flex: none;
-}
 @media (max-width: 420px) {
   .sermon-wr .ed-top {
     gap: 2px;
     padding-left: 2px;
     padding-right: 2px;
   }
-  .sermon-wr .ed-acts .ibtn {
+  .sermon-wr .ed-left .ibtn {
     min-width: 40px;
   }
 }

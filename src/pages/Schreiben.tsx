@@ -370,15 +370,10 @@ export function Schreiben({ route }: { route: Route }) {
   return (
     <div className="wr">
       <div className="ed-top">
-        <button type="button" className="ibtn ed-x" aria-label="Schließen" onClick={() => void leave()}>
-          <Icon name="x" />
-        </button>
-        <button type="button" className="ed-book" onClick={() => setPicking(true)}>
-          <span className="spine" aria-hidden="true" />
-          <span className="ed-book-t">{book?.title ?? 'Buch wählen'}</span>
-          <Icon name="chevd" size={16} />
-        </button>
-        <span className="ed-acts">
+        <span className="ed-left">
+          <button type="button" className="ibtn ed-x" aria-label="Schließen" onClick={() => void leave()}>
+            <Icon name="x" />
+          </button>
           <button
             type="button"
             className={`ibtn ed-pen${penMode ? ' on' : ''}`}
@@ -388,6 +383,13 @@ export function Schreiben({ route }: { route: Route }) {
           >
             <Icon name="pen" size={24} />
           </button>
+        </span>
+        <button type="button" className="ed-book" onClick={() => setPicking(true)}>
+          <span className="spine" aria-hidden="true" />
+          <span className="ed-book-t">{book?.title ?? 'Buch wählen'}</span>
+          <Icon name="chevd" size={16} />
+        </button>
+        <span className="ed-acts">
           <button type="button" className="ibtn ed-ok" aria-label="Fertig" onClick={() => void finish()}>
             <Icon name="check" size={32} />
           </button>
