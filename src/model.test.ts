@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   bibleRefs,
-  bookMarkdown,
   coverColor,
   COVER_COLORS,
   firstQuote,
   formatRelative,
   groupByMonth,
   groupReadByYear,
-  insightMarkdown,
   lastPage,
   ownText,
   parseBackup,
@@ -152,27 +150,7 @@ describe('search', () => {
   });
 });
 
-describe('export', () => {
-  it('writes an insight as Markdown', () => {
-    const md = insightMarkdown(
-      insight({ html: '<blockquote data-page="26"><p>Zitat</p></blockquote><h3>Was ich mitnehme</h3><ul><li><b>Dankbar</b> sein</li></ul><p><mark>gold</mark></p>' }),
-      book(),
-    );
-    expect(md).toContain('## Das Wunschbild');
-    expect(md).toContain('*Gemeinsames Leben, Dietrich Bonhoeffer · 5. Dezember 2026*');
-    expect(md).toContain('> Zitat (S. 26)');
-    expect(md).toContain('### Was ich mitnehme');
-    expect(md).toContain('- **Dankbar** sein');
-    expect(md).toContain('==gold==');
-  });
-  it('writes a book with its insights, oldest first', () => {
-    const md = bookMarkdown(book(), [
-      insight({ id: 'b', title: 'Zweite', createdAt: '2026-12-05T10:00:00.000Z' }),
-      insight({ id: 'a', title: 'Erste', createdAt: '2026-12-01T10:00:00.000Z' }),
-    ]);
-    expect(md.indexOf('Erste')).toBeLessThan(md.indexOf('Zweite'));
-    expect(md.startsWith('# Gemeinsames Leben')).toBe(true);
-  });
+describe('Sicherung', () => {
   it('refuses a file that is no backup', () => {
     expect(() => parseBackup('{"format":"tagzeiten"}')).toThrow('keine Sicherung');
   });

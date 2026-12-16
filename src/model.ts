@@ -1,4 +1,5 @@
 /** Books and insights, and the pure helpers around them (no database, no DOM state). */
+import { inkIsEmpty, type Ink } from './ink';
 
 export type BookStatus = 'reading' | 'wish' | 'read';
 
@@ -24,6 +25,8 @@ export interface Insight {
   pinned: boolean;
   createdAt: string;
   updatedAt: string;
+  /** Handwriting on A4 sheets (Apple Pencil), below the text. */
+  ink?: Ink;
 }
 
 export const STATUS_LABEL: Record<BookStatus, string> = {
@@ -186,8 +189,8 @@ export function pages(html: string): string[] {
     .filter(Boolean);
 }
 
-export function isEmpty(title: string, html: string): boolean {
-  return !title.trim() && !plainText(html).trim();
+export function isEmpty(title: string, html: string, ink?: Ink | null): boolean {
+  return !title.trim() && !plainText(html).trim() && inkIsEmpty(ink);
 }
 
 /* ------------------------------------------------------------------ Ordnen */
@@ -295,49 +298,7 @@ export function excerpt(text: string, query: string, around = 40): string {
   return `${a > 0 ? '… ' : ''}${flat.slice(a, e)}${e < flat.length ? ' …' : ''}`;
 }
 
-/* ------------------------------------------------------------------ Export */
-
-export function insightMarkdown(i: Insight, book?: Book): string {
-  const root = parse(i.html);
-  const lines: string[] = [];
-  if (i.title.trim()) lines.push(`## ${i.title.trim()}`, '');
-  lines.push(`*${book ? `${book.title}${book.author ? `, ${book.author}` : ''} · ` : ''}${formatDay(i.createdAt)} ${new Date(i.createdAt).getFullYear()}*`, '');
-  const inline = (el: Element): string =>
-    Array.from(el.childNodes)
-      .map((n) => {
-        if (n.nodeType === Node.TEXT_NODE) return n.textContent ?? '';
-        const e = n as Element;
-        const inner = inline(e);
-        switch (e.tagName) {
-          case 'B': return `**${inner}**`;
-          case 'I': return `*${inner}*`;
-          case 'MARK': return `==${inner}==`;
-          case 'BR': return '\n';
-          default: return inner;
-        }
-      })
-      .join('');
-  for (const c of Array.from(root.children)) {
-    if (c.tagName === 'H3') lines.push(`### ${inline(c)}`, '');
-    else if (c.tagName === 'BLOCKQUOTE') {
-      const p = c.getAttribute('data-page');
-      lines.push(`> ${inline(c).trim()}${p ? ` (S. ${p})` : ''}`, '');
-    } else if (c.tagName === 'UL' || c.tagName === 'OL') {
-      Array.from(c.children).forEach((li, k) => lines.push(`${c.tagName === 'OL' ? `${k + 1}.` : '-'} ${inline(li)}`));
-      lines.push('');
-    } else lines.push(inline(c), '');
-  }
-  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
-}
-
-export function bookMarkdown(book: Book, insights: Insight[]): string {
-  const head = `# ${book.title}\n${book.author ? `\n${book.author}\n` : ''}`;
-  const body = [...insights]
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-    .map((i) => insightMarkdown(i))
-    .join('\n---\n\n');
-  return `${head}\n${body}`;
-}
+/* ------------------------------------------------------------------ Sicherung */
 
 /** Kept from the working title „Henoch Lesen“: backups already made must still load. Never rename. */
 export const BACKUP_FORMAT = 'henoch-lesen';

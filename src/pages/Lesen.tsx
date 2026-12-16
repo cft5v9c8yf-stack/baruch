@@ -1,15 +1,22 @@
 import { useState } from 'react';
 import { db, deleteInsight, setPinned, useLive } from '../db';
-import { bibleRefs, formatLong, insightMarkdown } from '../model';
+import { insightBasename, insightMarkdown, insightToPrintDoc } from '../exportDoc';
+import { bibleRefs, formatLong } from '../model';
 import { back, go } from '../router';
 import { Icon } from '../ui/Icons';
-import { ActionSheet, fileName, saveFile, toast } from '../ui/parts';
+import { InkView } from '../ui/Ink';
+import { usePdf } from '../ui/usePdf';
+import { ActionSheet, saveFile, toast } from '../ui/parts';
 
 /** One insight, set quietly like a page. A tap on the text opens it for writing. */
 export function Lesen({ id }: { id: string }) {
   const insight = useLive(() => db.insights.get(id).then((x) => x ?? null), [id]);
   const book = useLive(async () => (insight ? db.books.get(insight.bookId) : undefined), [insight?.bookId]);
   const [menu, setMenu] = useState(false);
+  const [exp, setExp] = useState(false);
+  const pdf = usePdf(exp, () =>
+    insight ? { doc: insightToPrintDoc(insight, book ?? undefined), name: insightBasename(insight, book ?? undefined) } : null,
+  );
   if (insight === undefined) return null;
   if (!insight) {
     return (
@@ -52,7 +59,7 @@ export function Lesen({ id }: { id: string }) {
             type="button"
             className="ibtn gold-i"
             aria-label="Exportieren"
-            onClick={() => saveFile(fileName(insight.title || book?.title || 'erkenntnis', 'md'), insightMarkdown(insight, book))}
+            onClick={() => setExp(true)}
           >
             <Icon name="exp" />
           </button>
@@ -68,6 +75,7 @@ export function Lesen({ id }: { id: string }) {
         </p>
         {insight.title && <h1 className="ed-title">{insight.title}</h1>}
         <div className="ed-body" dangerouslySetInnerHTML={{ __html: insight.html }} />
+        {insight.ink && <InkView ink={insight.ink} />}
         {refs.length > 0 && (
           <p className="refs">
             {refs.map((r) => (
@@ -78,6 +86,20 @@ export function Lesen({ id }: { id: string }) {
           </p>
         )}
       </article>
+      {exp && (
+        <ActionSheet
+          title="Exportieren"
+          onClose={() => setExp(false)}
+          actions={[
+            { label: 'Als PDF sichern', icon: 'note', run: pdf },
+            {
+              label: 'Als Text exportieren (Markdown)',
+              icon: 'page',
+              run: () => void saveFile(`${insightBasename(insight, book)}.md`, insightMarkdown(insight, book)),
+            },
+          ]}
+        />
+      )}
       {menu && (
         <ActionSheet
           title={insight.title || 'Erkenntnis'}

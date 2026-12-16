@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { db, deleteBook, setStatus, useLive } from '../db';
-import { bookMarkdown } from '../model';
+import { bookBasename, bookMarkdown, bookToPrintDoc } from '../exportDoc';
+import { usePdf } from '../ui/usePdf';
 import { back, go } from '../router';
 import { BookForm, InsightCard } from '../ui/cards';
 import { Icon } from '../ui/Icons';
-import { ActionSheet, Cover, fileName, Head, saveFile, Segmented, toast } from '../ui/parts';
+import { ActionSheet, Cover, Head, saveFile, Segmented, toast } from '../ui/parts';
 import { STATUS_OPTIONS } from './Buecher';
 
 /** One book: its cover and state, and everything you took from it. Here you write. */
@@ -13,6 +14,8 @@ export function Buch({ id }: { id: string }) {
   const insights = useLive(() => db.insights.where('bookId').equals(id).toArray(), [id]);
   const [menu, setMenu] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [exp, setExp] = useState(false);
+  const pdf = usePdf(exp, () => (book && insights?.length ? { doc: bookToPrintDoc(book, insights), name: bookBasename(book) } : null));
   if (book === undefined || insights === undefined) return null;
   if (!book) {
     return (
@@ -42,7 +45,7 @@ export function Buch({ id }: { id: string }) {
               className="ibtn gold-i"
               aria-label="Exportieren"
               disabled={!sorted.length}
-              onClick={() => saveFile(fileName(book.title, 'md'), bookMarkdown(book, sorted))}
+              onClick={() => setExp(true)}
             >
               <Icon name="exp" />
             </button>
@@ -83,6 +86,16 @@ export function Buch({ id }: { id: string }) {
           Erkenntnis zu diesem Buch
         </button>
       </div>
+      {exp && (
+        <ActionSheet
+          title="Exportieren"
+          onClose={() => setExp(false)}
+          actions={[
+            { label: 'Als PDF sichern', icon: 'note', run: pdf },
+            { label: 'Als Text exportieren (Markdown)', icon: 'page', run: () => void saveFile(`${bookBasename(book)}.md`, bookMarkdown(book, sorted)) },
+          ]}
+        />
+      )}
       {menu && (
         <ActionSheet
           title={book.title}

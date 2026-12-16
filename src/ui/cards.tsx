@@ -3,6 +3,7 @@ import { addBook, updateBook } from '../db';
 import { firstQuote, formatDay, ownText, type Book, type BookStatus, type Insight } from '../model';
 import { go } from '../router';
 import { Icon } from './Icons';
+import { InkThumb } from './Ink';
 import { Cover, Segmented, Sheet } from './parts';
 import { useSwipeActions } from './useSwipeActions';
 
@@ -49,10 +50,11 @@ export function InsightCard({
         </>
       ) : (
         <>
-          <p className="qc-title">{insight.title || own.split('\n')[0] || 'Ohne Titel'}</p>
+          <p className="qc-title">{insight.title || own.split('\n')[0] || (insight.ink ? 'Mit der Hand geschrieben' : 'Ohne Titel')}</p>
           {own && insight.title && <p className="qc-own">{own}</p>}
         </>
       )}
+      {insight.ink && !short && <InkThumb ink={insight.ink} />}
       {src && <p className="qc-src">{src}</p>}
     </article>
   );

@@ -17,11 +17,13 @@ import {
   toggleQuote,
   type Formats,
 } from '../editor';
+import { cleanInk, inkIsEmpty, newInk, trimInk, type Ink, type Paper } from '../ink';
 import { formatLong, isEmpty, matches, newId, sanitize, type Book, type BookStatus } from '../model';
 import { back, go, type Route } from '../router';
 import { BookForm } from '../ui/cards';
 import { Icon } from '../ui/Icons';
-import { Sheet, toast } from '../ui/parts';
+import { InkEditor, InkTools, loadPrefs, savePrefs, type InkPrefs } from '../ui/Ink';
+import { ActionSheet, Sheet, toast } from '../ui/parts';
 import { useKeyboardInset } from '../ui/viewport';
 
 const LAST_BOOK = 'hl:lastBook';
@@ -59,6 +61,15 @@ export function Schreiben({ route }: { route: Route }) {
   const [panel, setPanel] = useState(false);
   const [fmt, setFmt] = useState<Formats>(NO_FORMATS);
   const [quotePage, setQuotePage] = useState<string | null>(null);
+  // Handwriting: the sheets, whether the pencil is in hand, its tools, and what can be undone.
+  const [ink, setInkState] = useState<Ink | undefined>();
+  const inkRef = useRef<Ink | undefined>();
+  const [penMode, setPenMode] = useState(false);
+  const [prefs, setPrefsState] = useState<InkPrefs>(loadPrefs);
+  const undoStack = useRef<(Ink | undefined)[]>([]);
+  const redoStack = useRef<(Ink | undefined)[]>([]);
+  const [, setHist] = useState(0);
+  const [dropSheet, setDropSheet] = useState<number | null>(null);
   // The quote whose page is being written: the caret is then in the page field, not the quote.
   const quoteEl = useRef<HTMLElement | null>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -84,6 +95,9 @@ export function Schreiben({ route }: { route: Route }) {
         setBookId(i.bookId);
         setTitle(i.title);
         setCreatedAt(i.createdAt);
+        const ink = cleanInk(i.ink);
+        setInkState(ink);
+        inkRef.current = ink;
         if (body.current) body.current.innerHTML = i.html || EMPTY_BODY;
         html.current = i.html;
         setEmpty(bodyIsEmpty(body.current!));
@@ -121,14 +135,15 @@ export function Schreiben({ route }: { route: Route }) {
     if (body.current) html.current = body.current.innerHTML;
     if (!b) return;
     const clean = sanitize(html.current);
-    if (isEmpty(t, clean)) {
+    const ink = trimInk(inkRef.current);
+    if (isEmpty(t, clean, ink)) {
       if (saved.current && !editId) {
         await deleteInsight(id);
         saved.current = false;
       }
       return;
     }
-    await saveInsight({ id, bookId: b, title: t.trim(), html: clean });
+    await saveInsight({ id, bookId: b, title: t.trim(), html: clean, ink });
     saved.current = true;
     rememberBook(b);
   }, [id, editId]);
@@ -262,7 +277,91 @@ export function Schreiben({ route }: { route: Route }) {
     later();
   };
 
-  const tools = focused || panel;
+  /** A change to the handwriting; commit: one step to undo (a stroke, a rubbing out, a page). */
+  const setInk = (next: Ink | undefined, commit = true, before = inkRef.current) => {
+    if (commit) {
+      undoStack.current.push(before);
+      if (undoStack.current.length > 200) undoStack.current.shift();
+      redoStack.current = [];
+      setHist((h) => h + 1);
+    }
+    inkRef.current = next;
+    setInkState(next);
+    if (commit) later();
+  };
+
+  // While rubbing out, the sheets change as you go; the step to undo starts before the first change.
+  const eraseStart = useRef<Ink | undefined | null>(null);
+  const onInk = (next: Ink, commit: boolean) => {
+    if (!commit) {
+      if (eraseStart.current === null) eraseStart.current = inkRef.current;
+      inkRef.current = next;
+      setInkState(next);
+      return;
+    }
+    const before = eraseStart.current ?? inkRef.current;
+    eraseStart.current = null;
+    setInk(next, true, before);
+  };
+
+  const undo = () => {
+    if (!undoStack.current.length) return;
+    redoStack.current.push(inkRef.current);
+    const prev = undoStack.current.pop();
+    inkRef.current = prev;
+    setInkState(prev);
+    setHist((h) => h + 1);
+    later();
+  };
+  const redo = () => {
+    if (!redoStack.current.length) return;
+    undoStack.current.push(inkRef.current);
+    const next = redoStack.current.pop();
+    inkRef.current = next;
+    setInkState(next);
+    setHist((h) => h + 1);
+    later();
+  };
+
+  const setPrefs = (p: InkPrefs) => {
+    setPrefsState(p);
+    savePrefs(p);
+  };
+
+  /** Takes up the pencil: the keyboard goes, a first sheet is there to write on. */
+  const startPen = (scroll = true) => {
+    closeFully();
+    setPenMode(true);
+    if (!inkRef.current) {
+      setInk(newInk(prefs.paper));
+      if (scroll) setTimeout(() => document.querySelector('.ink-page')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    }
+  };
+
+  const addSheet = () => {
+    const cur = inkRef.current ?? newInk(prefs.paper);
+    setInk({ ...cur, sheets: [...cur.sheets, { strokes: [] }] });
+    setTimeout(() => {
+      const pages = document.querySelectorAll('.ink-page');
+      pages[pages.length - 1]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
+  const deleteSheet = (i: number) => {
+    const cur = inkRef.current;
+    if (!cur) return;
+    const sheets = cur.sheets.filter((_, k) => k !== i);
+    setInk(sheets.length ? { ...cur, sheets } : undefined);
+    if (!sheets.length) setPenMode(false);
+  };
+
+  const setPaper = (paper: Paper) => {
+    setPrefs({ ...prefs, paper });
+    const cur = inkRef.current;
+    if (cur && cur.paper !== paper) setInk({ ...cur, paper });
+  };
+
+  const tools = (focused || panel) && !penMode;
 
   return (
     <div className="wr">
@@ -275,12 +374,23 @@ export function Schreiben({ route }: { route: Route }) {
           <span className="ed-book-t">{book?.title ?? 'Buch wählen'}</span>
           <Icon name="chevd" size={16} />
         </button>
-        <button type="button" className="ibtn ed-ok" aria-label="Fertig" onClick={() => void finish()}>
-          <Icon name="check" size={32} />
-        </button>
+        <span className="ed-acts">
+          <button
+            type="button"
+            className={`ibtn ed-pen${penMode ? ' on' : ''}`}
+            aria-label="Mit dem Stift schreiben"
+            aria-pressed={penMode}
+            onClick={() => (penMode ? setPenMode(false) : startPen())}
+          >
+            <Icon name="pen" size={24} />
+          </button>
+          <button type="button" className="ibtn ed-ok" aria-label="Fertig" onClick={() => void finish()}>
+            <Icon name="check" size={32} />
+          </button>
+        </span>
       </div>
 
-      <div className="ed-page" style={{ paddingBottom: tools ? inset + 140 + (panel ? 260 : 0) : 120 }}>
+      <div className="ed-page" style={{ paddingBottom: tools ? inset + 140 + (panel ? 260 : 0) : penMode ? 200 : 120 }}>
         <p className="ed-date">{formatLong(new Date(createdAt))}</p>
         <textarea
           ref={titleRef}
@@ -319,18 +429,27 @@ export function Schreiben({ route }: { route: Route }) {
             >
               <span className="cross">†</span>Bibelstelle
             </button>
+            {!ink && (
+              <button type="button" className="ghost" onPointerDown={(e) => e.preventDefault()} onClick={() => startPen()}>
+                <Icon name="pen" size={18} className="gold-pen" />
+                Mit dem Stift
+              </button>
+            )}
           </div>
         )}
         <div
           ref={body}
-          className={`ed-body${empty ? ' ph' : ''}`}
+          className={`ed-body${empty ? ' ph' : ''}${ink ? ' with-ink' : ''}`}
           contentEditable
           suppressContentEditableWarning
           role="textbox"
           aria-multiline="true"
           aria-label="Text"
           data-placeholder="Was nimmst du mit?"
-          onFocus={() => setFocused(true)}
+          onFocus={() => {
+            setFocused(true);
+            setPenMode(false);
+          }}
           onBlur={() => setTimeout(() => setFocused(editorHasFocus()), 0)}
           onInput={(e) => {
             const root = body.current;
@@ -354,7 +473,50 @@ export function Schreiben({ route }: { route: Route }) {
             exec('insertText', e.clipboardData.getData('text/plain'));
           }}
         />
+        {ink && (
+          <InkEditor
+            ink={ink}
+            prefs={prefs}
+            active={penMode}
+            onChange={onInk}
+            onPen={() => startPen(false)}
+            onAddSheet={addSheet}
+            onDeleteSheet={(i) => (inkIsEmpty({ ...ink, sheets: [ink.sheets[i]] }) ? deleteSheet(i) : setDropSheet(i))}
+          />
+        )}
       </div>
+
+      {penMode && ink && (
+        <InkTools
+          prefs={prefs}
+          paper={ink.paper}
+          canUndo={undoStack.current.length > 0}
+          canRedo={redoStack.current.length > 0}
+          onPrefs={setPrefs}
+          onPaper={setPaper}
+          onUndo={undo}
+          onRedo={redo}
+          onText={() => {
+            setPenMode(false);
+            focusBody();
+          }}
+        />
+      )}
+
+      {dropSheet !== null && (
+        <ActionSheet
+          title={`Blatt ${dropSheet + 1}`}
+          onClose={() => setDropSheet(null)}
+          actions={[
+            {
+              label: 'Blatt entfernen',
+              icon: 'del',
+              danger: 'Was auf diesem Blatt steht, wird gelöscht. Mit „Rückgängig“ holst du es zurück.',
+              run: () => deleteSheet(dropSheet),
+            },
+          ]}
+        />
+      )}
 
       {tools && (
         <div className="ed-tools" style={{ bottom: panel ? 0 : inset }}>

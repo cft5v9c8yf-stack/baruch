@@ -11,6 +11,21 @@ beforeEach(async () => {
 afterEach(() => cleanup());
 
 describe('data', () => {
+  it('keeps the handwriting when only the text is saved, and checks it from a backup', async () => {
+    const b = await addBook({ title: 'A', author: '', status: 'reading', note: '' });
+    const ink = { paper: 'karo' as const, sheets: [{ strokes: [{ tool: 'pen' as const, color: 'tinte', size: 0.6, pts: [1, 1, 0.5] }] }, { strokes: [] }] };
+    const i = await saveInsight({ bookId: b.id, title: '', html: '', ink });
+    expect((await db.insights.get(i.id))?.ink?.sheets).toHaveLength(1);
+    await saveInsight({ id: i.id, bookId: b.id, title: 'x', html: '' });
+    expect((await db.insights.get(i.id))?.ink).toBeTruthy();
+    await saveInsight({ id: i.id, bookId: b.id, title: 'x', html: '', ink: undefined });
+    expect((await db.insights.get(i.id))?.ink).toBeUndefined();
+    const backup = await exportBackup();
+    backup.insights[0] = { ...backup.insights[0], updatedAt: '2999-01-01', ink: { paper: 'punkt', sheets: [{ strokes: [{ bad: 1 }] }] } as never };
+    await importBackup(backup);
+    expect((await db.insights.get(i.id))?.ink).toBeUndefined();
+  });
+
   it('notes when a book was read, and forgets it when taken back', async () => {
     const b = await addBook({ title: 'Nachfolge', author: 'Bonhoeffer', status: 'reading', note: '' });
     await setStatus(b.id, 'read');

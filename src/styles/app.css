@@ -1413,3 +1413,308 @@ i.gl {
 .pad {
   padding: 0 var(--gutter);
 }
+
+/* ------------------------------------------------ Handwriting (Apple Pencil) */
+:root {
+  --ink-sheet: #fffefb;
+  --ink-rule: #b8c6d3;
+  --ink-shadow: rgba(20, 25, 35, 0.12);
+  --pn-tinte: #1d2330;
+  --pn-blau: #234a8a;
+  --pn-gold: #8a6a00;
+  --pn-gruen: #3f6a1f;
+  --mk-gelb: rgba(255, 210, 0, 0.42);
+  --mk-himmel: rgba(11, 200, 255, 0.3);
+  --mk-lind: rgba(154, 205, 50, 0.4);
+  --mk-blend: multiply;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ink-sheet: #1e2533;
+    --ink-rule: #3a4659;
+    --ink-shadow: rgba(0, 0, 0, 0.45);
+    --pn-tinte: #ece6da;
+    --pn-blau: #8fb4ff;
+    --pn-gold: #e0b93a;
+    --pn-gruen: #a8d46a;
+    --mk-gelb: rgba(217, 174, 0, 0.38);
+    --mk-himmel: rgba(95, 214, 255, 0.3);
+    --mk-lind: rgba(154, 205, 50, 0.32);
+    --mk-blend: screen;
+  }
+}
+:root[data-theme='dark'] {
+  --ink-sheet: #1e2533;
+  --ink-rule: #3a4659;
+  --ink-shadow: rgba(0, 0, 0, 0.45);
+  --pn-tinte: #ece6da;
+  --pn-blau: #8fb4ff;
+  --pn-gold: #e0b93a;
+  --pn-gruen: #a8d46a;
+  --mk-gelb: rgba(217, 174, 0, 0.38);
+  --mk-himmel: rgba(95, 214, 255, 0.3);
+  --mk-lind: rgba(154, 205, 50, 0.32);
+  --mk-blend: screen;
+}
+.pn-tinte { fill: var(--pn-tinte); }
+.pn-blau { fill: var(--pn-blau); }
+.pn-gold { fill: var(--pn-gold); }
+.pn-gruen { fill: var(--pn-gruen); }
+.mk-gelb { stroke: var(--mk-gelb); }
+.mk-himmel { stroke: var(--mk-himmel); }
+.mk-lind { stroke: var(--mk-lind); }
+[class^='mk-'] {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  mix-blend-mode: var(--mk-blend);
+}
+.c-tinte { background: var(--pn-tinte); }
+.c-blau { background: var(--pn-blau); }
+.c-gold { background: var(--pn-gold); }
+.c-gruen { background: var(--pn-gruen); }
+.c-gelb { background: #f2c400; }
+.c-himmel { background: #0bc8ff; }
+.c-lind { background: #9acd32; }
+
+.ed-body.with-ink {
+  min-height: 3.2em;
+}
+.ink-sheets {
+  margin: 22px -8px 0;
+  display: grid;
+  gap: 22px;
+}
+.ink-page {
+  position: relative;
+  scroll-margin-top: calc(var(--safe-top) + 74px);
+}
+.ink-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 210 / 297;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px var(--ink-shadow), 0 6px 22px var(--ink-shadow);
+  background: var(--ink-sheet);
+  /* A finger scrolls; the pencil is held from scrolling in the touch events (Ink.tsx). */
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  isolation: isolate;
+}
+.ink-sheets.ed.on .ink-svg {
+  cursor: crosshair;
+}
+.ink-sheets.finger .ink-svg {
+  touch-action: none;
+}
+.ink-svg.erasing {
+  cursor: cell;
+}
+.ink-sheet {
+  fill: var(--ink-sheet);
+}
+.ink-rule {
+  fill: none;
+  stroke: var(--ink-rule);
+  stroke-width: 0.7px;
+  vector-effect: non-scaling-stroke;
+}
+.ink-dots {
+  fill: none;
+  stroke: var(--ink-rule);
+  stroke-width: 0.6;
+  stroke-linecap: round;
+}
+:root:not([data-theme='dark']) .ink-dots {
+  stroke: #9fb0c0;
+}
+.ink-pghead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -6px 0 2px;
+  font: 600 0.78rem var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ink-pghead .ibtn {
+  color: var(--muted);
+  min-height: 36px;
+}
+.ink-add {
+  appearance: none;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px 9px 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--field-line);
+  background: none;
+  font: 600 0.92rem var(--sans);
+  color: var(--link);
+  cursor: pointer;
+}
+.ink-add .i {
+  color: var(--icon-gold);
+}
+.view .ink-sheets {
+  margin-top: 26px;
+}
+.ed-acts {
+  display: flex;
+  align-items: center;
+}
+.ed-pen {
+  color: var(--icon-gold);
+}
+.ed-pen.on {
+  background: var(--gold-soft);
+  border-radius: 50%;
+}
+.ghost .gold-pen {
+  color: var(--icon-gold);
+}
+
+/* The tools of the pencil, floating at the foot */
+.ink-tools {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(14px + var(--safe-bottom));
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  padding: 0 8px;
+}
+.ink-bar,
+.ink-pop {
+  pointer-events: auto;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  box-shadow: 0 6px 26px rgba(20, 25, 35, 0.16);
+}
+.ink-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 7px;
+  border-radius: 999px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ink-bar .tb {
+  position: relative;
+  border-radius: 50%;
+}
+.ink-bar .tb:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ink-dot {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--sheet);
+}
+.ink-pop {
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+.ink-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.ink-row + .ink-row {
+  margin-top: 10px;
+}
+.ink-color {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.ink-color.on {
+  box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--gold);
+}
+.ink-size {
+  appearance: none;
+  width: 52px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1.5px solid var(--rule);
+  background: var(--paper);
+  cursor: pointer;
+  padding: 0 8px;
+}
+.ink-size span {
+  display: block;
+  width: 100%;
+  border-radius: 99px;
+}
+.ink-size.on {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+}
+.ink-papers {
+  display: flex;
+  gap: 8px;
+}
+.ink-pp {
+  appearance: none;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: none;
+  font: 600 0.8rem var(--sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+.ink-pp svg {
+  width: 46px;
+  height: 56px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.ink-pp .ink-rule {
+  stroke-width: 0.6px;
+}
+.ink-pp.on {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+}
+.ink-note {
+  margin: 8px 0 0;
+  text-align: center;
+  font: 400 0.78rem var(--sans);
+  color: var(--muted);
+}
+
+/* On a card: the written part of the first sheet, small */
+.ink-thumb {
+  display: block;
+  height: auto;
+  max-height: 150px;
+  margin-top: 8px;
+}
