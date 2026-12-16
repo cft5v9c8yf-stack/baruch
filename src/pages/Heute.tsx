@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { db, useLive } from '../db';
 import { formatLong, formatRelative, isEmpty, lastPage, type Book, type Insight } from '../model';
 import { go } from '../router';
+import { splitDienste } from '../prediger';
 import { BookForm, BookRow, InsightCard } from '../ui/cards';
+import { DienstRow } from '../ui/prediger';
 import { AppIcon } from '../ui/Icons';
 import { Cover, Head, SearchAction, WriteAction } from '../ui/parts';
 
@@ -10,10 +12,11 @@ import { Cover, Head, SearchAction, WriteAction } from '../ui/parts';
 export function Heute() {
   const books = useLive(() => db.books.toArray());
   const insights = useLive(() => db.insights.toArray());
+  const dienste = useLive(() => db.dienste.toArray());
   const [adding, setAdding] = useState(false);
-  if (!books || !insights) return null;
+  if (!books || !insights || !dienste) return null;
 
-  if (!books.length) {
+  if (!books.length && !dienste.length) {
     return (
       <div className="welcome">
         <AppIcon size={96} />
@@ -36,6 +39,10 @@ export function Heute() {
     .filter((i) => !i.pinned && !isEmpty(i.title, i.html, i.ink))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const today = new Date();
+  // The next two services, as long as they are within four weeks: what to prepare.
+  const next = splitDienste(dienste, today)
+    .vor.filter((d) => (new Date(`${d.date}T12:00:00`).getTime() - today.getTime()) / 864e5 < 28)
+    .slice(0, 2);
 
   return (
     <>
@@ -56,6 +63,22 @@ export function Heute() {
           <span className="bible-ref">Jeremia 36,4</span>
         </figcaption>
       </figure>
+
+      {next.length > 0 && (
+        <section>
+          <div className="sec">
+            <h2 className="lbl">Deine nächsten Dienste</h2>
+            <button type="button" className="all" onClick={() => go('/dienste')}>
+              Alle
+            </button>
+          </div>
+          <div className="list">
+            {next.map((d) => (
+              <DienstRow key={d.id} d={d} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {reading.length > 0 && (
         <section>
@@ -111,7 +134,7 @@ export function Heute() {
           <div className="sec">
             <h2 className="lbl">Merkliste</h2>
             {wish.length > 3 && (
-              <button type="button" className="all" onClick={() => go('/merkliste')}>
+              <button type="button" className="all" onClick={() => go('/buecher?s=wish')}>
                 Alle
               </button>
             )}

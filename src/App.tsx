@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { Buch } from './pages/Buch';
-import { Buecher, Merkliste } from './pages/Buecher';
+import { Buecher } from './pages/Buecher';
+import { Dienst } from './pages/Dienst';
+import { Dienste } from './pages/Dienste';
+import { Druck } from './pages/Druck';
+import { Predigt } from './pages/Predigt';
+import { Vortrag } from './pages/Vortrag';
 import { Erkenntnisse } from './pages/Erkenntnisse';
 import { Heute } from './pages/Heute';
 import { Lesen } from './pages/Lesen';
@@ -15,7 +20,7 @@ export const TABS: { id: Section; label: string; to: string; icon: string | null
   { id: 'buecher', label: 'Bücher', to: '/buecher', icon: 'shelf' },
   { id: 'erkenntnisse', label: 'Erkenntnisse', to: '/erkenntnisse', icon: 'insight' },
   { id: 'heute', label: 'Heute', to: '/', icon: null },
-  { id: 'merkliste', label: 'Merkliste', to: '/merkliste', icon: 'bookmark' },
+  { id: 'dienste', label: 'Dienste', to: '/dienste', icon: 'cal' },
   { id: 'mehr', label: 'Mehr', to: '/mehr', icon: 'dots' },
 ];
 
@@ -29,7 +34,11 @@ function Page({ route }: { route: Route }) {
     case 'buch':
       return <Buch id={b} />;
     case 'merkliste':
-      return <Merkliste />;
+      return <Buecher route={route} wish />;
+    case 'dienste':
+      return <Dienste route={route} />;
+    case 'dienst':
+      return <Dienst id={b} />;
     case 'erkenntnisse':
       return <Erkenntnisse route={route} />;
     case 'e':
@@ -56,6 +65,10 @@ export function App() {
   }, [route.path]);
 
   if (route.parts[0] === 'schreiben') return <Schreiben key={route.query.toString()} route={route} />;
+  // The sermon, the talk and the print have the whole screen, as the writing page has.
+  if (route.parts[0] === 'predigt') return <Predigt key={route.parts[1]} id={route.parts[1]} />;
+  if (route.parts[0] === 'vortrag') return <Vortrag key={route.parts[1]} id={route.parts[1]} />;
+  if (route.parts[0] === 'druck') return <Druck key={route.parts[1]} id={route.parts[1]} />;
   const reading = route.parts[0] === 'e';
 
   return (

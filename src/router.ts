@@ -3,7 +3,12 @@
  * Claude artifact alike. Routes:
  *   #/            Heute
  *   #/buecher     Bücher (?s=read)
- *   #/merkliste   Merkliste
+ *   #/merkliste   Merkliste (unter Bücher, wie #/buecher?s=wish)
+ *   #/dienste     Dienste (?s=gehalten | ?s=monat&m=2026-12)
+ *   #/dienst/:id  Ein Dienst mit Notizen
+ *   #/predigt/:id Die Predigt schreiben
+ *   #/vortrag/:id Vortragen
+ *   #/druck/:id   Druckfassung
  *   #/buch/:id    Ein Buch (?von=merkliste)
  *   #/erkenntnisse  (?q=…)
  *   #/e/:id       Eine Erkenntnis lesen
@@ -57,7 +62,7 @@ export function markMoved(): void {
   }
 }
 
-export type Section = 'buecher' | 'erkenntnisse' | 'heute' | 'merkliste' | 'mehr';
+export type Section = 'buecher' | 'erkenntnisse' | 'heute' | 'dienste' | 'mehr';
 
 export function sectionOf(r: Route): Section | null {
   switch (r.parts[0]) {
@@ -66,9 +71,11 @@ export function sectionOf(r: Route): Section | null {
     case 'buecher':
       return 'buecher';
     case 'buch':
-      return r.query.get('von') === 'merkliste' ? 'merkliste' : 'buecher';
     case 'merkliste':
-      return 'merkliste';
+      return 'buecher';
+    case 'dienste':
+    case 'dienst':
+      return 'dienste';
     case 'erkenntnisse':
     case 'e':
       return 'erkenntnisse';

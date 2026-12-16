@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { db, useLive } from '../db';
-import { formatLong, groupReadByYear, MONTHS, type BookStatus } from '../model';
+import { formatLong, groupReadByYear, MONTHS, type Book, type BookStatus } from '../model';
 import { go, type Route } from '../router';
 import { BookForm, BookRow } from '../ui/cards';
 import { Icon } from '../ui/Icons';
@@ -13,14 +13,17 @@ export const STATUS_OPTIONS: { value: BookStatus; label: string }[] = [
   { value: 'read', label: 'Gelesen' },
 ];
 
-const SHELF: { value: 'reading' | 'read'; label: string }[] = [
+/** Since the Prediger (16.12.2026) the Merkliste stands here; its place in the bar went to Dienste. */
+const SHELF: { value: BookStatus; label: string }[] = [
   { value: 'reading', label: 'Ich lese gerade' },
+  { value: 'wish', label: 'Merkliste' },
   { value: 'read', label: 'Gelesen' },
 ];
 
-/** Your books: what you are reading and what you have read. What you want to read has its own place. */
-export function Buecher({ route }: { route: Route }) {
-  const status = route.query.get('s') === 'read' ? 'read' : 'reading';
+/** Your books: what you are reading, what you want to read, what you have read. */
+export function Buecher({ route, wish = false }: { route: Route; wish?: boolean }) {
+  const q = route.query.get('s');
+  const status: BookStatus = wish || q === 'wish' ? 'wish' : q === 'read' ? 'read' : 'reading';
   const books = useLive(() => db.books.toArray());
   const [adding, setAdding] = useState(false);
   if (!books) return null;
@@ -34,10 +37,12 @@ export function Buecher({ route }: { route: Route }) {
         label="Stand"
         options={SHELF}
         value={status}
-        onChange={(v) => go(v === 'reading' ? '/buecher' : '/buecher?s=read', true)}
-        className="s2"
+        onChange={(v) => go(v === 'reading' ? '/buecher' : `/buecher?s=${v}`, true)}
+        className="s3"
       />
-      {status === 'read' ? (
+      {status === 'wish' ? (
+        <MerklisteBody books={books} />
+      ) : status === 'read' ? (
         <>
           {groupReadByYear(books).map((g) => (
             <section key={g.year}>
@@ -78,15 +83,12 @@ export function Buecher({ route }: { route: Route }) {
   );
 }
 
-/** What you want to read: with a note, e.g. who recommended it. „Jetzt lesen“ moves it to Bücher. */
-export function Merkliste() {
-  const books = useLive(() => db.books.where('status').equals('wish').toArray());
+/** What you want to read: with a note, e.g. who recommended it. „Ich lese gerade“ on its page moves it on. */
+function MerklisteBody({ books: all }: { books: Book[] }) {
   const [adding, setAdding] = useState(false);
-  if (!books) return null;
-  const sorted = [...books].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const sorted = all.filter((b) => b.status === 'wish').sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return (
     <>
-      <Head title="Merkliste" line={formatLong(new Date())} actions={<SearchAction />} />
       {sorted.length ? (
         <div className="list first-list">
           {sorted.map((b) => (

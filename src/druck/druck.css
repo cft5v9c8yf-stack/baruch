@@ -1,0 +1,257 @@
+/*
+ * Die Druckfassung einer Predigt, wie der Skill „Predigt drucken“ sie setzt:
+ * DIN A4 quer, zwei Spalten mit dünner goldener Linie, 12 pt, Farben der Lutherrose.
+ * EB Garamond (Text), Merriweather fett (Titel, Überschriften), Montserrat (Bibelstellen, Kopf, Fuß).
+ * Fließtext ist immer schwarz.
+ */
+@import '@fontsource/eb-garamond/latin-400.css';
+@import '@fontsource/eb-garamond/latin-400-italic.css';
+@import '@fontsource/eb-garamond/latin-700.css';
+@import '@fontsource/eb-garamond/latin-700-italic.css';
+@import '@fontsource/merriweather/latin-700.css';
+@import '@fontsource/montserrat/latin-400.css';
+@import '@fontsource/montserrat/latin-500.css';
+
+.pd {
+  --red: #b3242b;
+  --blue: #2f5e9e;
+  --green: #3f7a3a;
+  --gold: #b8912f;
+  --goldl: #dcc88f;
+  font-family: 'EB Garamond', serif;
+  font-size: 12pt;
+  line-height: 1.27;
+  color: #111;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+.pd-head {
+  border-bottom: 1.4pt solid var(--gold);
+  padding-bottom: 2.5mm;
+  margin-bottom: 5mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8mm;
+}
+.pd-head h1 {
+  font-family: 'Merriweather', serif;
+  font-weight: 700;
+  font-size: 19pt;
+  margin: 0;
+  color: var(--red);
+  line-height: 1.2;
+}
+.pd-head .sub {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 500;
+  font-size: 8.5pt;
+  color: var(--blue);
+  white-space: nowrap;
+}
+.pd-cols {
+  column-count: 2;
+  column-gap: 11mm;
+  column-rule: 0.5pt solid var(--goldl);
+}
+.pd .over {
+  border-bottom: 1pt solid var(--gold);
+  padding: 0 0 2mm;
+  margin: 0 0 4mm;
+  break-inside: avoid;
+}
+.pd .over .row {
+  display: flex;
+  margin-bottom: 1.3mm;
+}
+.pd .over .lab {
+  flex: 0 0 24mm;
+  font-family: 'Merriweather', serif;
+  font-weight: 700;
+  font-size: 8.3pt;
+  color: var(--blue);
+  padding-top: 0.8mm;
+}
+.pd .over .val {
+  flex: 1;
+}
+.pd h2 {
+  font-family: 'Merriweather', serif;
+  font-weight: 700;
+  font-size: 12.5pt;
+  color: var(--red);
+  margin: 5mm 0 1.6mm;
+  break-after: avoid;
+  line-height: 1.25;
+}
+.pd h3 {
+  font-family: 'Merriweather', serif;
+  font-weight: 700;
+  font-size: 10pt;
+  color: var(--blue);
+  margin: 3.5mm 0 1mm;
+  break-after: avoid;
+}
+.pd h4 {
+  font-family: 'Merriweather', serif;
+  font-weight: 700;
+  font-size: 9.5pt;
+  color: var(--green);
+  margin: 3.5mm 0 1mm;
+  break-after: avoid;
+}
+.pd p {
+  margin: 0 0 1.8mm;
+  text-align: justify;
+  orphans: 2;
+  widows: 2;
+}
+.pd p.fn {
+  font-style: italic;
+  color: var(--blue);
+}
+.pd p.kern {
+  border-left: 2pt solid var(--gold);
+  padding: 0.5mm 0 0.5mm 2.5mm;
+  margin: 2.5mm 0 1.5mm;
+  break-inside: avoid;
+  text-align: left;
+}
+.pd p.amen {
+  font-weight: 700;
+}
+.pd mark {
+  background: none;
+  color: inherit;
+}
+.pd ul,
+.pd ol {
+  margin: 0 0 2mm;
+  padding-left: 4.5mm;
+}
+.pd li {
+  margin-bottom: 0.9mm;
+  text-align: justify;
+}
+.pd li::marker {
+  color: var(--red);
+}
+.pd ol li::marker {
+  font-family: 'Merriweather', serif;
+  font-weight: 700;
+}
+.pd li li::marker {
+  color: var(--green);
+}
+.pd .ref {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400;
+  font-size: 12pt;
+  font-style: normal;
+  white-space: nowrap;
+  color: var(--green);
+}
+.pd-foot {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 7pt;
+  color: var(--gold);
+}
+
+/* On the screen: the sheet as a preview, the width of A4 across. */
+.druck {
+  min-height: 100vh;
+  background: #5b5f66;
+  padding-bottom: 40px;
+}
+.druck-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--sans);
+}
+.druck-bar .acts {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.druck-opts {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--paper);
+  font: 400 0.9rem var(--sans);
+  color: var(--ink);
+}
+.druck-opts label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.druck-hint {
+  max-width: 297mm;
+  margin: 10px auto 0;
+  padding: 0 16px;
+  font: 400 0.85rem/1.4 var(--sans);
+  color: #e8e3d8;
+}
+.druck-sheet {
+  width: 297mm;
+  min-height: 210mm;
+  margin: 18px auto 0;
+  padding: 12mm 14mm 13mm;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  zoom: var(--druck-zoom, 1);
+}
+.druck-sheet .pd-foot {
+  margin-top: 6mm;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm 14mm 13mm 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .druck {
+    background: #fff;
+    padding: 0;
+    min-height: 0;
+  }
+  .druck-bar,
+  .druck-opts,
+  .druck-hint,
+  nav.tabs,
+  .toast {
+    display: none !important;
+  }
+  .druck-sheet {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0 0 8mm;
+    box-shadow: none;
+    zoom: 1;
+  }
+  /* The foot on every page. */
+  .druck-sheet .pd-foot {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+  }
+}

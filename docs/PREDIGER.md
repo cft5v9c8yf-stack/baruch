@@ -56,6 +56,22 @@ Der Plan kommt auf Papier. Darum: **Plan fotografieren, Text erkennen, eigene Di
 - Nur Zeilen mit dem eigenen Namen sind vorausgewählt; Termine, die schon im Kalender stehen, nicht. Unsichere Zeilen („Uhrzeit unleserlich“) zum Antippen und Korrigieren.
 - Danach auf Wunsch als .ics in den Kalender des iPhones (ein Weg, kein Abgleich).
 
+## Gebaut (Phase 1, 16. Dezember 2026)
+
+- **Leiste:** Dienste statt Merkliste; die Merkliste steht unter Bücher (Ich lese gerade · Merkliste · Gelesen), `#/merkliste` führt weiter dorthin.
+- **Dienste** (`src/pages/Dienste.tsx`): Vor mir · Monat · Gehalten. Zeile mit Tag, Fest des Kirchenjahrs, Text, Uhrzeit, Ort und wie weit die Predigt ist. Monat mit Festen; auf dem iPhone zeigt ein Tag die Uhrzeit, auf dem iPad Titel und Text. Ein Tipp auf den Tag trägt dort einen Dienst ein.
+- **Plan vom Papier, Weg 1** (`PlanSheet` in `src/ui/prediger.tsx`, `parsePlan` in `src/prediger.ts`): Text vom Foto mit Live Text kopieren, einfügen, „Plan lesen“. Vorausgewählt sind die Zeilen mit dem eigenen Namen; was schon im Kalender steht, nicht.
+- **Ein Dienst** (`src/pages/Dienst.tsx`): wann, wo, Text, Stand (Notizen · Gliederung · Predigt · Gehalten), Dauer, Lieder, Absprachen; Notizen; „Dieser Text früher“; nach dem Halten die Zeit je Teil.
+- **Notizen** (`src/ui/notizen.tsx`): Gedanke, Exegese, Erlebt, Zitat, Frage. „Sprechen“ schreibt mit (Spracherkennung des Browsers, Deutsch); wo sie fehlt, hilft das Mikrofon der Tastatur. Notizen ohne Dienst stehen unter „Gesammelt für später“.
+- **Predigt schreiben** (`src/pages/Predigt.tsx`, `src/sermonEditor.ts`): der Editor von Schreiber mit den Bausteinen des Skills: Abschnitt, Unterpunkt, Anwendung, Leitsatz, Kernsatz, Zitat, Bibelstelle. Auf dem iPad quer links die Notizen („Einfügen“ setzt sie dort ein, wo zuletzt geschrieben wurde), rechts Gliederung, Dauer (120 Wörter je Minute) und Lieder.
+- **Vortrag** (`src/pages/Vortrag.tsx`): Startbild (Schriftgröße, hell oder dunkel, Hinweis auf „Nicht stören“), dann die Predigt groß; der Absatz, bei dem man ist, hervorgehoben. Tipp rechts weiter, links zurück, Pfeiltasten oder Pedal; Teile zum Springen am Rand; oben Uhr, Zeit und Balken bis zum geplanten Ende (zwei Minuten vorher blau, nie rot). Beenden sichert auf Wunsch die Zeiten je Teil als „gehalten“, oder es war nur eine Probe.
+- **Export** (`src/pages/Druck.tsx`, `src/druck/druck.css`): die Druckfassung im Layout von „Predigt drucken“ (A4 quer, zwei Spalten, EB Garamond, Merriweather, Montserrat, Farben der Lutherrose, Überblick oben wählbar), dann Drucken → „Als PDF sichern“. Dazu Markdown in den Regeln des Skills und Text kopieren.
+- Dienste und Notizen stehen in der Sicherung (`dienste`, `notizen`; Datenbank Version 2).
+
+Noch nicht gebaut: die Aufnahme selbst bei gesprochenen Notizen (jetzt nur der erkannte Text), Gesetz und Evangelium, Kanzelblatt A5, .ics für den Gerätekalender, Weg 2 (Foto direkt erkennen).
+
+Nicht geprüft: ob iOS in der Home-Bildschirm-App den Bildschirm wach hält (Wake Lock) und ob `window.print` dort das Druckfenster öffnet. Safari druckt keine Seitenzahlen; der Fuß steht auf jeder Seite.
+
 ## Offen
 
-- Predigtplan vom Papier: Weg 1 reicht für den Anfang?
+- Gerätekalender: die Dienste zusätzlich als .ics in den Kalender von iPhone und iPad (ein Weg, kein Abgleich)?

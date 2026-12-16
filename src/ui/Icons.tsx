@@ -36,6 +36,13 @@ const P: Record<string, string> = {
   undo: '<path d="M9 7L5 11l4 4"/><path d="M5 11h9.5a4.5 4.5 0 010 9H12"/>',
   redo: '<path d="M15 7l4 4-4 4"/><path d="M19 11H9.5a4.5 4.5 0 000 9H12"/>',
   grid: '<rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M4 9h16M4 14.5h16M9.5 3.5v17M14.5 3.5v17"/>',
+  cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/>',
+  print: '<path d="M7 8V3.5h10V8M7 17H4.5V9.5A1.5 1.5 0 016 8h12a1.5 1.5 0 011.5 1.5V17H17M7 13.5h10V21H7z"/>',
+  scan: '<path d="M4 8V5.5A1.5 1.5 0 015.5 4H8M16 4h2.5A1.5 1.5 0 0120 5.5V8M20 16v2.5a1.5 1.5 0 01-1.5 1.5H16M8 20H5.5A1.5 1.5 0 014 18.5V16M8 9h8M8 12h8M8 15h5"/>',
+  kern: '<path d="M6 4v16M10 8h9M10 12h9M10 16h6"/>',
+  notes: '<rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   hand: '<path d="M8 13V5.5a1.5 1.5 0 013 0V11M11 10.5v-6a1.5 1.5 0 013 0v6M14 10.5v-4a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-.5a6 6 0 01-4.8-2.4L4.3 15.4a1.6 1.6 0 012.4-2.1L8 14.6"/>',
 };
 

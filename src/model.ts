@@ -309,6 +309,9 @@ export interface Backup {
   exportedAt: string;
   books: Book[];
   insights: Insight[];
+  /** Prediger (since 16.12.2026); older backups have none. */
+  dienste?: import('./prediger').Dienst[];
+  notizen?: import('./prediger').Notiz[];
 }
 
 export function parseBackup(text: string): Backup {
