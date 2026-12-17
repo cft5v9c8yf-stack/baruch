@@ -11,7 +11,7 @@ import { insertBlocks, plainAfterBlock, sermonBlockAt, setSermonBlock, type Serm
 import { Icon } from './Icons';
 import { Sheet, toast } from './parts';
 import { moveAbschnitt, setZu, zuFlags } from '../teile';
-import { useKeyboardInset } from './viewport';
+import { useCaretInView, useKeyboardInset } from './viewport';
 
 /** The type a passage carries while it is dragged (dataTransfer). */
 export const PASSAGE_TYPE = 'application/x-schreiber-passage';
@@ -295,6 +295,7 @@ export function RichEditor({
   };
 
   const tools = (focused || panel) && !sideOpen;
+  useCaretInView(body, tools);
   const hasSide = !!side;
   const cls = ['wr', 'sermon-wr', kind === 'notizen' ? 'notes-wr' : '', wide && (side || right) ? 'wide' : '', wide && !side && !right ? 'roomy' : '', wide && side && !right ? 'no-right' : ''];
 
@@ -328,7 +329,7 @@ export function RichEditor({
 
       <div className="sermon-grid">
         {wide && side && <aside className="sermon-notes">{side(api, stats)}</aside>}
-        <div className="ed-page sermon-page" style={{ paddingBottom: tools ? inset + 140 + (panel ? 300 : 0) : 120 }}>
+        <div className="ed-page sermon-page" style={{ paddingBottom: tools ? `calc(55vh + ${panel ? 300 : 0}px)` : 120 }}>
           {head}
           {append && (
             <div className="ghosts">

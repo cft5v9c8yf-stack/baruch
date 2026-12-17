@@ -24,7 +24,7 @@ import { BookForm } from '../ui/cards';
 import { Icon } from '../ui/Icons';
 import { InkEditor, InkTools, InkView, loadPrefs, savePrefs, type InkPrefs } from '../ui/Ink';
 import { ActionSheet, Sheet, toast } from '../ui/parts';
-import { useKeyboardInset } from '../ui/viewport';
+import { useCaretInView, useKeyboardInset } from '../ui/viewport';
 
 const LAST_BOOK = 'hl:lastBook';
 
@@ -360,6 +360,7 @@ export function Schreiben({ route }: { route: Route }) {
   };
 
   const tools = (focused || panel) && !penMode;
+  useCaretInView(body, tools);
 
   // The window of the pencil covers the page: the page behind it does not scroll along.
   useEffect(() => {
@@ -396,7 +397,7 @@ export function Schreiben({ route }: { route: Route }) {
         </span>
       </div>
 
-      <div className="ed-page" style={{ paddingBottom: tools ? inset + 140 + (panel ? 260 : 0) : 120 }}>
+      <div className="ed-page" style={{ paddingBottom: tools ? `calc(55vh + ${panel ? 260 : 0}px)` : 120 }}>
         <p className="ed-date">{formatLong(new Date(createdAt))}</p>
         <textarea
           ref={titleRef}

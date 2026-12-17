@@ -38,6 +38,22 @@ const tippen = async (p) => {
   await p.locator('.ed-body').click({ position: { x: 30, y: 10 } });
   await p.waitForTimeout(250);
 };
+// at the end of a long text, writing on: the line stays above the tools
+const amEnde = async (p) => {
+  await p.locator('.ed-body').click({ position: { x: 30, y: 10 } });
+  await p.evaluate(() => {
+    const b = document.querySelector('.ed-body');
+    const r = document.createRange();
+    r.selectNodeContents(b);
+    r.collapse(false);
+    const s = getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+  });
+  await p.keyboard.press('Enter');
+  await p.keyboard.type('Noch ein Gedanke am Ende', { delay: 5 });
+  await p.waitForTimeout(500);
+};
 const daneben = (label) => async (p) => {
   if (await p.locator('.sermon-notes').count()) return false; // breit: steht schon daneben
   await btn(label)(p);
@@ -61,6 +77,9 @@ const MASKEN = [
   ['notizen-tippen', '/notizen/m-advent1', tippen],
   ['notizen-daneben', '/notizen/m-magnificat', daneben('Daneben')],
   ['notizbuch', '/notizen/buch'],
+  ['notizbuch-am-ende', '/notizen/buch', amEnde],
+  ['predigt-am-ende', '/predigt/m-magnificat', amEnde],
+  ['schreiben-am-ende', '/schreiben?id=m-i1', amEnde],
   ['notizen-reihe', '/notizen/reihe/m-reihe-phil'],
   ['predigt', '/predigt/m-magnificat'],
   ['predigt-leer', '/predigt/m-phil4'],
@@ -188,6 +207,23 @@ function messen() {
     const w = b.getBoundingClientRect().width;
     const min = Math.min(420, W - 80);
     if (w < min) fehler.push(`Schreibfläche nur ${Math.round(w)} px breit (mindestens ${min})`);
+  }
+
+  // 5b. The line you write in is not under the tools or the bar at the top.
+  const sel = getSelection();
+  const ed = document.activeElement;
+  if (sel && sel.rangeCount && ed && ed.isContentEditable && ed.contains(sel.focusNode)) {
+    const rg = sel.getRangeAt(0).cloneRange();
+    rg.collapse(false);
+    let cr = rg.getClientRects()[0];
+    if (!cr || !cr.height) cr = (sel.focusNode.nodeType === 1 ? sel.focusNode : sel.focusNode.parentElement).getBoundingClientRect();
+    const tools = document.querySelector('.ed-tools');
+    const unten = tools ? tools.getBoundingClientRect().top : H;
+    const oben = document.querySelector('.ed-top')?.getBoundingClientRect().bottom ?? 0;
+    if (unten - oben < cr.height + 8) {
+      // no room for a line at all: nothing to keep in view
+    } else if (cr.bottom > unten + 1) fehler.push(`Schreibzeile unter der Werkzeugleiste (${Math.round(cr.bottom)} > ${Math.round(unten)})`);
+    else if (cr.top < oben - 1) fehler.push(`Schreibzeile unter der Leiste oben (${Math.round(cr.top)} < ${Math.round(oben)})`);
   }
 
   // 6. What you tap is not covered by something that is not a bar or a sheet over it.
