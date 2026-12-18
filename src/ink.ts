@@ -117,9 +117,10 @@ function triples(pts: number[], pen: boolean): number[][] {
 export function penPath(s: Stroke, last = true): string {
   const outline = getStroke(triples(s.pts, !!s.pen), {
     size: s.size * 1.25,
-    thinning: s.pen ? 0.45 : 0.2,
-    smoothing: 0.62,
-    streamline: 0.32,
+    // Calm: the width varies little, the line follows the pencil without its tremble.
+    thinning: s.pen ? 0.3 : 0.15,
+    smoothing: 0.72,
+    streamline: 0.5,
     simulatePressure: false,
     // A short taper at the start, as the pen meets the paper; the end stays round.
     start: { taper: s.size * 3, cap: true },

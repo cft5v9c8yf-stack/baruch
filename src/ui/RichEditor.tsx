@@ -344,7 +344,7 @@ export function RichEditor({
   const canGross = wideScreen && !!(side || right);
   // eslint-disable-next-line @typescript-eslint/no-use-before-define
   const toolbar = tools ? toolbarEl() : null;
-  const cls = ['wr', 'sermon-wr', kind === 'notizen' ? 'notes-wr' : '', wide && (side || right) ? 'wide' : '', wide && !side && !right ? 'roomy' : '', wide && side && !right ? 'no-right' : ''];
+  const cls = ['wr', 'sermon-wr', kind === 'notizen' ? 'notes-wr' : '', wide && (side || right) ? 'wide' : '', wide && !side && !right ? 'roomy' : '', wide && side && !right ? 'no-right' : '', gross && canGross ? 'gross' : ''];
 
   return (
     <div className={cls.filter(Boolean).join(' ')}>

@@ -254,6 +254,16 @@ function messen() {
     scrollTo(0, y);
   }
 
+  // 5d. The solas close the page above the home bar, not on it.
+  const solas = document.querySelector('.solas');
+  if (solas && sichtbar(solas)) {
+    const y = scrollY;
+    scrollTo(0, document.scrollingElement.scrollHeight);
+    const sb = solas.getBoundingClientRect().bottom;
+    if (sb > H - 34) fehler.push(`Solas zu weit unten (${Math.round(H - sb)} px über dem Rand, mindestens 34)`);
+    scrollTo(0, y);
+  }
+
   // 6. What you tap is not covered by something that is not a bar or a sheet over it.
   for (const el of alle) {
     if (!el.matches('button, a[href], input, textarea, select')) continue;

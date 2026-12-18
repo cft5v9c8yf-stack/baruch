@@ -114,7 +114,12 @@
     max-width: calc(var(--content-width) + var(--safe-left) + var(--rail) + var(--rail-gap) * 2 + var(--safe-right) + var(--gutter));
     padding-left: calc(var(--safe-left) + var(--rail) + var(--rail-gap) * 2);
     padding-right: calc(var(--safe-right) + var(--gutter) + 12px);
-    padding-bottom: calc(var(--safe-bottom) + 32px);
+    /* the solas well above the home bar, not on it: one screen high, with room below */
+    min-height: 100vh;
+    padding-bottom: calc(var(--safe-bottom) + 44px);
+  }
+  .solas {
+    margin-bottom: 0;
   }
   nav.tabs {
     left: calc(var(--safe-left) + var(--rail-gap));

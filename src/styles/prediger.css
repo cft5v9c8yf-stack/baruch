@@ -1604,3 +1604,19 @@ h3.vb {
 .ink-inline-page .ink-sheets {
   margin: 6px 0 0;
 }
+
+/* The field made large: the whole width of the screen, a slim margin, no reading width. */
+@media (min-width: 1000px) {
+  .wr.sermon-wr.gross {
+    max-width: none;
+  }
+  .sermon-wr.gross .sermon-page {
+    max-width: none;
+    margin: 14px max(16px, var(--safe-left)) 0 max(16px, var(--safe-right));
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
