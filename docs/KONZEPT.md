@@ -135,7 +135,8 @@ Eine ganze Schreibseite, kein Formular. Einzelheiten in `entwurf/erfassen.html`.
 ## 11. Gestaltung und Daten
 
 - **1:1 Henoch:** Farben, Schriften (Literata, Source Sans 3), Karten, Umschalter, Symbole, Leiste, hell und dunkel. Die Werte stehen in Henoch in `src/styles/tokens.css`. Rot bleibt in Henoch der Liturgie vorbehalten und kommt hier nicht vor.
-- **Zeichen:** eine Buchrolle mit der goldenen Feder darauf, die am Ende einer Zeile schreibt; über der Rolle gehen die Ringe von Henochs Sonne auf wie über dem Horizont (`symbol.svg`, `symbol-dunkel.svg`). Als App-Symbol und in der Leiste auf *Heute*.
+- **Zeichen:** eine Buchrolle mit der goldenen Feder darauf, die am Ende einer Zeile schreibt; über der Rolle gehen die Ringe von Henochs Sonne auf wie über dem Horizont (`symbol-dunkel.svg`). In der Leiste auf *Heute*.
+- **App-Symbol** (seit 18.12.2026, `symbol.svg`): wie Henochs Symbol, auf Dunkelblau Sonne in Gold, Bögen, Horizont und Weg; die goldene Feder setzt rechts neben der Sonne auf dem Horizont auf.
 - **Nur auf dem Gerät**, kein Konto, kein Abgleich. Mitnehmen über die Sicherung.
 - Keine Zahlen, keine Fortschrittsbalken, keine Lesestatistik, keine Ziele.
 
