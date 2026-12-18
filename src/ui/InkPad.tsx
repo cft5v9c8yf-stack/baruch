@@ -15,10 +15,29 @@ export interface InkPadSource {
   save: (ink: Ink | undefined) => Promise<void>;
 }
 
+/* Keyboard or handwriting: what you wrote with last, the notes open with next time. */
+const HAND = 'hl:notizen-hand';
+function readHand(): boolean {
+  try {
+    return localStorage.getItem(HAND) === '1';
+  } catch {
+    return false;
+  }
+}
+function keepHand(on: boolean) {
+  try {
+    localStorage.setItem(HAND, on ? '1' : '0');
+  } catch {
+    // kept for this visit only
+  }
+}
+
 export function useInkPad(src: InkPadSource | undefined) {
-  const [ink, setInkState] = useState<Ink | undefined>(src?.ink);
-  const inkRef = useRef<Ink | undefined>(src?.ink);
-  const [penMode, setPenMode] = useState(false);
+  // Opening in handwriting: a sheet to write on is there (saved only once written on).
+  const [first] = useState(() => (src && readHand() ? (src.ink ?? newInk('leer')) : src?.ink));
+  const [ink, setInkState] = useState<Ink | undefined>(first);
+  const inkRef = useRef<Ink | undefined>(first);
+  const [penMode, setPenMode] = useState(() => !!src && readHand());
   const [prefs, setPrefsState] = useState<InkPrefs>(loadPrefs);
   const [, setHist] = useState(0);
   const undoStack = useRef<(Ink | undefined)[]>([]);
@@ -90,11 +109,13 @@ export function useInkPad(src: InkPadSource | undefined) {
   const start = () => {
     (document.activeElement as HTMLElement | null)?.blur();
     setPenMode(true);
+    keepHand(true);
     if (!inkRef.current) setInk(newInk('leer'));
   };
 
   const stop = () => {
     setPenMode(false);
+    keepHand(false);
     // A sheet never written on is not kept.
     if (inkRef.current && inkIsEmpty(inkRef.current)) setInk(undefined, false);
     void flush();

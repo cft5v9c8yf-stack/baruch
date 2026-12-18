@@ -313,7 +313,7 @@ for (const [geraet, w, h] of GERAETE) {
     errs.length = 0;
     await p.goto(url + '#' + route);
     // each mask from the same start: the field not made large
-    await p.evaluate(() => localStorage.removeItem('hl:ed-gross'));
+    await p.evaluate(() => ['hl:ed-gross', 'hl:notizen-hand'].forEach((k) => localStorage.removeItem(k)));
     await p.reload();
     await p.waitForLoadState('networkidle');
     await p.evaluate(() => document.fonts.ready);
