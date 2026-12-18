@@ -6,7 +6,7 @@ const svg = fs.readFileSync('docs/entwurf/symbol.svg', 'utf8');
 // Without rounded corners: the phone rounds them itself. Maskable: the sign within the safe circle (80 %).
 const square = svg.replace(/rx="14"/g, 'rx="0"');
 const inner = square.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#F6F4EF"/><g transform="translate(6.4 6.4) scale(0.8)">${inner}</g></svg>`;
+const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect height="512" width="512" fill="#2E4057"/><g transform="translate(51.2 51.2) scale(0.8)">${inner}</g></svg>`;
 const jobs = [
   ['icon-192.png', square, 192], ['icon-512.png', square, 512], ['apple-touch-icon.png', square, 180],
   ['icon-maskable-512.png', maskable, 512], ['favicon-64.png', svg, 64],
