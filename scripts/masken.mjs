@@ -5,6 +5,7 @@
 //   npm run masken            prüft, Bilder nach masken/ (nicht im Repo)
 //   npm run masken -- --kurz  fünf Größen (so prüft es auch GitHub vor dem Veröffentlichen)
 //   npm run masken -- --bilder  dazu von jeder Maske ein Bild
+//   npm run masken -- --nur=iphone-quer  nur eine Größe
 //
 // Was es prüft, ist aus Fehlern gelernt: das Notizblatt, das in seiner Spalte auf die Breite des
 // Platzhalters schrumpfte; die Werkzeugleiste, die als schmaler Streifen mitten im Bild schwebte;
@@ -31,7 +32,8 @@ const GERAETE = [
   ['ipad-quer', 1080, 810],
   ['ipad-air-quer', 1180, 820],
   ['ipad-pro-quer', 1366, 1024],
-].filter(([n]) => !kurz || ['iphone-se', 'iphone', 'ipad-hoch', 'ipad-quer-klein', 'ipad-air-quer'].includes(n));
+].filter(([n]) => !process.argv.some((a) => a.startsWith('--nur=')) || process.argv.includes(`--nur=${n}`))
+  .filter(([n]) => !kurz || ['iphone-se', 'iphone', 'ipad-hoch', 'ipad-quer-klein', 'ipad-air-quer'].includes(n));
 
 const btn = (name) => async (p) => p.getByRole('button', { name, exact: true }).first().click();
 const tippen = async (p) => {
@@ -77,6 +79,16 @@ const MASKEN = [
   ['notizen-leer', '/notizen/m-advent1'],
   ['notizen-tippen', '/notizen/m-advent1', tippen],
   ['notizen-daneben', '/notizen/m-magnificat', daneben('Daneben')],
+  ['notizen-gross', '/notizen/m-magnificat', async (p) => {
+    if (!(await p.getByRole('button', { name: 'Schreibfeld vergrößern' }).count())) return false;
+    await btn('Schreibfeld vergrößern')(p);
+  }],
+  ['predigt-gross', '/predigt/m-magnificat', async (p) => {
+    if (!(await p.getByRole('button', { name: 'Schreibfeld vergrößern' }).count())) return false;
+    await btn('Schreibfeld vergrößern')(p);
+  }],
+  ['notizen-stift', '/notizen/m-magnificat', btn('Handschrift')],
+  ['notizbuch-stift', '/notizen/buch', btn('Handschrift')],
   ['notizbuch', '/notizen/buch'],
   ['notizbuch-am-ende', '/notizen/buch', amEnde],
   ['predigt-am-ende', '/predigt/m-magnificat', amEnde],
@@ -218,13 +230,28 @@ function messen() {
     rg.collapse(false);
     let cr = rg.getClientRects()[0];
     if (!cr || !cr.height) cr = (sel.focusNode.nodeType === 1 ? sel.focusNode : sel.focusNode.parentElement).getBoundingClientRect();
-    const tools = document.querySelector('.ed-tools');
+    const tools = document.querySelector('.ed-tools:not(.oben)');
     const unten = tools ? tools.getBoundingClientRect().top : H;
     const oben = document.querySelector('.ed-top')?.getBoundingClientRect().bottom ?? 0;
     if (unten - oben < cr.height + 8) {
       // no room for a line at all: nothing to keep in view
     } else if (cr.bottom > unten + 1) fehler.push(`Schreibzeile unter der Werkzeugleiste (${Math.round(cr.bottom)} > ${Math.round(unten)})`);
     else if (cr.top < oben - 1) fehler.push(`Schreibzeile unter der Leiste oben (${Math.round(cr.top)} < ${Math.round(oben)})`);
+  }
+
+  // 5c. The panes beside the text stay under the bar at the top when the page is scrolled.
+  const kopf = document.querySelector('.ed-top');
+  const seiten = [...document.querySelectorAll('.sermon-notes, .sermon-outline')].filter(sichtbar);
+  // (the style panel opened at the top lies over the page like a menu while it is open)
+  if (kopf && seiten.length && !document.querySelector('.ed-tools.oben .panel')) {
+    const y = scrollY;
+    scrollTo(0, 800);
+    const kb = kopf.getBoundingClientRect().bottom;
+    for (const e of seiten) {
+      const t = e.getBoundingClientRect().top;
+      if (t < kb - 1) fehler.push(`Spalte rutscht unter die Leiste oben (${Math.round(t)} < ${Math.round(kb)}): ${wo(e)}`);
+    }
+    scrollTo(0, y);
   }
 
   // 6. What you tap is not covered by something that is not a bar or a sheet over it.
@@ -285,6 +312,8 @@ for (const [geraet, w, h] of GERAETE) {
   for (const [name, route, tun] of MASKEN) {
     errs.length = 0;
     await p.goto(url + '#' + route);
+    // each mask from the same start: the field not made large
+    await p.evaluate(() => localStorage.removeItem('hl:ed-gross'));
     await p.reload();
     await p.waitForLoadState('networkidle');
     await p.evaluate(() => document.fonts.ready);

@@ -1812,3 +1812,28 @@ i.gl {
     justify-self: end;
   }
 }
+
+/* The tools at the top on the iPad: a second row of the bar, from edge to edge, always there.
+   The style panel opens under it and takes the keyboard's place, as below on the iPhone. */
+@media (min-width: 700px) {
+  .ed-top > .ed-tools.oben {
+    position: static;
+    grid-column: 1 / -1;
+    max-width: none;
+    margin: 8px calc(-1 * max(14px, env(safe-area-inset-right))) -8px calc(-1 * max(14px, env(safe-area-inset-left)));
+  }
+  .ed-tools.oben .tbar {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+  .ed-tools.oben .panel {
+    border-top: 0;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 16px;
+    box-shadow: 0 8px 18px rgba(20, 25, 35, 0.12);
+    max-height: 55vh;
+    overflow: auto;
+  }
+}

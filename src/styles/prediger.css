@@ -964,9 +964,10 @@
   .sermon-wr.wide .sermon-outline {
     display: block;
     position: sticky;
-    top: 70px;
+    /* under the bar at the top with its tools (two rows) */
+    top: calc(var(--safe-top) + 132px);
     align-self: start;
-    max-height: calc(100vh - 90px);
+    max-height: calc(100vh - var(--safe-top) - 150px);
     overflow: auto;
     padding: 14px 2px 40px;
   }
@@ -1560,4 +1561,46 @@ h3.vb {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* In the field, as in Henoch: keyboard or handwriting at the left, the field large at the right. */
+.ed-modes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.ed-modes .seg.ed-mode {
+  width: auto;
+  flex: none;
+  margin: 0;
+}
+.ed-modes .seg.ed-mode button {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+.ed-gross {
+  margin-left: auto;
+  color: var(--icon-gold);
+}
+.ed-gross.on {
+  background: var(--gold-soft);
+}
+.ed-body[hidden] {
+  display: none;
+}
+/* Handwriting in the field: its tools stay in reach under the bar while the sheets scroll. */
+.ink-inline-tools {
+  position: sticky;
+  top: calc(var(--safe-top) + 64px);
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding: 6px 0;
+  background: var(--sheet);
+}
+.ink-inline-page .ink-sheets {
+  margin: 6px 0 0;
 }

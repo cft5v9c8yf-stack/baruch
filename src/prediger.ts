@@ -4,6 +4,7 @@
  * the print layout of „Predigt drucken“: h2 Abschnitt, h3 Unterpunkt, h4 Anwendung,
  * p.leit Leitsatz, p.kern Kernsatz, blockquote Zitat, span.bib Bibelstelle.
  */
+import type { Ink } from './ink';
 import { MONTHS } from './model';
 
 export type DienstArt = 'predigt' | 'andacht' | 'bibelstunde';
@@ -40,6 +41,8 @@ export interface Dienst {
   absprache: string;
   /** The notes sheet: everything that comes to mind about the text (sanitizeSermon). */
   notizen: string;
+  /** Handwriting beside the notes (Apple Pencil). */
+  notizenInk?: Ink;
   /** The manuscript (sanitizeSermon). */
   html: string;
   /** The series it belongs to. */
@@ -65,6 +68,8 @@ export interface Reihe {
   text: string;
   /** Notes for the whole series (sanitizeSermon). */
   notizen: string;
+  /** Handwriting beside the notes (Apple Pencil). */
+  notizenInk?: Ink;
   createdAt: string;
   updatedAt: string;
 }
@@ -73,6 +78,8 @@ export interface Reihe {
 export interface Notizbuch {
   id: 'frei';
   notizen: string;
+  /** Handwriting beside the notes (Apple Pencil). */
+  ink?: Ink;
   updatedAt: string;
 }
 

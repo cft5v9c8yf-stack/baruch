@@ -9,9 +9,10 @@ import { bodyIsEmpty, EMPTY_BODY, exec, formatsAt, leaveQuoteOnEnter, NO_FORMATS
 import { outline, sanitizeSermon, sermonWords, type Teil } from '../prediger';
 import { insertBlocks, plainAfterBlock, sermonBlockAt, setSermonBlock, type SermonBlock } from '../sermonEditor';
 import { Icon } from './Icons';
-import { Sheet, toast } from './parts';
+import { Segmented, Sheet, toast } from './parts';
 import { moveAbschnitt, setZu, zuFlags } from '../teile';
-import { useCaretInView, useKeyboardInset } from './viewport';
+import { useInkPad, type InkPadSource } from './InkPad';
+import { useCaretInView, useKeyboardInset, useMedia, useTablet } from './viewport';
 
 /** The type a passage carries while it is dragged (dataTransfer). */
 export const PASSAGE_TYPE = 'application/x-schreiber-passage';
@@ -38,15 +39,48 @@ export interface EditorApi {
 const WIDE = '(min-width: 1000px)';
 
 export function useWide(): boolean {
-  const [wide, setWide] = useState(() => window.matchMedia?.(WIDE).matches ?? false);
+  return useMedia(WIDE);
+}
+
+
+/* The field large: the panes beside it go (they open in a sheet, as on the iPhone). Kept for
+   all editors, and shared, so the sermon knows where its outline is. */
+const MODES = [
+  { value: 'tasten', label: 'Tastatur' },
+  { value: 'hand', label: 'Handschrift' },
+] as const;
+
+const GROSS = 'hl:ed-gross';
+const grossListeners = new Set<(g: boolean) => void>();
+function readGross(): boolean {
+  try {
+    return localStorage.getItem(GROSS) === '1';
+  } catch {
+    return false;
+  }
+}
+export function useGross(): [boolean, (g: boolean) => void] {
+  const [gross, setState] = useState(readGross);
   useEffect(() => {
-    const mq = window.matchMedia?.(WIDE);
-    if (!mq) return;
-    const on = () => setWide(mq.matches);
-    mq.addEventListener?.('change', on);
-    return () => mq.removeEventListener?.('change', on);
+    grossListeners.add(setState);
+    return () => void grossListeners.delete(setState);
   }, []);
-  return wide;
+  const set = useCallback((g: boolean) => {
+    try {
+      localStorage.setItem(GROSS, g ? '1' : '0');
+    } catch {
+      // kept for this visit only
+    }
+    grossListeners.forEach((f) => f(g));
+  }, []);
+  return [gross, set];
+}
+
+/** Whether the panes stand beside the text: a wide screen, and the field not made large. */
+export function useBeside(): boolean {
+  const wide = useWide();
+  const [gross] = useGross();
+  return wide && !gross;
 }
 
 export function RichEditor({
@@ -64,6 +98,7 @@ export function RichEditor({
   right,
   status,
   append,
+  ink,
 }: {
   kind: 'predigt' | 'notizen';
   /** The text to begin with. */
@@ -87,6 +122,8 @@ export function RichEditor({
   status: (stats: EditorStats) => ReactNode;
   /** A button above the text that adds a block at the end, e.g. a dated heading in the notebook. */
   append?: { label: string; html: () => string };
+  /** Handwriting with the Apple Pencil beside the typed text (the notes). */
+  ink?: InkPadSource;
 }) {
   const body = useRef<HTMLDivElement>(null);
   const [focused, setFocused] = useState(false);
@@ -100,7 +137,12 @@ export function RichEditor({
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   const [justSaved, setJustSaved] = useState(false);
   const flash = useRef<number>();
-  const wide = useWide();
+  const wideScreen = useWide();
+  const [gross, setGross] = useGross();
+  // „wide“: the panes stand beside the text
+  const wide = wideScreen && !gross;
+  const oben = useTablet();
+  const pad = useInkPad(ink);
   const last = useRef<Range | null>(null);
   const timer = useRef(0);
   const inset = useKeyboardInset();
@@ -290,13 +332,18 @@ export function RichEditor({
   };
 
   const leave = async () => {
-    await save();
+    await Promise.all([save(), pad.flush()]);
     onClose();
   };
 
-  const tools = (focused || panel) && !sideOpen;
-  useCaretInView(body, tools);
+  const writing = (focused || panel) && !sideOpen && !pad.penMode;
+  // On the iPad the tools stand at the top all the time; on the iPhone above the keyboard while you write.
+  const tools = oben ? !sideOpen && !pad.penMode : writing;
+  useCaretInView(body, writing);
   const hasSide = !!side;
+  const canGross = wideScreen && !!(side || right);
+  // eslint-disable-next-line @typescript-eslint/no-use-before-define
+  const toolbar = tools ? toolbarEl() : null;
   const cls = ['wr', 'sermon-wr', kind === 'notizen' ? 'notes-wr' : '', wide && (side || right) ? 'wide' : '', wide && !side && !right ? 'roomy' : '', wide && side && !right ? 'no-right' : ''];
 
   return (
@@ -325,13 +372,45 @@ export function RichEditor({
             <Icon name="check" size={32} />
           </button>
         </span>
+        {tools && oben && toolbar}
       </div>
 
       <div className="sermon-grid">
         {wide && side && <aside className="sermon-notes">{side(api, stats)}</aside>}
-        <div className="ed-page sermon-page" style={{ paddingBottom: tools ? `calc(55vh + ${panel ? 300 : 0}px)` : 120 }}>
+        <div className="ed-page sermon-page" style={{ paddingBottom: writing ? `calc(55vh + ${panel ? 300 : 0}px)` : 120 }}>
+          {/* As in Henoch: in the field, keyboard or handwriting; at its corner, the field large. */}
+          {(pad.on || canGross) && (
+            <div className="ed-modes">
+              {pad.on && (
+                <Segmented
+                  label="Schreiben mit"
+                  options={MODES}
+                  value={pad.penMode ? 'hand' : 'tasten'}
+                  onChange={(m) => {
+                    if (m === 'hand') {
+                      closeFully();
+                      pad.start();
+                    } else pad.stop();
+                  }}
+                  className="s2 ed-mode"
+                />
+              )}
+              {canGross && (
+                <button
+                  type="button"
+                  className={`ibtn round ed-gross${gross ? ' on' : ''}`}
+                  aria-label={gross ? 'Spalten daneben zeigen' : 'Schreibfeld vergrößern'}
+                  title={gross ? 'Spalten daneben zeigen' : 'Schreibfeld vergrößern'}
+                  aria-pressed={gross}
+                  onClick={() => setGross(!gross)}
+                >
+                  <Icon name={gross ? 'klein' : 'gross'} size={20} />
+                </button>
+              )}
+            </div>
+          )}
           {head}
-          {append && (
+          {append && !pad.penMode && (
             <div className="ghosts">
               <button
                 type="button"
@@ -365,6 +444,7 @@ export function RichEditor({
           )}
           <div
             ref={body}
+            hidden={pad.penMode}
             className={`ed-body sermon${empty ? ' ph' : ''}${drop ? ' dropping' : ''}`}
             contentEditable
             suppressContentEditableWarning
@@ -414,19 +494,32 @@ export function RichEditor({
             }}
           />
           {drop?.el && <DropLine el={drop.el} before={drop.before} />}
+          {pad.view()}
+          {pad.editor()}
         </div>
         {wide && right && <aside className="sermon-outline">{right(api, stats)}</aside>}
       </div>
 
-      {!tools && (
+      {!writing && !pad.penMode && (
         <div className="sermon-status">
           {status(stats)}
           {savedAt && <> · gesichert {savedAt.getHours()}:{String(savedAt.getMinutes()).padStart(2, '0')}</>}
         </div>
       )}
 
-      {tools && (
-        <div className="ed-tools" style={{ bottom: panel ? 0 : inset }}>
+      {tools && !oben && toolbar}
+
+      {sideOpen && side && !wide && (
+        <Sheet title={sideLabel} onClose={() => setSideOpen(false)}>
+          <div className="sheet-notes">{side(api, stats)}</div>
+        </Sheet>
+      )}
+    </div>
+  );
+
+  function toolbarEl() {
+    return (
+        <div className={`ed-tools${oben ? ' oben' : ''}`} style={oben ? undefined : { bottom: panel ? 0 : inset }}>
           <div className="tbar" role="toolbar" aria-label="Werkzeuge" onPointerDown={(e) => e.preventDefault()}>
             <Tb label="Textstil" on={panel} onClick={openPanel}>
               <span className="aa">Aa</span>
@@ -532,15 +625,8 @@ export function RichEditor({
             </div>
           )}
         </div>
-      )}
-
-      {sideOpen && side && !wide && (
-        <Sheet title={sideLabel} onClose={() => setSideOpen(false)}>
-          <div className="sheet-notes">{side(api, stats)}</div>
-        </Sheet>
-      )}
-    </div>
-  );
+    );
+  }
 }
 
 /** A line where the dragged passage will go. */

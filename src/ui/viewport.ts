@@ -60,7 +60,8 @@ export function useCaretInView(root: { current: HTMLElement | null }, on: boolea
         if (!rect) return;
         const vv = window.visualViewport;
         const top = (vv?.offsetTop ?? 0) + (document.querySelector('.ed-top')?.getBoundingClientRect().height ?? 60) + 8;
-        const tools = document.querySelector('.ed-tools')?.getBoundingClientRect().top;
+        // the tools above the keyboard; at the top (iPad) they belong to the bar there
+        const tools = document.querySelector('.ed-tools:not(.oben)')?.getBoundingClientRect().top;
         const bottom = Math.min(tools ?? Infinity, vv ? vv.offsetTop + vv.height : window.innerHeight) - 16;
         if (bottom - top < rect.height + 8) return; // no room for a line (style panel on a phone held sideways)
         if (rect.bottom > bottom) window.scrollBy(0, rect.bottom - bottom);
@@ -86,4 +87,21 @@ export function useCaretInView(root: { current: HTMLElement | null }, on: boolea
       window.visualViewport?.removeEventListener('resize', settled);
     };
   }, [root, on]);
+}
+
+export function useMedia(q: string): boolean {
+  const [hit, setHit] = useState(() => window.matchMedia?.(q).matches ?? false);
+  useEffect(() => {
+    const mq = window.matchMedia?.(q);
+    if (!mq) return;
+    const on = () => setHit(mq.matches);
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, [q]);
+  return hit;
+}
+
+/** From the iPad on (wide and tall enough, not a phone held sideways): the tools of an editor stand at the top, under the bar, not above the keyboard. */
+export function useTablet(): boolean {
+  return useMedia('(min-width: 700px) and (min-height: 600px)');
 }

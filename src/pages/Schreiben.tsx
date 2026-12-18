@@ -24,7 +24,7 @@ import { BookForm } from '../ui/cards';
 import { Icon } from '../ui/Icons';
 import { InkEditor, InkTools, InkView, loadPrefs, savePrefs, type InkPrefs } from '../ui/Ink';
 import { ActionSheet, Sheet, toast } from '../ui/parts';
-import { useCaretInView, useKeyboardInset } from '../ui/viewport';
+import { useCaretInView, useKeyboardInset, useTablet } from '../ui/viewport';
 
 const LAST_BOOK = 'hl:lastBook';
 
@@ -359,14 +359,156 @@ export function Schreiben({ route }: { route: Route }) {
     if (cur && cur.paper !== paper) setInk({ ...cur, paper });
   };
 
-  const tools = (focused || panel) && !penMode;
-  useCaretInView(body, tools);
+  const writing = (focused || panel) && !penMode;
+  const oben = useTablet();
+  // On the iPad the tools stand at the top all the time; on the iPhone above the keyboard while you write.
+  const tools = oben ? !penMode : writing;
+  useCaretInView(body, writing);
 
   // The window of the pencil covers the page: the page behind it does not scroll along.
   useEffect(() => {
     document.body.classList.toggle('no-scroll', penMode);
     return () => document.body.classList.remove('no-scroll');
   }, [penMode]);
+
+  const toolbar = tools ? (
+        <div className={`ed-tools${oben ? ' oben' : ''}`} style={oben ? undefined : { bottom: panel ? 0 : inset }}>
+          {quotePage !== null && (
+            <label className="pagebar" onPointerDown={(e) => e.stopPropagation()}>
+              <span>Seite</span>
+              <input
+                inputMode="numeric"
+                value={quotePage}
+                placeholder="–"
+                onChange={(e) => setPage(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    backToQuote();
+                  }
+                }}
+                onBlur={() => setTimeout(() => setFocused(editorHasFocus()), 0)}
+                aria-label="Seite des Zitats"
+              />
+              <small>des Zitats</small>
+            </label>
+          )}
+          <div className="tbar" role="toolbar" aria-label="Werkzeuge" onPointerDown={(e) => e.preventDefault()}>
+            <Tb label="Textstil" on={panel} onClick={openPanel}>
+              <span className="aa">Aa</span>
+            </Tb>
+            <span className="sep" />
+            <Tb label="Fett" on={fmt.bold} onClick={() => run(() => exec('bold'))}>
+              <b className="gl">F</b>
+            </Tb>
+            <Tb label="Kursiv" on={fmt.italic} onClick={() => run(() => exec('italic'))}>
+              <i className="gl">K</i>
+            </Tb>
+            <Tb label="Textmarker" on={fmt.mark} onClick={() => run(toggleMark)} gold>
+              <Icon name="marker" size={22} />
+            </Tb>
+            <span className="sep" />
+            <Tb label="Liste" on={fmt.block === 'ul'} onClick={() => run(() => exec('insertUnorderedList'))}>
+              <Icon name="list" size={22} />
+            </Tb>
+            <Tb label="Zitat aus dem Buch" on={fmt.block === 'quote'} onClick={() => run((r) => toggleQuote(r))}>
+              <span className="qq">“</span>
+            </Tb>
+            <Tb label="Bibelstelle" on={fmt.bib} onClick={() => run(toggleBible)}>
+              <span className="cross">†</span>
+            </Tb>
+            <Tb label="Tastatur ausblenden" end onClick={closeFully}>
+              <Icon name="kbd" size={22} />
+            </Tb>
+          </div>
+          {panel && (
+            <div className="panel" onPointerDown={(e) => e.preventDefault()}>
+              <div className="pn-head">
+                <b>Textstil</b>
+                <button type="button" className="ibtn round" aria-label="Textstil schließen" onClick={openPanel}>
+                  <Icon name="x" size={18} />
+                </button>
+              </div>
+              <div className="styles">
+                <button
+                  type="button"
+                  className="st t"
+                  onClick={() => {
+                    setPanel(false);
+                    if (body.current) body.current.inputMode = '';
+                    titleRef.current?.focus();
+                  }}
+                >
+                  Titel
+                </button>
+                <button type="button" className={`st h${fmt.block === 'h3' ? ' on' : ''}`} onClick={() => run((r) => setBlock(r, 'h3'))}>
+                  Überschrift
+                </button>
+                <button type="button" className={`st${fmt.block === 'p' ? ' on' : ''}`} onClick={() => run((r) => setBlock(r, 'p'))}>
+                  Text
+                </button>
+                <button type="button" className={`st q${fmt.block === 'quote' ? ' on' : ''}`} onClick={() => run((r) => toggleQuote(r))}>
+                  Zitat
+                </button>
+              </div>
+              <div className="pn-row">
+                <div className="grp4">
+                  <Pb label="Fett" on={fmt.bold} onClick={() => run(() => exec('bold'))}>
+                    <b className="gl">F</b>
+                  </Pb>
+                  <Pb label="Kursiv" on={fmt.italic} onClick={() => run(() => exec('italic'))}>
+                    <i className="gl">K</i>
+                  </Pb>
+                  <Pb label="Unterstrichen" on={fmt.underline} onClick={() => run(() => exec('underline'))}>
+                    <u className="gl">U</u>
+                  </Pb>
+                  <Pb label="Textmarker" on={fmt.mark} onClick={() => run(toggleMark)} gold>
+                    <Icon name="marker" size={22} />
+                  </Pb>
+                </div>
+              </div>
+              <div className="pn-row">
+                <div className="grp4">
+                  <Pb label="Aufzählung" on={fmt.block === 'ul'} onClick={() => run(() => exec('insertUnorderedList'))}>
+                    <Icon name="list" size={22} />
+                  </Pb>
+                  <Pb label="Nummern" on={fmt.block === 'ol'} onClick={() => run(() => exec('insertOrderedList'))}>
+                    <Icon name="olist" size={22} />
+                  </Pb>
+                </div>
+                <div className="grp4">
+                  <Pb label="Einrücken" onClick={() => run(() => exec('indent'))}>
+                    <Icon name="indent" size={22} />
+                  </Pb>
+                  <Pb label="Ausrücken" onClick={() => run(() => exec('outdent'))}>
+                    <Icon name="outdent" size={22} />
+                  </Pb>
+                </div>
+              </div>
+              <div className="pn-row">
+                <div className="grp4">
+                  <Pb label="Bibelstelle" on={fmt.bib} onClick={() => run(toggleBible)} txt>
+                    <span className="cross">†</span>Bibelstelle
+                  </Pb>
+                  <Pb
+                    label="Seite"
+                    on={quotePage !== null}
+                    onClick={() => {
+                      if (quotePage === null) run((r) => toggleQuote(r));
+                      setPanel(false);
+                      if (body.current) body.current.inputMode = '';
+                      setTimeout(() => document.querySelector<HTMLInputElement>('.pagebar input')?.focus(), 50);
+                    }}
+                    txt
+                  >
+                    <span className="pg">S.</span>Seite
+                  </Pb>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+  ) : null;
 
   return (
     <div className="wr">
@@ -395,9 +537,10 @@ export function Schreiben({ route }: { route: Route }) {
             <Icon name="check" size={32} />
           </button>
         </span>
+        {tools && oben && toolbar}
       </div>
 
-      <div className="ed-page" style={{ paddingBottom: tools ? `calc(55vh + ${panel ? 260 : 0}px)` : 120 }}>
+      <div className="ed-page" style={{ paddingBottom: writing ? `calc(55vh + ${panel ? 260 : 0}px)` : 120 }}>
         <p className="ed-date">{formatLong(new Date(createdAt))}</p>
         <textarea
           ref={titleRef}
@@ -541,144 +684,7 @@ export function Schreiben({ route }: { route: Route }) {
         />
       )}
 
-      {tools && (
-        <div className="ed-tools" style={{ bottom: panel ? 0 : inset }}>
-          {quotePage !== null && (
-            <label className="pagebar" onPointerDown={(e) => e.stopPropagation()}>
-              <span>Seite</span>
-              <input
-                inputMode="numeric"
-                value={quotePage}
-                placeholder="–"
-                onChange={(e) => setPage(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    backToQuote();
-                  }
-                }}
-                onBlur={() => setTimeout(() => setFocused(editorHasFocus()), 0)}
-                aria-label="Seite des Zitats"
-              />
-              <small>des Zitats</small>
-            </label>
-          )}
-          <div className="tbar" role="toolbar" aria-label="Werkzeuge" onPointerDown={(e) => e.preventDefault()}>
-            <Tb label="Textstil" on={panel} onClick={openPanel}>
-              <span className="aa">Aa</span>
-            </Tb>
-            <span className="sep" />
-            <Tb label="Fett" on={fmt.bold} onClick={() => run(() => exec('bold'))}>
-              <b className="gl">F</b>
-            </Tb>
-            <Tb label="Kursiv" on={fmt.italic} onClick={() => run(() => exec('italic'))}>
-              <i className="gl">K</i>
-            </Tb>
-            <Tb label="Textmarker" on={fmt.mark} onClick={() => run(toggleMark)} gold>
-              <Icon name="marker" size={22} />
-            </Tb>
-            <span className="sep" />
-            <Tb label="Liste" on={fmt.block === 'ul'} onClick={() => run(() => exec('insertUnorderedList'))}>
-              <Icon name="list" size={22} />
-            </Tb>
-            <Tb label="Zitat aus dem Buch" on={fmt.block === 'quote'} onClick={() => run((r) => toggleQuote(r))}>
-              <span className="qq">“</span>
-            </Tb>
-            <Tb label="Bibelstelle" on={fmt.bib} onClick={() => run(toggleBible)}>
-              <span className="cross">†</span>
-            </Tb>
-            <Tb label="Tastatur ausblenden" end onClick={closeFully}>
-              <Icon name="kbd" size={22} />
-            </Tb>
-          </div>
-          {panel && (
-            <div className="panel" onPointerDown={(e) => e.preventDefault()}>
-              <div className="pn-head">
-                <b>Textstil</b>
-                <button type="button" className="ibtn round" aria-label="Textstil schließen" onClick={openPanel}>
-                  <Icon name="x" size={18} />
-                </button>
-              </div>
-              <div className="styles">
-                <button
-                  type="button"
-                  className="st t"
-                  onClick={() => {
-                    setPanel(false);
-                    if (body.current) body.current.inputMode = '';
-                    titleRef.current?.focus();
-                  }}
-                >
-                  Titel
-                </button>
-                <button type="button" className={`st h${fmt.block === 'h3' ? ' on' : ''}`} onClick={() => run((r) => setBlock(r, 'h3'))}>
-                  Überschrift
-                </button>
-                <button type="button" className={`st${fmt.block === 'p' ? ' on' : ''}`} onClick={() => run((r) => setBlock(r, 'p'))}>
-                  Text
-                </button>
-                <button type="button" className={`st q${fmt.block === 'quote' ? ' on' : ''}`} onClick={() => run((r) => toggleQuote(r))}>
-                  Zitat
-                </button>
-              </div>
-              <div className="pn-row">
-                <div className="grp4">
-                  <Pb label="Fett" on={fmt.bold} onClick={() => run(() => exec('bold'))}>
-                    <b className="gl">F</b>
-                  </Pb>
-                  <Pb label="Kursiv" on={fmt.italic} onClick={() => run(() => exec('italic'))}>
-                    <i className="gl">K</i>
-                  </Pb>
-                  <Pb label="Unterstrichen" on={fmt.underline} onClick={() => run(() => exec('underline'))}>
-                    <u className="gl">U</u>
-                  </Pb>
-                  <Pb label="Textmarker" on={fmt.mark} onClick={() => run(toggleMark)} gold>
-                    <Icon name="marker" size={22} />
-                  </Pb>
-                </div>
-              </div>
-              <div className="pn-row">
-                <div className="grp4">
-                  <Pb label="Aufzählung" on={fmt.block === 'ul'} onClick={() => run(() => exec('insertUnorderedList'))}>
-                    <Icon name="list" size={22} />
-                  </Pb>
-                  <Pb label="Nummern" on={fmt.block === 'ol'} onClick={() => run(() => exec('insertOrderedList'))}>
-                    <Icon name="olist" size={22} />
-                  </Pb>
-                </div>
-                <div className="grp4">
-                  <Pb label="Einrücken" onClick={() => run(() => exec('indent'))}>
-                    <Icon name="indent" size={22} />
-                  </Pb>
-                  <Pb label="Ausrücken" onClick={() => run(() => exec('outdent'))}>
-                    <Icon name="outdent" size={22} />
-                  </Pb>
-                </div>
-              </div>
-              <div className="pn-row">
-                <div className="grp4">
-                  <Pb label="Bibelstelle" on={fmt.bib} onClick={() => run(toggleBible)} txt>
-                    <span className="cross">†</span>Bibelstelle
-                  </Pb>
-                  <Pb
-                    label="Seite"
-                    on={quotePage !== null}
-                    onClick={() => {
-                      if (quotePage === null) run((r) => toggleQuote(r));
-                      setPanel(false);
-                      if (body.current) body.current.inputMode = '';
-                      setTimeout(() => document.querySelector<HTMLInputElement>('.pagebar input')?.focus(), 50);
-                    }}
-                    txt
-                  >
-                    <span className="pg">S.</span>Seite
-                  </Pb>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+      {tools && !oben && toolbar}
 
       {picking && (
         <BookPicker

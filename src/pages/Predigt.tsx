@@ -5,7 +5,7 @@ import { back, go } from '../router';
 import { Icon } from '../ui/Icons';
 import { Passagen, useNoteSources } from '../ui/passagen';
 import { KernFeld } from '../ui/prediger';
-import { fitTitle, RichEditor, useWide, type EditorApi, type EditorStats } from '../ui/RichEditor';
+import { fitTitle, RichEditor, useBeside, type EditorApi, type EditorStats } from '../ui/RichEditor';
 
 /** „1.240 Wörter · geschätzt 10 Min.“ and, after a rehearsal, how long it took. */
 export function Umfang({ stats, probe }: { stats: EditorStats; probe?: number }) {
@@ -30,7 +30,7 @@ export function Predigt({ id }: { id: string }) {
   const [titel, setTitel] = useState<string | null>(null);
   const store = useCallback((html: string) => saveSermon(id, html), [id]);
   const sources = useNoteSources({ dienst: d, reihe }, go);
-  const wide = useWide();
+  const wide = useBeside();
   if (!d || reihe === undefined || !sources) return null;
   const t = titel ?? d.titel;
 

@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { db, saveNotizbuch, saveNotizen, useLive } from '../db';
+import { db, saveNotizbuch, saveNotizen, saveNotizenInk, useLive } from '../db';
 import { formatLong } from '../model';
 import { dayLong, dienstName, feast, sermonWords } from '../prediger';
 import { back, go } from '../router';
@@ -50,6 +50,7 @@ export function Notizblatt({ id, art = 'dienst' }: { id: string; art?: Blatt }) 
           </>
         }
         append={{ label: 'Neuer Gedanke', html: () => `<h3>${formatLong(new Date())}</h3><p><br></p>` }}
+        ink={{ ink: buch.ink, save: (x) => saveNotizenInk('buch', 'frei', x) }}
         side={side}
         sideLabel="Daneben"
         status={words}
@@ -67,6 +68,7 @@ export function Notizblatt({ id, art = 'dienst' }: { id: string; art?: Blatt }) 
         onClose={() => back(`/reihe/${id}`)}
         top={`Reihe · ${r.titel || r.text}`}
         label="Notizen zur Reihe"
+        ink={{ ink: r.notizenInk, save: (x) => saveNotizenInk('reihe', id, x) }}
         placeholder="Was die ganze Reihe trägt: Aufbau des Buches, Linien, Hintergrund …"
         head={
           <>
@@ -91,6 +93,7 @@ export function Notizblatt({ id, art = 'dienst' }: { id: string; art?: Blatt }) 
       onClose={() => back(`/dienst/${id}`)}
       top={`${feast(d.date) ?? dayLong(d.date)} · ${d.text || dienstName(d)}`}
       label="Notizen"
+      ink={{ ink: d.notizenInk, save: (x) => saveNotizenInk('dienst', id, x) }}
       placeholder="Was dir zum Text einfällt: Beobachtungen, Fragen, Wortbedeutungen, Erlebtes, Zitate …"
       head={
         <>

@@ -154,7 +154,24 @@ export async function saveNotizen(id: string, html: string, reihe = false): Prom
 }
 
 export async function saveNotizbuch(html: string): Promise<void> {
-  await db.notizbuch.put({ id: 'frei', notizen: sanitizeSermon(html), updatedAt: now() });
+  const old = await db.notizbuch.get('frei');
+  await db.notizbuch.put({ ...old, id: 'frei', notizen: sanitizeSermon(html), updatedAt: now() });
+}
+
+/** The handwriting beside the notes of a service, a series or the notebook; none when empty. */
+export async function saveNotizenInk(art: 'dienst' | 'reihe' | 'buch', id: string, ink: Ink | undefined): Promise<void> {
+  const kept = trimInk(ink);
+  const at = now();
+  if (art === 'buch') {
+    await db.transaction('rw', db.notizbuch, async () => {
+      const old = (await db.notizbuch.get('frei')) ?? { id: 'frei' as const, notizen: '', updatedAt: at };
+      const { ink: _old, ...rest } = old;
+      await db.notizbuch.put(kept ? { ...rest, ink: kept, updatedAt: at } : { ...rest, updatedAt: at });
+    });
+    return;
+  }
+  const table = art === 'reihe' ? db.reihen : db.dienste;
+  await table.update(id, { notizenInk: kept, updatedAt: at });
 }
 
 /** The sermons of a series in the order given, numbered by hand. */
@@ -254,22 +271,30 @@ export async function importBackup(b: Backup): Promise<{ books: number; insights
   await db.transaction('rw', [db.books, db.insights, db.dienste, db.reihen, db.notizbuch], async () => {
     for (const x of b.notizbuch ?? []) {
       const old = await db.notizbuch.get(x.id);
-      if (!old || old.updatedAt < x.updatedAt) await db.notizbuch.put({ id: 'frei', notizen: sanitizeSermon(x.notizen ?? ''), updatedAt: x.updatedAt });
+      if (!old || old.updatedAt < x.updatedAt) {
+        const ink = cleanInk(x.ink);
+        await db.notizbuch.put({ id: 'frei', notizen: sanitizeSermon(x.notizen ?? ''), updatedAt: x.updatedAt, ...(ink ? { ink } : {}) });
+      }
     }
     // Note cards of the first build come along into the notes sheet of their service.
     const cards = (b.notizen ?? []) as AlteNotiz[];
     for (const x of b.dienste ?? []) {
       const old = await db.dienste.get(x.id);
       if (!old || old.updatedAt < x.updatedAt) {
-        const { minuten: _m, ...rest } = x as Dienst & { minuten?: number };
+        const { minuten: _m, notizenInk: rawInk, ...rest } = x as Dienst & { minuten?: number };
         const notes = (x.notizen ?? '') + alteNotizenHtml(cards.filter((n) => n.dienstId === x.id));
-        await db.dienste.put({ ...rest, html: sanitizeSermon(x.html ?? ''), notizen: sanitizeSermon(notes) });
+        const ink = cleanInk(rawInk);
+        await db.dienste.put({ ...rest, html: sanitizeSermon(x.html ?? ''), notizen: sanitizeSermon(notes), ...(ink ? { notizenInk: ink } : {}) });
         dienste++;
       }
     }
     for (const x of b.reihen ?? []) {
       const old = await db.reihen.get(x.id);
-      if (!old || old.updatedAt < x.updatedAt) await db.reihen.put({ ...x, notizen: sanitizeSermon(x.notizen ?? '') });
+      if (!old || old.updatedAt < x.updatedAt) {
+        const { notizenInk: rawInk, ...rest } = x;
+        const ink = cleanInk(rawInk);
+        await db.reihen.put({ ...rest, notizen: sanitizeSermon(x.notizen ?? ''), ...(ink ? { notizenInk: ink } : {}) });
+      }
     }
     for (const x of b.books) {
       const old = await db.books.get(x.id);

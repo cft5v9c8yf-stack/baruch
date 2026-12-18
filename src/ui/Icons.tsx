@@ -24,6 +24,9 @@ const P: Record<string, string> = {
   list: '<path d="M10 7h10M10 12h10M10 17h10"/><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/>',
   olist: '<path d="M10 7h10M10 12h10M10 17h10"/><path d="M4 5.5l1.5-1V9M4 15h2.5l-2.5 3h2.6"/>',
   marker: '<path d="M14.5 4.5l5 5-8 8H6.5v-5z"/><path d="M4 20.5h9"/>',
+  // the field large (the side panes go) and back
+  gross: '<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>',
+  klein: '<path d="M19 5l-6 6M13 6v5h5M5 19l6-6M11 18v-5H6"/>',
   kbd: '<rect x="3" y="5" width="18" height="11" rx="2"/><path d="M7 9h1M11 9h1M15 9h1M8 12.5h8M10 19.5l2 1.5 2-1.5"/>',
   indent: '<path d="M10 6h10M10 12h10M10 18h10M4 9l3 3-3 3"/>',
   outdent: '<path d="M10 6h10M10 12h10M10 18h10M7 9l-3 3 3 3"/>',
