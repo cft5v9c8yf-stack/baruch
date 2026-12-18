@@ -116,6 +116,13 @@ export function isoDay(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** The next Sunday (today, if it is one): where a new service usually falls. */
+export function nextSunday(now = new Date()): string {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+  return isoDay(d);
+}
+
 export function fromIso(day: string): Date {
   const [y, m, d] = day.split('-').map(Number);
   return new Date(y, m - 1, d);

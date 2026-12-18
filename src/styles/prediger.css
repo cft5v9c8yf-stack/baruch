@@ -221,8 +221,23 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-.two > div {
+.two > * {
   min-width: 0;
+}
+/* Day and time on the iPad: Safari gives them a width of their own (they pushed the time out of
+   the sheet), centres the time and writes it in another face. Here they are fields like the others. */
+.in[type='date'],
+.in[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+  font: 400 1.05rem/1.45 var(--serif);
+}
+.in::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
 }
 .in.short {
   max-width: 120px;

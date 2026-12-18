@@ -10,6 +10,7 @@ import {
   minutesFor,
   parsePlan,
   sermonPlain,
+  nextSunday,
   sermonWords,
   type Dienst,
   type DienstArt,
@@ -137,7 +138,9 @@ export function DienstForm({
   const [v, setV] = useState<DienstInput>(() =>
     dienst
       ? { art: dienst.art, date: dienst.date, time: dienst.time, ort: dienst.ort, text: dienst.text, titel: dienst.titel, lieder: dienst.lieder, absprache: dienst.absprache, reiheId: dienst.reiheId }
-      : { ...emptyDienst('predigt', date ?? ''), reiheId },
+      : // a new service starts on the coming Sunday (an empty date field shows nothing on the iPad);
+        // a sermon of a series may wait for its day
+        { ...emptyDienst('predigt', date ?? (reiheId ? '' : nextSunday())), reiheId },
   );
   const orte = useLive(async () => [...new Set((await db.dienste.toArray()).map((d) => d.ort).filter(Boolean))], []);
   const reihen = useLive(() => db.reihen.toArray(), []);

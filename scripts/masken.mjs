@@ -63,6 +63,7 @@ const daneben = (label) => async (p) => {
 const MASKEN = [
   ['heute', '/'],
   ['dienste', '/dienste'],
+  ['dienst-neu', '/dienste', btn('Dienst eintragen')],
   ['dienst', '/dienst/m-magnificat'],
   ['dienst-gehalten', '/dienst/m-advent1'],
   ['dienst-andacht', '/dienst/m-heiligabend'],

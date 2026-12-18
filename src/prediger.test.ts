@@ -148,3 +148,12 @@ describe('passages of a list', () => {
     expect(passageUsed(p, sermonPlain('<p>Davor</p><ul><li>Freude trotz Fesseln</li><li>Kap. 2</li></ul>'))).toBe(true);
   });
 });
+
+describe('nextSunday', () => {
+  it('is the coming Sunday, or today on a Sunday', async () => {
+    const { nextSunday } = await import('./prediger');
+    expect(nextSunday(new Date(2026, 11, 18))).toBe('2026-12-20'); // Friday
+    expect(nextSunday(new Date(2026, 11, 20))).toBe('2026-12-20'); // Sunday
+    expect(nextSunday(new Date(2026, 11, 27, 23, 30))).toBe('2026-12-27');
+  });
+});
